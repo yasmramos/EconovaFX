@@ -210,7 +210,6 @@ public class DashboardController implements Initializable {
         // Otherwise, wait for onCompanySelected() to be called after company selection
         if (com.econovafx.modules.core.config.TenantContext.hasTenant()) {
             try {
-                initializeComboBoxes();
                 initializeDatePickerDefaults();
                 loadDashboardData();
             } catch (Exception e) {
@@ -309,6 +308,11 @@ public class DashboardController implements Initializable {
     }
 
     public void loadDashboardData() {
+        try {
+            initializeComboBoxes();
+        } catch (Exception e) {
+            logger.warn("Could not initialize dashboard combo boxes: {}", e.getMessage());
+        }
         showLoading(true);
 
         // Use background thread for data loading
