@@ -49,6 +49,8 @@ class ComprobantesFxmlSmokeTest {
 
         Runnable body = () -> {
             try {
+                // Keep the toolkit alive after this test so later GUI tests can reuse it.
+                Platform.setImplicitExit(false);
                 FXMLLoader loader = new FXMLLoader(
                         ComprobantesFxmlSmokeTest.class.getResource("/fxml/comprobantes.fxml"));
                 loader.setControllerFactory(cls ->
@@ -78,10 +80,8 @@ class ComprobantesFxmlSmokeTest {
             }
         };
 
-        boolean startedHere = false;
         try {
             Platform.startup(body);
-            startedHere = true;
         } catch (IllegalStateException alreadyRunning) {
             Platform.runLater(body);
         }
@@ -91,8 +91,5 @@ class ComprobantesFxmlSmokeTest {
             throw new AssertionError("comprobantes.fxml failed to load", failure.get());
         }
         assertNotNull(controllerRef.get(), "the controller should be wired");
-        if (startedHere) {
-            Platform.exit();
-        }
     }
 }
