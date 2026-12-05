@@ -39,6 +39,9 @@ public class ComprobanteFormController implements Initializable {
 
     private static final Logger logger = LoggerFactory.getLogger(ComprobanteFormController.class);
 
+    /** The form exposes one combo per level: CTA, SBCTA, SCTRO, ANAL, EPIG. */
+    private static final int MAX_ACCOUNT_LEVELS = 5;
+
     private final AccountService accountService;
     private final TransactionService transactionService;
     private final ThirdPartyService thirdPartyService;
@@ -400,14 +403,15 @@ public class ComprobanteFormController implements Initializable {
             // Load entries
             entriesData.clear();
             for (TransactionEntry entry : transaction.getEntries()) {
-                entriesData.add(new EntryRow(
+                EntryRow row = new EntryRow(
                         entry.getDebitAmount().toPlainString(),
                         entry.getCreditAmount().toPlainString()
-                ));
-                // Set the account from the entry
-                EntryRow row = entriesData.get(entriesData.size() - 1);
-                row.setSbctaAccount(entry.getAccount());
+                );
+                applyAccountHierarchy(row, entry.getAccount());
+                entriesData.add(row);
             }
+            updateColumnVisibility();
+            entriesTable.refresh();
             updateTotals();
         } else {
             // New mode
@@ -418,6 +422,30 @@ public class ComprobanteFormController implements Initializable {
 
     public Transaction getResult() {
         return saved ? editingTransaction : null;
+    }
+
+    /**
+     * Expands an entry's account back into the CTA/SBCTA/SCTRO/ANAL/EPIG
+     * columns by walking up its parents. Each column maps to one hierarchy
+     * level, so a loaded entry must fill every ancestor: assigning it only to
+     * its own level leaves the parent combo empty and the cell renders blank.
+     */
+    static void applyAccountHierarchy(EntryRow row, Account account) {
+        List<Account> chain = new ArrayList<>();
+        Account current = account;
+        while (current != null && chain.size() < MAX_ACCOUNT_LEVELS && !chain.contains(current)) {
+            chain.add(0, current);
+            current = current.getParentAccount();
+        }
+        row.setCtaAccount(accountAt(chain, 0));
+        row.setSbctaAccount(accountAt(chain, 1));
+        row.setSctroAccount(accountAt(chain, 2));
+        row.setAnalAccount(accountAt(chain, 3));
+        row.setEpigAccount(accountAt(chain, 4));
+    }
+
+    private static Account accountAt(List<Account> chain, int index) {
+        return index < chain.size() ? chain.get(index) : null;
     }
 
     @FXML
@@ -520,20 +548,24 @@ public class ComprobanteFormController implements Initializable {
             ThirdParty effectiveThirdParty =
                     (selectedThirdParty != null && selectedThirdParty.getId() != null) ? selectedThirdParty : null;
 
+            // Keep the field untouched until the service succeeds: a failed
+            // create must not turn the next attempt into an update of an
+            // unpersisted (id-less) transaction.
+            Transaction result;
             if (editingTransaction == null) {
-                editingTransaction = new Transaction();
-                editingTransaction.setDate(date);
-                editingTransaction.setType("JOURNAL");
-                editingTransaction.setDescription(description);
-                editingTransaction.setIsPosted(false);
+                Transaction transaction = new Transaction();
+                transaction.setDate(date);
+                transaction.setType("JOURNAL");
+                transaction.setDescription(description);
+                transaction.setIsPosted(false);
 
                 if (effectiveThirdParty != null) {
-                    editingTransaction.setThirdParty(effectiveThirdParty);
+                    transaction.setThirdParty(effectiveThirdParty);
                 }
 
-                transactionService.createTransaction(editingTransaction, entryDataList);
+                result = transactionService.createTransaction(transaction, entryDataList);
             } else {
-                transactionService.updateTransaction(
+                result = transactionService.updateTransaction(
                         editingTransaction.getId(),
                         date,
                         description,
@@ -542,6 +574,7 @@ public class ComprobanteFormController implements Initializable {
                         SecurityUtil.currentUsername());
             }
 
+            editingTransaction = result;
             saved = true;
             closeDialog();
 

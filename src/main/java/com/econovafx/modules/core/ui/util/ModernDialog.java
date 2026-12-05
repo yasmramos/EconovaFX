@@ -4,8 +4,8 @@ import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -53,22 +53,14 @@ public class ModernDialog {
         private final StackPane overlay;
         private final Node ownerRoot;
         private final Node modalCard;
-        private final ObjectProperty<Void> closeProperty;
-        private final Object nestedLoopKey;
-        private boolean isDismissing = false;
+        private final BooleanProperty closeProperty;
 
-        private DialogHandle(StackPane overlay, Node ownerRoot, Node modalCard, 
-                            ObjectProperty<Void> closeProperty) {
-            this(overlay, ownerRoot, modalCard, closeProperty, null);
-        }
-
-        private DialogHandle(StackPane overlay, Node ownerRoot, Node modalCard, 
-                            ObjectProperty<Void> closeProperty, Object nestedLoopKey) {
+        private DialogHandle(StackPane overlay, Node ownerRoot, Node modalCard,
+                            BooleanProperty closeProperty) {
             this.overlay = overlay;
             this.ownerRoot = ownerRoot;
             this.modalCard = modalCard;
             this.closeProperty = closeProperty;
-            this.nestedLoopKey = nestedLoopKey;
         }
 
         /**
@@ -89,18 +81,18 @@ public class ModernDialog {
 
         /**
          * Closes this dialog gracefully with exit animation.
-         * This method ensures proper cleanup: removes overlay from root,
-         * completes the close property, and exits the nested event loop if applicable.
+         * This method ensures proper cleanup: it signals the close property and
+         * removes the overlay once the exit animation finishes.
          */
         public void close() {
-            dismiss(overlay, ownerRoot, modalCard, closeProperty, nestedLoopKey);
+            dismiss(overlay, ownerRoot, modalCard, closeProperty);
         }
 
         /**
          * Gets the close property for observing dialog closure.
          * @return The close property
          */
-        public ObjectProperty<Void> closeProperty() {
+        public BooleanProperty closeProperty() {
             return closeProperty;
         }
     }
@@ -129,7 +121,7 @@ public class ModernDialog {
      * @return DialogHandle for controlling the dialog programmatically
      */
     public static DialogHandle showModal(Stage ownerStage, Node content, String title, javafx.geometry.Pos alignment) {
-        return showModal(ownerStage, content, title, alignment, null);
+        return showModalInternal(ownerStage, content, title, alignment);
     }
     
     /**
@@ -140,10 +132,9 @@ public class ModernDialog {
      * @param content The content node to display (e.g., a form loaded from FXML)
      * @param title The dialog title (displayed as a header label inside the dialog)
      * @param alignment The alignment position for the modal card within the overlay
-     * @param nestedLoopKey Optional key for nested event loop (used by showAndWait)
      * @return DialogHandle for controlling the dialog programmatically
      */
-    private static DialogHandle showModal(Stage ownerStage, Node content, String title, javafx.geometry.Pos alignment, Object nestedLoopKey) {
+    private static DialogHandle showModalInternal(Stage ownerStage, Node content, String title, javafx.geometry.Pos alignment) {
         Scene scene = ownerStage.getScene();
         if (scene == null) {
             throw new IllegalStateException("Owner stage must have a scene");
@@ -194,7 +185,7 @@ public class ModernDialog {
         overlay.maxHeightProperty().bind(rootStackPane.heightProperty());
 
         // Create close property
-        ObjectProperty<Void> closeProperty = new SimpleObjectProperty<>();
+        BooleanProperty closeProperty = new SimpleBooleanProperty(false);
 
         // Click-outside-to-close: click on scrim (outside card) closes dialog
         overlay.setOnMousePressed(event -> {
@@ -202,7 +193,7 @@ public class ModernDialog {
                 // Check if click was directly on overlay (not on card)
                 Node target = event.getPickResult().getIntersectedNode();
                 if (target == overlay || !modalCard.getBoundsInParent().contains(event.getX(), event.getY())) {
-                    dismiss(overlay, ownerRoot, modalCard, closeProperty, nestedLoopKey);
+                    dismiss(overlay, ownerRoot, modalCard, closeProperty);
                 }
             }
         });
@@ -211,12 +202,12 @@ public class ModernDialog {
         scene.addEventHandler(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE && overlay.isVisible()) {
                 event.consume();
-                dismiss(overlay, ownerRoot, modalCard, closeProperty, nestedLoopKey);
+                dismiss(overlay, ownerRoot, modalCard, closeProperty);
             }
         });
 
         // Create dialog handle and store it in overlay's properties for external access
-        DialogHandle handle = new DialogHandle(overlay, ownerRoot, modalCard, closeProperty, nestedLoopKey);
+        DialogHandle handle = new DialogHandle(overlay, ownerRoot, modalCard, closeProperty);
         overlay.getProperties().put("dialogHandle", handle);
 
         // Show the overlay
@@ -256,13 +247,14 @@ public class ModernDialog {
      * @return The modal card VBox
      */
     private static VBox createModalCard(Node content, String title) {
-        // Set preferred size if not already set
+        // Give very small content a usable minimum size, but keep a larger
+        // preferred size (for example a full form) as it is.
         if (content instanceof Region) {
             Region region = (Region) content;
-            if (region.getPrefWidth() == 0 || region.getPrefWidth() < 300) {
+            if (region.prefWidth(-1) < 300) {
                 region.setPrefWidth(550);
             }
-            if (region.getPrefHeight() == 0 || region.getPrefHeight() < 200) {
+            if (region.prefHeight(-1) < 200) {
                 region.setPrefHeight(450);
             }
         }
@@ -287,6 +279,10 @@ public class ModernDialog {
         }
         // Background comes from the .modern-modal-card class (transparent); the
         // content node inside paints the actual surface.
+        // Without a max size the StackPane stretches the card to the whole
+        // overlay, so the form covered the application and its header sat on
+        // the scrim instead of on the card.
+        modalCard.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         // Prevent card clicks from propagating to overlay
         modalCard.setOnMousePressed(event -> event.consume());
@@ -321,12 +317,14 @@ public class ModernDialog {
         }
         
         Object nestedLoopKey = new Object();
-        DialogHandle handle = showModal(ownerStage, content, title, alignment, nestedLoopKey);
+        DialogHandle handle = showModalInternal(ownerStage, content, title, alignment);
         
         // Add listener BEFORE entering nested loop to avoid race conditions
-        handle.closeProperty.addListener((obs, oldVal, newVal) -> {
-            // Exit the nested loop when dialog is closed
-            Platform.exitNestedEventLoop(nestedLoopKey, null);
+        handle.closeProperty.addListener((obs, wasClosed, isClosed) -> {
+            if (isClosed) {
+                // Exit the nested loop when dialog is closed
+                Platform.exitNestedEventLoop(nestedLoopKey, null);
+            }
         });
         
         // Enter nested event loop - blocks until exitNestedEventLoop is called
@@ -338,10 +336,10 @@ public class ModernDialog {
      */
     private static class CleanupHandler {
         private final Node ownerRoot;
-        private final ObjectProperty<Void> closeProperty;
+        private final BooleanProperty closeProperty;
         private final Object nestedLoopKey;
         
-        CleanupHandler(Node ownerRoot, ObjectProperty<Void> closeProperty, Object nestedLoopKey) {
+        CleanupHandler(Node ownerRoot, BooleanProperty closeProperty, Object nestedLoopKey) {
             this.ownerRoot = ownerRoot;
             this.closeProperty = closeProperty;
             this.nestedLoopKey = nestedLoopKey;
@@ -351,35 +349,27 @@ public class ModernDialog {
     /**
      * Unified dismiss method that handles all cleanup.
      * This is the single point of truth for closing dialogs.
-     * 
+     *
      * @param overlay The overlay to remove
      * @param ownerRoot The owner's root node (reference only, no blur to remove)
      * @param modalCard The modal card for animation
      * @param closeProperty The close property to complete
      */
-    private static void dismiss(StackPane overlay, Node ownerRoot, Node modalCard, 
-                               ObjectProperty<Void> closeProperty) {
-        dismiss(overlay, ownerRoot, modalCard, closeProperty, null);
-    }
-    
-    /**
-     * Unified dismiss method that handles all cleanup.
-     * This is the single point of truth for closing dialogs.
-     * 
-     * @param overlay The overlay to remove
-     * @param ownerRoot The owner's root node (reference only, no blur to remove)
-     * @param modalCard The modal card for animation
-     * @param closeProperty The close property to complete
-     * @param nestedLoopKey Optional key for exiting nested event loop
-     */
-    private static void dismiss(StackPane overlay, Node ownerRoot, Node modalCard, 
-                               ObjectProperty<Void> closeProperty, Object nestedLoopKey) {
+    private static void dismiss(StackPane overlay, Node ownerRoot, Node modalCard,
+                               BooleanProperty closeProperty) {
         if (overlay == null || overlay.getParent() == null || !overlay.isVisible()) {
             return;
         }
 
         // Mark as dismissing to prevent double-cleanup
         overlay.setVisible(false);
+
+        // Signal closure before the exit animation: callers block on this
+        // property inside a nested event loop, and an animation that never
+        // ticks (headless, reduced motion) must not keep them waiting.
+        if (closeProperty != null) {
+            closeProperty.set(true);
+        }
 
         // Fade out overlay
         FadeTransition fadeOverlay = new FadeTransition(ANIMATION_DURATION, overlay);
@@ -399,26 +389,8 @@ public class ModernDialog {
 
         ParallelTransition parallel = new ParallelTransition(fadeOverlay, scale, fadeContent);
         parallel.setOnFinished(event -> {
-            // Remove overlay from parent
             if (overlay.getParent() instanceof StackPane) {
                 ((StackPane) overlay.getParent()).getChildren().remove(overlay);
-            }
-            
-            // Complete the close property
-            if (closeProperty != null) {
-                closeProperty.setValue(null);
-            }
-            
-            // Exit nested event loop if showAndWait is waiting
-            if (nestedLoopKey != null) {
-                try {
-                    Platform.exitNestedEventLoop(nestedLoopKey, null);
-                } catch (IllegalArgumentException e) {
-                    // Event loop already exited or key invalid - ignore in test environments
-                    if (!"test".equals(System.getProperty("env"))) {
-                        System.err.println("Warning: Could not exit nested event loop: " + e.getMessage());
-                    }
-                }
             }
         });
         parallel.play();
