@@ -391,6 +391,11 @@ public class ComprobantesController implements Initializable {
     private void newComprobante() {
         logger.info("Opening new comprobante dialog");
         try {
+            if (accountService.getAllAccounts().isEmpty()) {
+                showAlert(Alert.AlertType.WARNING, "Sin cuentas contables",
+                        "No hay cuentas contables configuradas. Cree las cuentas antes de registrar un comprobante.");
+                return;
+            }
             var result = viewFactory.showComprobanteFormDialog(null);
             if (result.isPresent()) {
                 logger.info("Comprobante created successfully");

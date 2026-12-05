@@ -247,13 +247,14 @@ public class ModernDialog {
      * @return The modal card VBox
      */
     private static VBox createModalCard(Node content, String title) {
-        // Set preferred size if not already set
+        // Give very small content a usable minimum size, but keep a larger
+        // preferred size (for example a full form) as it is.
         if (content instanceof Region) {
             Region region = (Region) content;
-            if (region.getPrefWidth() == 0 || region.getPrefWidth() < 300) {
+            if (region.prefWidth(-1) < 300) {
                 region.setPrefWidth(550);
             }
-            if (region.getPrefHeight() == 0 || region.getPrefHeight() < 200) {
+            if (region.prefHeight(-1) < 200) {
                 region.setPrefHeight(450);
             }
         }
@@ -278,6 +279,10 @@ public class ModernDialog {
         }
         // Background comes from the .modern-modal-card class (transparent); the
         // content node inside paints the actual surface.
+        // Without a max size the StackPane stretches the card to the whole
+        // overlay, so the form covered the application and its header sat on
+        // the scrim instead of on the card.
+        modalCard.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         // Prevent card clicks from propagating to overlay
         modalCard.setOnMousePressed(event -> event.consume());

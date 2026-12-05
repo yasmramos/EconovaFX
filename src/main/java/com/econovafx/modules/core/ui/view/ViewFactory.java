@@ -371,7 +371,8 @@ public class ViewFactory {
             }
             
             // Show dialog using showModal to get handle, then set it on controller
-            ModernDialog.DialogHandle handle = ModernDialog.showModal(ownerStage, root, transaction == null ? "New Voucher" : "Edit Voucher");
+            // The form paints its own header, so do not add a second title bar.
+            ModernDialog.DialogHandle handle = ModernDialog.showModal(ownerStage, root, null);
             controller.setDialogHandle(handle);
             
             // Wait for closure using showAndWait which uses nested event loop internally
