@@ -105,9 +105,10 @@ public class ComprobantesController implements Initializable {
     @FXML
     private Button btnCloseDetail;
 
-    // Root pane
+    // Root pane. The fx:id lives on the FXML root VBox so ViewFactory can
+    // resolve the owner stage for the voucher dialog.
     @FXML
-    private StackPane rootPane;
+    private VBox rootPane;
 
     // Loading
     @FXML
@@ -145,9 +146,9 @@ public class ComprobantesController implements Initializable {
 
     /**
      * Get the root pane of this controller's view
-     * @return StackPane root node
+     * @return the root node loaded from comprobantes.fxml
      */
-    public StackPane getRootNode() {
+    public VBox getRootNode() {
         return rootPane;
     }
 

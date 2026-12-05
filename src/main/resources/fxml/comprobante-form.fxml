@@ -39,6 +39,9 @@
 
                 <Label styleClass="form-label" text="Descripción:*" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="4" />
                 <TextField fx:id="descriptionField" promptText="Descripción del comprobante" styleClass="form-input" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="4" />
+
+                <Label styleClass="form-label" text="Tercero:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <ComboBox fx:id="thirdPartyComboBox" promptText="Seleccione tercero (opcional)" styleClass="form-combo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.columnSpan="3" />
                 <rowConstraints>
                     <RowConstraints />
                     <RowConstraints />
