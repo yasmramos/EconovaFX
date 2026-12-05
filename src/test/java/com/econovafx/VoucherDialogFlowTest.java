@@ -45,6 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -125,12 +126,30 @@ class VoucherDialogFlowTest {
 
                 // Runs inside the dialog's nested event loop, once the overlay exists.
                 Platform.runLater(() -> {
-                    Node overlay = mainRoot.lookup(".modern-overlay");
-                    dialogSeen.set(overlay != null);
-                    if (overlay != null) {
-                        Object handle = overlay.getProperties().get("dialogHandle");
-                        if (handle instanceof ModernDialog.DialogHandle dialogHandle) {
-                            dialogHandle.close();
+                    try {
+                        Node overlay = mainRoot.lookup(".modern-overlay");
+                        dialogSeen.set(overlay != null);
+                        if (overlay != null) {
+                            mainRoot.applyCss();
+                            mainRoot.layout();
+                            Node card = mainRoot.lookup(".modern-modal-card");
+                            assertNotNull(card, "the dialog card should exist");
+                            assertTrue(card.getLayoutBounds().getWidth() <= 1000.5,
+                                    "the card must keep its preferred width, not cover the window");
+                            assertTrue(card.getLayoutBounds().getHeight() <= 700.5,
+                                    "the card must keep its preferred height, not cover the window");
+                            assertNull(mainRoot.lookup(".modern-modal-title"),
+                                    "the form paints its own header; ModernDialog must not add a second title");
+                        }
+                    } catch (Throwable t) {
+                        failure.set(t);
+                    } finally {
+                        Node overlay = mainRoot.lookup(".modern-overlay");
+                        if (overlay != null) {
+                            Object handle = overlay.getProperties().get("dialogHandle");
+                            if (handle instanceof ModernDialog.DialogHandle dialogHandle) {
+                                dialogHandle.close();
+                            }
                         }
                     }
                 });
