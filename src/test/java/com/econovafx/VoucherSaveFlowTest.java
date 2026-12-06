@@ -36,12 +36,14 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Exercises the real voucher form: add two lines, pick accounts, balance them
  * and press save. The service call is the contract the rest of the module
  * depends on.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class VoucherSaveFlowTest {
 
     private static Account account(long id, String code) {

@@ -27,10 +27,13 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for TransactionService with manual stub mocks
  */
+@ExtendWith(TestDatabaseExtension.class)
 class TransactionServiceTest {
 
     private StubTransactionRepository transactionRepository;

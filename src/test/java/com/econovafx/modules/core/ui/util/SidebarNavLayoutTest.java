@@ -26,6 +26,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Regression guard for the navigation rail geometry.
@@ -49,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * laid out and rendered; each test builds its own scene so results never depend
  * on the order the other tests happen to run in.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class SidebarNavLayoutTest extends ApplicationTest {
 
     private static final String[] STYLESHEETS = {

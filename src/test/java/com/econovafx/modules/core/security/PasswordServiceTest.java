@@ -4,10 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for PasswordService
  */
+@ExtendWith(TestDatabaseExtension.class)
 class PasswordServiceTest {
 
     private PasswordService passwordService;

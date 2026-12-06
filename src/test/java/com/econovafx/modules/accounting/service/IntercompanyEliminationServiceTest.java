@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for IntercompanyEliminationService.
@@ -22,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * calculation methods are exercised here; the repository-backed methods are
  * covered elsewhere.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class IntercompanyEliminationServiceTest {
 
     private final IntercompanyEliminationService service =

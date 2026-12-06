@@ -4,6 +4,7 @@ import io.ebean.Database;
 import io.ebean.DB;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * This test specifically checks for the "DataSource user if not set" issue
  * and ensures proper configuration from application-test.yaml
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class EbeanInitializationTest {
 
     private static final Logger logger = LoggerFactory.getLogger(EbeanInitializationTest.class);

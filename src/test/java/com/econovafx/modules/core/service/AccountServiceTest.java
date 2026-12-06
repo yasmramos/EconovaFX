@@ -14,10 +14,13 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for AccountService with manual stub mocks
  */
+@ExtendWith(TestDatabaseExtension.class)
 class AccountServiceTest {
 
     private StubAccountRepository repository;

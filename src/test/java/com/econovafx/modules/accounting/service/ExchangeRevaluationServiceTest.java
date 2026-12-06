@@ -33,6 +33,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Pins the revaluation result set: the service must return the difference
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.when;
  * every loss and reports another document's gains.
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 class ExchangeRevaluationServiceTest {
 
     private static final LocalDate CUTOFF = LocalDate.of(2024, 12, 31);

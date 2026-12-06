@@ -13,11 +13,14 @@ import org.testfx.framework.junit5.ApplicationTest;
 
 import java.math.BigDecimal;
 import static com.econovafx.modules.core.ui.util.VisualTestUtils.captureNode;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Visual tests for Dashboard KPI Cards component.
  * Captures screenshots of the dashboard cards and saves them to docs/images/
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class DashboardCardsVisualTest extends ApplicationTest {
 
     private Stage primaryStage;

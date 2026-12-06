@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the contrast of the design system.
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * pairs the UI actually puts together. Text pairs must clear 4.5:1 (WCAG 2.1 AA
  * for normal text); the focus ring must clear 3:1 (WCAG 1.4.11, non-text).
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ContrastDisciplineTest {
 
     private static final Path TOKENS =

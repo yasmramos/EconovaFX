@@ -24,11 +24,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Integration tests for TransactionRepository with isolated test database
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ExtendWith(TestDatabaseExtension.class)
 class TransactionRepositoryTest {
 
     private TransactionRepository transactionRepository;

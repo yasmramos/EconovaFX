@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * A Button whose graphic holds a FontIcon but which does not declare
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * out beside the label and paints on top of it. This guards every FXML in the
  * project against that regression.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class FxmlIconMarkupTest {
 
     private static final String FXML_ROOT = "src/main/resources";

@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the source encoding of the text resources.
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * character, so "Distribución" comes back as "DistribuciÃ³n". The file stays
  * valid UTF-8, which is why it survives a compiler and only shows up on screen.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ResourceEncodingTest {
 
     private static final Path RESOURCE_ROOT = Path.of("src", "main", "resources");

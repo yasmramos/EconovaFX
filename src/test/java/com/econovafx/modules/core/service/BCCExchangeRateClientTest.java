@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for BCCExchangeRateClient.
@@ -16,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * server listening, so they are expected to fail with a connection error after
  * exhausting retries.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class BCCExchangeRateClientTest {
 
     private BCCExchangeRateClient client;

@@ -20,12 +20,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Unit tests for FinancialReportingService with date-filtered balance calculation.
  * Tests Resolution 340/2004 compliance for period-based financial reporting.
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 class FinancialReportingServiceTest {
 
     @Mock

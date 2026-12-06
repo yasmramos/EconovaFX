@@ -21,11 +21,14 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for ConsolidationService.
  * Validates multi-company financial statement consolidation with proper tenant context management.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ConsolidationServiceTest {
 
     private StubCompanyService companyService;

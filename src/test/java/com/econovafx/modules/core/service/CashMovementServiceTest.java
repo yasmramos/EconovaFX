@@ -17,10 +17,13 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for CashMovementService.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class CashMovementServiceTest {
     
     private CashMovementService service;

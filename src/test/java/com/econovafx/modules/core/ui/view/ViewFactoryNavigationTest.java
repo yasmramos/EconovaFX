@@ -32,6 +32,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the dashboard's "view all transactions" navigation.
@@ -42,6 +44,7 @@ import static org.mockito.Mockito.mock;
  * factory now holds a plain navigator {@code Runnable} that {@code App} wires to
  * the shell controller.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ViewFactoryNavigationTest {
 
     private ViewFactory newFactory() {

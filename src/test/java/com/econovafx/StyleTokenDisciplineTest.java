@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the colour discipline of the design system.
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * it is dead code that reads as if it still paints the glyph. The markup has to
  * name a token class instead (see the ICONS section of {@code controls.css}).
  */
+@ExtendWith(TestDatabaseExtension.class)
 class StyleTokenDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

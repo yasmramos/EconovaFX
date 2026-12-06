@@ -10,6 +10,7 @@ import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the {@code ViewFactory} wiring.
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * <p>These tests pin the invariant that the context and every controller that
  * holds a factory reference agree on the <em>same</em> instance.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ViewFactoryWiringTest {
 
     @BeforeEach

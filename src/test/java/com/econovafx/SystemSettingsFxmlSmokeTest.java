@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test: verifies system-settings.fxml loads and that initialize() does not
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * contentArea); the form controls are built programmatically, so a missing
  * fx:id used to surface as a NullPointerException at runtime.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class SystemSettingsFxmlSmokeTest {
 
     @Test

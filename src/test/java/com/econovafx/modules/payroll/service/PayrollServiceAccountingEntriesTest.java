@@ -25,11 +25,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for PayrollService.generateAccountingEntries method.
  * Verifies that accounting entries are generated correctly and transferred to the accounting module.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class PayrollServiceAccountingEntriesTest {
 
     @Mock

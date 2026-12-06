@@ -12,6 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the page chrome of the module pages.
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       single {@code .page-title}.</li>
  * </ul>
  */
+@ExtendWith(TestDatabaseExtension.class)
 class PageChromeDisciplineTest {
 
     private static final Path FXML_ROOT = Path.of("src", "main", "resources", "fxml");

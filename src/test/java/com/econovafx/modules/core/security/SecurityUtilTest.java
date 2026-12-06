@@ -8,10 +8,13 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for SecurityUtil session timeout functionality
  */
+@ExtendWith(TestDatabaseExtension.class)
 class SecurityUtilTest {
 
     @BeforeEach

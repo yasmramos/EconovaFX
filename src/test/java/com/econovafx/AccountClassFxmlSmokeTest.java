@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test: verifies account-class.fxml loads and that initialize() does not
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.when;
  * between the FXML and the controller used to surface as a NullPointerException
  * the first time the classification page was opened.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class AccountClassFxmlSmokeTest {
 
     @Test

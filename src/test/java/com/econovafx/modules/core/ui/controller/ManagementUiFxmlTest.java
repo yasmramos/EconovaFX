@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the FXML wiring of the company and user management screens.
@@ -16,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the controller or the FXML fails only when the dialog is opened. This test
  * checks the contract without starting the JavaFX toolkit.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ManagementUiFxmlTest {
 
     private static final Path FXML_ROOT = Path.of("src", "main", "resources", "fxml");

@@ -13,12 +13,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Application startup test - verifies core logic initialization without UI components.
  * Tests database configuration, AppContext dependency injection, and basic connectivity.
  * Replicates the lifecycle: init() -> start() to ensure services are correctly wired.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ApplicationStartupTest {
 
     private static final Logger logger = LoggerFactory.getLogger(ApplicationStartupTest.class);

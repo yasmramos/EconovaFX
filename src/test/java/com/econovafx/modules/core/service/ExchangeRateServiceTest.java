@@ -18,11 +18,14 @@ import com.econovafx.modules.core.repository.ExchangeRateRepository;
 import com.econovafx.modules.core.service.ExchangeRateService;
 import com.econovafx.modules.core.repository.CurrencyRepository;
 import com.econovafx.modules.core.service.BCCExchangeRateFetcher;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for ExchangeRateService.
  * Tests caching logic, persistence integration, and error handling.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ExchangeRateServiceTest {
 
     @Mock

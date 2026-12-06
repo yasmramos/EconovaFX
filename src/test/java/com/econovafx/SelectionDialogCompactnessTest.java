@@ -11,12 +11,14 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * The company and unit pickers are desktop dialogs, not full pages. They used to
  * be 620px tall with 30px paddings and 40px buttons, which looked like a tablet
  * layout on a 1200x800 window. This guard keeps the shell compact.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class SelectionDialogCompactnessTest {
 
     @Test

@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the GluonFX reflection and resource configuration in {@code pom.xml}.
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * tracks the real sources and cannot drift. The companion guard on the runtime
  * side is {@link Launcher}, which writes a crash log when startup throws.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class NativeImageConfigTest {
 
     private static final Path POM = Path.of("pom.xml");

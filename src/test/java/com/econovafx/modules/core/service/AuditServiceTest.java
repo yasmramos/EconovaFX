@@ -19,11 +19,13 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Unit tests for AuditService
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 public class AuditServiceTest {
 
     @Mock
