@@ -20,6 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -112,12 +117,19 @@ public class DatabaseConfig {
             
             HikariDataSource dataSource = new HikariDataSource(hikariConfig);
 
+            boolean schemaEmpty = isSchemaEmpty(dataSource);
+            boolean generateDdl = schemaEmpty && AppConfig.EBEAN_DDL_GENERATE;
+            boolean runDdl = schemaEmpty && AppConfig.EBEAN_DDL_RUN;
+            if (!schemaEmpty) {
+                logger.info("Existing master schema detected; skipping Ebean DDL to preserve data");
+            }
+
             DatabaseBuilder builder = Database.builder();
             builder.name("master")
                     .dataSource(dataSource)
                     .classLoadConfig(new ClassLoadConfig(Thread.currentThread().getContextClassLoader()))
-                    .ddlGenerate(AppConfig.EBEAN_DDL_GENERATE)
-                    .ddlRun(AppConfig.EBEAN_DDL_RUN)
+                    .ddlGenerate(generateDdl)
+                    .ddlRun(runDdl)
                     .databasePlatform(selectDatabasePlatform(AppConfig.DB_TYPE))
                     .defaultDatabase(true);
 
@@ -136,6 +148,41 @@ public class DatabaseConfig {
         }
     }
     
+    /**
+     * Returns true when the database has no user tables.
+     *
+     * <p>Ebean's "create all" DDL is a drop-create script. It must only run
+     * against an empty schema: running it on an existing database deletes every
+     * row. This guard creates the schema on a brand-new database while keeping
+     * application data across restarts.
+     */
+    static boolean isSchemaEmpty(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData metaData = connection.getMetaData();
+            try (ResultSet tables = metaData.getTables(null, null, "%", null)) {
+                while (tables.next()) {
+                    if (!isSystemSchema(tables.getString("TABLE_SCHEM"))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to inspect the database schema", e);
+        }
+    }
+
+    private static boolean isSystemSchema(String schema) {
+        if (schema == null) {
+            return false;
+        }
+        String normalized = schema.toLowerCase(Locale.ROOT);
+        return normalized.equals("information_schema")
+                || normalized.equals("pg_catalog")
+                || normalized.startsWith("pg_toast")
+                || normalized.startsWith("pg_temp");
+    }
+
     /**
      * Runs database migrations for the master database.
      * @param dataSource The DataSource for the master database
