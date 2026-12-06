@@ -149,9 +149,12 @@ public class ExchangeRatesController {
         dateCol.setCellValueFactory(data -> 
             new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getEffectiveDate().toLocalDate()));
         
-        sourceCol.setCellValueFactory(data -> 
-            new javafx.beans.property.SimpleStringProperty(
-                data.getValue().getObservations() != null ? "BCC API" : "Manual"));
+        sourceCol.setCellValueFactory(data -> {
+            ExchangeRate rate = data.getValue();
+            String origin = rate.getObservations() != null ? "BCC API" : "Manual";
+            return new javafx.beans.property.SimpleStringProperty(
+                (rate.getRateType() != null ? rate.getRateType().name() + " - " : "") + origin);
+        });
 
         // Historical rates table columns
         histCurrencyCodeCol.setCellValueFactory(data -> 
@@ -198,11 +201,16 @@ public class ExchangeRatesController {
     private void handleRefreshRates() {
         try {
             statusLabel.setText("Actualizando tasas desde el Banco Central...");
-            exchangeRateService.fetchAndSaveLatestRates();
+            List<ExchangeRate> saved = exchangeRateService.fetchAndSaveLatestRates();
+            if (saved.isEmpty()) {
+                ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(),
+                    "Sin tasas", "No se obtuvieron tasas del Banco Central. Revise la conexión o la respuesta del servicio.");
+                return;
+            }
             loadActiveRates();
             updateStatusLabels();
             ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(), 
-                "Éxito", "Tasas actualizadas correctamente desde el Banco Central de Cuba");
+                "Éxito", saved.size() + " tasas actualizadas correctamente desde el Banco Central de Cuba");
         } catch (Exception e) {
             logger.error("Error al actualizar tasas", e);
             ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(), 
