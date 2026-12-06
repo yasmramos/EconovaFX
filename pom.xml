@@ -26,12 +26,12 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <!-- Native executable name, no extension. GluonFX names the binary after the
              Maven project <name> and exposes no parameter to override it, so <name>
              references this property. Override per-run with -Dapp.executable.name=<other>. -->
         <app.executable.name>econovafx</app.executable.name>
-        <javafx.version>17.0.2</javafx.version>
+        <javafx.version>27.0.1.1</javafx.version>
         <ebean.version>17.11.0</ebean.version>
         <h2.version>2.2.224</h2.version>
         <logback.version>1.4.14</logback.version>
