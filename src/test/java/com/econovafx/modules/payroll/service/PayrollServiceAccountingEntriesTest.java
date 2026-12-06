@@ -78,6 +78,7 @@ public class PayrollServiceAccountingEntriesTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testGenerateAccountingEntries_CreatesBalancedEntries() {
         // Arrange
         PayrollBatch batch = createProcessedPayrollBatch();
@@ -120,7 +121,7 @@ public class PayrollServiceAccountingEntriesTest {
         verify(transactionService).createTransaction(
             any(Transaction.class),
             argThat(entries -> {
-                List<TransactionEntryData> entryList = (List<TransactionEntryData>) entries;
+                List<TransactionEntryData> entryList = entries;
                 BigDecimal totalDebits = entryList.stream()
                     .map(TransactionEntryData::getDebitAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);

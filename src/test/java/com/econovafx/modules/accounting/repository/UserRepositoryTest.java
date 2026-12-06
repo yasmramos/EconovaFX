@@ -226,6 +226,7 @@ class UserRepositoryTest {
     void testDeleteById_DeletesUserById() {
         // Arrange
         Long userId = 1L;
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<Class<User>> classCaptor = ArgumentCaptor.forClass(Class.class);
         ArgumentCaptor<Long> idCaptor = ArgumentCaptor.forClass(Long.class);
 
