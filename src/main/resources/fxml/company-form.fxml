@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.CompanyFormController"
+      fx:id="root"
+      styleClass="dialog-container"
+      prefWidth="560">
+
+    <HBox styleClass="dialog-header" alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="titleLabel" text="Nueva empresa" styleClass="dialog-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="&#x2715;" onAction="#cancel" styleClass="dialog-close-btn"/>
+    </HBox>
+
+    <VBox styleClass="dialog-body" spacing="16">
+        <GridPane hgap="12" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="30"/>
+                <ColumnConstraints percentWidth="70"/>
+            </columnConstraints>
+
+            <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="nameField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                       promptText="Nombre de la empresa" styleClass="form-input"/>
+
+            <Label text="Código:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="codeField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                       promptText="Ej. DEMO" styleClass="form-input"/>
+
+            <Label text="NIF:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="nifField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                       promptText="Número de identificación fiscal" styleClass="form-input"/>
+
+            <Label text="Dirección:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="addressField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                       promptText="Dirección fiscal" styleClass="form-input"/>
+
+            <Label text="Teléfono:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="phoneField" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                       promptText="Teléfono de contacto" styleClass="form-input"/>
+
+            <Label text="Email:" GridPane.rowIndex="5" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <TextField fx:id="emailField" GridPane.rowIndex="5" GridPane.columnIndex="1"
+                       promptText="correo@empresa.com" styleClass="form-input"/>
+
+            <Label text="Estado:" GridPane.rowIndex="6" GridPane.columnIndex="0"
+                   styleClass="text-sm, font-medium, text-gray-700"/>
+            <ComboBox fx:id="statusCombo" GridPane.rowIndex="6" GridPane.columnIndex="1"
+                      maxWidth="Infinity" styleClass="form-input"/>
+        </GridPane>
+
+        <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"
+               visible="false" managed="false"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10">
+            <Button text="Cancelar" onAction="#cancel" styleClass="btn, btn-secondary"/>
+            <Button text="Guardar" onAction="#save" styleClass="btn, btn-primary"/>
+        </HBox>
+    </VBox>
+</VBox>

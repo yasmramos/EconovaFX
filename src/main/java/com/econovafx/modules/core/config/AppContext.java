@@ -4,6 +4,7 @@ import com.econovafx.modules.accounting.repository.AccountRepository;
 import com.econovafx.modules.accounting.repository.TransactionRepository;
 import com.econovafx.modules.billing.repository.ThirdPartyRepository;
 import com.econovafx.modules.core.repository.UserRepository;
+import com.econovafx.modules.core.security.PasswordService;
 import com.econovafx.modules.accounting.service.AccountService;
 import com.econovafx.modules.accounting.service.TransactionService;
 import com.econovafx.modules.core.service.UserService;
@@ -79,6 +80,10 @@ public final class AppContext {
     private SystemSettingsController systemSettingsController;
     private InventoryController inventoryController;
     private WebViewController webViewController;
+    private CompaniesController companiesController;
+    private UsersController usersController;
+    private final CompanyFormController companyFormController;
+    private final UserFormController userFormController;
 
     // View Factory
     private ViewFactory viewFactory;
@@ -151,6 +156,13 @@ public final class AppContext {
         // Create WebViewController with injected LocalWebServer
         webViewController = beanScope.get(WebViewController.class);
 
+        // Company and user management screens and their form dialogs
+        PasswordService passwordService = beanScope.get(PasswordService.class);
+        companyFormController = new CompanyFormController(companyService);
+        userFormController = new UserFormController(userService, companyService, passwordService);
+        companiesController = new CompaniesController(companyService);
+        usersController = new UsersController(userService);
+
         // Build the single ViewFactory over the finished controllers.
         viewFactory = new ViewFactory(
                 dashboardController,
@@ -169,6 +181,10 @@ public final class AppContext {
                 inventoryController,
                 webViewController,
                 financialReportingViewController,
+                companiesController,
+                usersController,
+                companyFormController,
+                userFormController,
                 accountService,
                 thirdPartyService,
                 transactionService,
@@ -186,6 +202,8 @@ public final class AppContext {
         thirdPartiesController.initializeViewFactory(viewFactory);
         comprobantesController.initializeViewFactory(viewFactory);
         systemSettingsController.initializeViewFactory(viewFactory);
+        companiesController.initializeViewFactory(viewFactory);
+        usersController.initializeViewFactory(viewFactory);
 
         logger.info("Application context initialized successfully with Avaje Inject");
     }
@@ -287,5 +305,13 @@ public final class AppContext {
 
     public ComprobantesController getComprobantesController() {
         return comprobantesController;
+    }
+
+    public CompaniesController getCompaniesController() {
+        return companiesController;
+    }
+
+    public UsersController getUsersController() {
+        return usersController;
     }
 }

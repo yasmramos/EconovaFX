@@ -17,8 +17,14 @@ import com.econovafx.modules.accounting.controller.AccountsController;
 import com.econovafx.modules.accounting.controller.ComprobanteFormController;
 import com.econovafx.modules.accounting.controller.ComprobantesController;
 import com.econovafx.modules.core.ui.controller.DashboardController;
+import com.econovafx.modules.core.ui.controller.CompaniesController;
+import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
 import com.econovafx.modules.core.ui.controller.SystemSettingsController;
+import com.econovafx.modules.core.ui.controller.UserFormController;
+import com.econovafx.modules.core.ui.controller.UsersController;
+import com.econovafx.modules.core.model.Company;
+import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.billing.controller.ThirdPartiesController;
 import com.econovafx.modules.billing.controller.ThirdPartyFormController;
 import com.econovafx.modules.accounting.controller.TransactionEntryController;
@@ -65,6 +71,10 @@ public class ViewFactory {
     private final InventoryController inventoryController;
     private final com.econovafx.modules.core.ui.controller.WebViewController webViewController;
     private final com.econovafx.modules.reporting.controller.FinancialReportingViewController financialReportingViewController;
+    private final CompaniesController companiesController;
+    private final UsersController usersController;
+    private final CompanyFormController companyFormController;
+    private final UserFormController userFormController;
     private final AccountService accountService;
     private final ThirdPartyService thirdPartyService;
     private final TransactionService transactionService;
@@ -95,6 +105,10 @@ public class ViewFactory {
                       InventoryController inventoryController,
                       com.econovafx.modules.core.ui.controller.WebViewController webViewController,
                       com.econovafx.modules.reporting.controller.FinancialReportingViewController financialReportingViewController,
+                      CompaniesController companiesController,
+                      UsersController usersController,
+                      CompanyFormController companyFormController,
+                      UserFormController userFormController,
                       AccountService accountService,
                       ThirdPartyService thirdPartyService,
                       TransactionService transactionService,
@@ -117,6 +131,10 @@ public class ViewFactory {
         this.inventoryController = inventoryController;
         this.webViewController = webViewController;
         this.financialReportingViewController = financialReportingViewController;
+        this.companiesController = companiesController;
+        this.usersController = usersController;
+        this.companyFormController = companyFormController;
+        this.userFormController = userFormController;
         this.accountService = accountService;
         this.thirdPartyService = thirdPartyService;
         this.transactionService = transactionService;
@@ -279,6 +297,90 @@ public class ViewFactory {
         } catch (IOException e) {
             logger.error("Error loading financial reporting view", e);
             throw new RuntimeException("Failed to load financial reporting view", e);
+        }
+    }
+
+    public Node createCompaniesView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/companies.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> companiesController);
+            return loader.load();
+        } catch (IOException e) {
+            logger.error("Error loading companies view", e);
+            throw new RuntimeException("Failed to load companies view", e);
+        }
+    }
+
+    public Node createUsersView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/users.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> usersController);
+            return loader.load();
+        } catch (IOException e) {
+            logger.error("Error loading users view", e);
+            throw new RuntimeException("Failed to load users view", e);
+        }
+    }
+
+    public Optional<Company> showCompanyFormDialog(Company company) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/company-form.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> companyFormController);
+            Parent root = loader.load();
+
+            companyFormController.setEditingCompany(company);
+
+            Stage stage = new Stage(StageStyle.UNDECORATED);
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle(company == null ? "Nueva empresa" : "Editar empresa");
+
+            Scene scene = new Scene(root);
+            scene.setFill(Color.TRANSPARENT);
+            StyleSheets.apply(scene, "/css/dialog-styles.css");
+
+            stage.setScene(scene);
+            stage.setResizable(false);
+            setupDraggable(stage, root);
+
+            stage.showAndWait();
+
+            return Optional.ofNullable(companyFormController.getResult());
+        } catch (IOException e) {
+            logger.error("Error showing company form dialog", e);
+            return Optional.empty();
+        }
+    }
+
+    public Optional<User> showUserFormDialog(User user) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/user-form.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> userFormController);
+            Parent root = loader.load();
+
+            userFormController.setEditingUser(user);
+
+            Stage stage = new Stage(StageStyle.UNDECORATED);
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle(user == null ? "Nuevo usuario" : "Editar usuario");
+
+            Scene scene = new Scene(root);
+            scene.setFill(Color.TRANSPARENT);
+            StyleSheets.apply(scene, "/css/dialog-styles.css");
+
+            stage.setScene(scene);
+            stage.setResizable(false);
+            setupDraggable(stage, root);
+
+            stage.showAndWait();
+
+            return Optional.ofNullable(userFormController.getResult());
+        } catch (IOException e) {
+            logger.error("Error showing user form dialog", e);
+            return Optional.empty();
         }
     }
     

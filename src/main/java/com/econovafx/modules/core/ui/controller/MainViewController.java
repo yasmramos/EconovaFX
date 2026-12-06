@@ -2,6 +2,8 @@ package com.econovafx.modules.core.ui.controller;
 
 import com.econovafx.modules.accounting.service.AccountService;
 import com.econovafx.modules.accounting.service.TransactionService;
+import com.econovafx.modules.core.model.User;
+import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.UserService;
 import com.econovafx.modules.core.ui.util.ToastNotifier;
 import com.econovafx.modules.core.ui.util.ThemeManager;
@@ -128,6 +130,12 @@ public class MainViewController implements Initializable {
     private Button btnPerfil;
 
     @FXML
+    private Button btnCompanies;
+
+    @FXML
+    private Button btnUsers;
+
+    @FXML
     private Button btnAppSettings;
 
     @FXML
@@ -173,7 +181,16 @@ public class MainViewController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         logger.info("MainViewController initialized");
-        currentUserLabel.setText("User: Administrator");
+        User currentUser = SecurityUtil.getCurrentUser();
+        currentUserLabel.setText(currentUser != null
+                ? "Usuario: " + currentUser.getFullName()
+                : "Usuario: Administrador");
+
+        boolean admin = SecurityUtil.isAdmin();
+        btnCompanies.setVisible(admin);
+        btnCompanies.setManaged(admin);
+        btnUsers.setVisible(admin);
+        btnUsers.setManaged(admin);
         
         // Bind sidebar VBox minHeight to ScrollPane height so spacer works
         if (sidebarVBox != null && sidebarScrollPane != null) {
@@ -401,7 +418,10 @@ public class MainViewController implements Initializable {
     @FXML
     private void showUsers() {
         logger.debug("Showing users");
-        updateStatus("Usuarios - Próximamente");
+        setActiveButton(btnUsers);
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createUsersView());
+        updateStatus("Usuarios");
     }
 
     @FXML
@@ -525,6 +545,15 @@ public class MainViewController implements Initializable {
         logger.debug("Showing perfil");
         setActiveButton(btnPerfil);
         updateStatus("Mi Perfil - Próximamente");
+    }
+
+    @FXML
+    private void showCompanies() {
+        logger.debug("Showing companies");
+        setActiveButton(btnCompanies);
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createCompaniesView());
+        updateStatus("Empresas");
     }
 
     @FXML

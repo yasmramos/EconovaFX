@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.CompaniesController"
+      spacing="20">
+
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
+        <FontIcon iconLiteral="mdi2b-bank" iconSize="22" styleClass="icon-brand-ink"/>
+        <VBox spacing="2">
+            <Label text="Empresas" styleClass="page-title"/>
+            <Label text="Empresas del grupo y su base de datos" styleClass="page-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="newButton" text="Nueva empresa" onAction="#newCompany" styleClass="btn, btn-primary"/>
+    </HBox>
+
+    <TableView fx:id="companiesTable" VBox.vgrow="ALWAYS"
+               styleClass="rounded-lg, border, border-gray-200">
+        <columns>
+            <TableColumn fx:id="colCode" text="Código" prefWidth="110"/>
+            <TableColumn fx:id="colName" text="Nombre" prefWidth="240"/>
+            <TableColumn fx:id="colNif" text="NIF" prefWidth="150"/>
+            <TableColumn fx:id="colStatus" text="Estado" prefWidth="110"/>
+            <TableColumn fx:id="colDatabaseUrl" text="Base de datos" prefWidth="300"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="editButton" text="Editar" onAction="#editCompany" styleClass="btn, btn-secondary"/>
+        <Button fx:id="deleteButton" text="Eliminar" onAction="#deleteCompany" styleClass="btn, btn-danger"/>
+    </HBox>
+</VBox>
