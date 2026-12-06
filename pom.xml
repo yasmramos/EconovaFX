@@ -326,6 +326,7 @@
                              mvn test -Pvisual-tests -->
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
+                        <exclude>**/ManagementFxmlSmokeTest.java</exclude>
                         <exclude>**/AccountClassFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobantesFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobanteFormFxmlSmokeTest.java</exclude>
@@ -707,6 +708,10 @@
                                 <list>com.econovafx.modules.core.ui.controller.BackupController</list>
                                 <list>com.econovafx.modules.core.ui.controller.HelpController</list>
                                 <list>com.econovafx.modules.core.ui.controller.ProfileController</list>
+                                <list>com.econovafx.modules.core.ui.controller.CompaniesController</list>
+                                <list>com.econovafx.modules.core.ui.controller.CompanyFormController</list>
+                                <list>com.econovafx.modules.core.ui.controller.UsersController</list>
+                                <list>com.econovafx.modules.core.ui.controller.UserFormController</list>
                                 <list>com.econovafx.modules.core.ui.controller.WebViewController</list>
                                 <list>com.econovafx.modules.core.ui.view.SplashController</list>
                                 <!-- Loaded by App.start() through the setup assistant.

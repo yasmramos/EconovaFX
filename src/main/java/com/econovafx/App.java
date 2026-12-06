@@ -280,6 +280,7 @@ public class App extends Application {
             loader.setControllerFactory(cls -> context.getBeanScope().get(cls));
             VBox root = loader.load();
             CompanySelectionController controller = loader.getController();
+            controller.setViewFactory(context.getViewFactory());
             
             // Apply styles through StyleSheets so the load order stays consistent
             StyleSheets.apply(root, "/css/selection-dialog-styles.css");

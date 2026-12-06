@@ -6,7 +6,7 @@
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox fx:id="companySelectionRoot" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-      prefHeight="620.0" prefWidth="500.0"
+      prefHeight="620.0" prefWidth="560.0"
       styleClass="selection-dialog-container"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.econovafx.modules.core.ui.controller.CompanySelectionController">
@@ -43,7 +43,7 @@
 
         <!-- Empty state message -->
         <Label fx:id="emptyStateLabel" styleClass="empty-state-label" wrapText="true" visible="false" managed="false"
-               text="No se encontraron empresas. Por favor, contacta con el administrador."/>
+               text="No se encontraron empresas. Cree una empresa para continuar."/>
 
         <!-- Company ListView -->
         <ListView fx:id="companyListView" prefHeight="250.0" styleClass="company-list-view"/>
@@ -59,6 +59,8 @@
 
     <!-- Action Buttons -->
     <HBox alignment="CENTER" spacing="15.0" VBox.vgrow="NEVER">
+        <Button fx:id="newCompanyButton" onAction="#handleNewCompany" prefHeight="40.0" prefWidth="150.0"
+                text="Nueva empresa" styleClass="cancel-button"/>
         <Button fx:id="cancelButton" onAction="#handleCancel" prefHeight="40.0" prefWidth="120.0"
                 text="Cancelar" styleClass="cancel-button"/>
         <Button fx:id="selectButton" onAction="#handleSelect" prefHeight="40.0" prefWidth="150.0"

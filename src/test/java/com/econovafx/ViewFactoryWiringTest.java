@@ -48,6 +48,8 @@ public class ViewFactoryWiringTest {
                 context.getAccountsController(),
                 context.getTransactionsController(),
                 context.getComprobantesController(),
+                context.getCompaniesController(),
+                context.getUsersController(),
         };
 
         for (Object controller : controllers) {

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.UsersController"
+      spacing="20">
+
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
+        <FontIcon iconLiteral="mdi2a-account-group" iconSize="22" styleClass="icon-brand-ink"/>
+        <VBox spacing="2">
+            <Label text="Usuarios" styleClass="page-title"/>
+            <Label text="Usuarios con acceso a la aplicación" styleClass="page-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="newButton" text="Nuevo usuario" onAction="#newUser" styleClass="btn, btn-primary"/>
+    </HBox>
+
+    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS"
+               styleClass="rounded-lg, border, border-gray-200">
+        <columns>
+            <TableColumn fx:id="colUsername" text="Usuario" prefWidth="150"/>
+            <TableColumn fx:id="colFullName" text="Nombre completo" prefWidth="240"/>
+            <TableColumn fx:id="colEmail" text="Email" prefWidth="240"/>
+            <TableColumn fx:id="colRole" text="Rol" prefWidth="120"/>
+            <TableColumn fx:id="colCompany" text="Empresa" prefWidth="180"/>
+            <TableColumn fx:id="colStatus" text="Estado" prefWidth="110"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="editButton" text="Editar" onAction="#editUser" styleClass="btn, btn-secondary"/>
+        <Button fx:id="deleteButton" text="Eliminar" onAction="#deleteUser" styleClass="btn, btn-danger"/>
+    </HBox>
+</VBox>

@@ -160,6 +160,16 @@
                         <graphic><FontIcon iconLiteral="mdi2a-account" iconSize="18"/></graphic>
                         <text>Mi Perfil</text>
                     </Button>
+                    <Button fx:id="btnCompanies" onAction="#showCompanies" styleClass="btn, btn-ghost, sidebar-btn, sidebar-submenu-btn" contentDisplay="LEFT">
+                        <tooltip><Tooltip text="Empresas"/></tooltip>
+                        <graphic><FontIcon iconLiteral="mdi2b-bank" iconSize="18"/></graphic>
+                        <text>Empresas</text>
+                    </Button>
+                    <Button fx:id="btnUsers" onAction="#showUsers" styleClass="btn, btn-ghost, sidebar-btn, sidebar-submenu-btn" contentDisplay="LEFT">
+                        <tooltip><Tooltip text="Usuarios"/></tooltip>
+                        <graphic><FontIcon iconLiteral="mdi2a-account-group" iconSize="18"/></graphic>
+                        <text>Usuarios</text>
+                    </Button>
                     <Button fx:id="btnAppSettings" onAction="#showAppSettings" styleClass="btn, btn-ghost, sidebar-btn, sidebar-submenu-btn" contentDisplay="LEFT">
                         <tooltip><Tooltip text="Ajustes de la App"/></tooltip>
                         <graphic><FontIcon iconLiteral="mdi2t-tune" iconSize="18"/></graphic>
