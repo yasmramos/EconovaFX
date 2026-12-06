@@ -285,8 +285,9 @@ public class App extends Application {
             // Apply styles through StyleSheets so the load order stays consistent
             StyleSheets.apply(root, "/css/selection-dialog-styles.css");
             
-            // Show as modal using ModernDialog and capture the handle for programmatic control
-            ModernDialog.DialogHandle handle = ModernDialog.showModal(primaryStage, root, "Seleccionar Empresa");
+            // Show as modal using ModernDialog and capture the handle for programmatic control.
+            // The dialog renders its own header, so the modal title would duplicate it and add height.
+            ModernDialog.DialogHandle handle = ModernDialog.showModal(primaryStage, root, null);
             
             // Set callbacks
             controller.setOnCompanySelected(() -> {
@@ -359,8 +360,9 @@ public class App extends Application {
             // Apply styles through StyleSheets so the load order stays consistent
             StyleSheets.apply(root, "/css/selection-dialog-styles.css");
             
-            // Show as modal using ModernDialog and capture the handle for programmatic control
-            ModernDialog.DialogHandle handle = ModernDialog.showModal(primaryStage, root, "Seleccionar Unidad de Negocio");
+            // Show as modal using ModernDialog and capture the handle for programmatic control.
+            // The dialog renders its own header, so the modal title would duplicate it and add height.
+            ModernDialog.DialogHandle handle = ModernDialog.showModal(primaryStage, root, null);
             
             // Set callbacks
             controller.setOnUnitSelected(() -> {
