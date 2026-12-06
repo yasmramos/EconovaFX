@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Integration test for {@link BankAccountRepository#deleteById(Long)} against a
@@ -15,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * without ever reaching the database; this pins the repository behaviour that
  * the fixed handler now relies on.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class BankAccountRepositoryDeleteTest {
 
     private Database db;

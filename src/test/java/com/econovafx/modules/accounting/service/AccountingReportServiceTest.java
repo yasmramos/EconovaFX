@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Integration tests for AccountingReportService against a real H2 database.
@@ -22,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Voucher History) compute from posted transactions and real account codes.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ExtendWith(TestDatabaseExtension.class)
 class AccountingReportServiceTest {
 
     private Database db;

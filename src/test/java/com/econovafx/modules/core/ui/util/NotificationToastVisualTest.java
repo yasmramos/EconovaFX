@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.testfx.api.FxToolkit;
 import org.testfx.framework.junit5.ApplicationTest;
 import static com.econovafx.modules.core.ui.util.VisualTestUtils.captureNode;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Visual tests for Notification Toast component.
  * Captures screenshots of all notification types and saves them to docs/images/
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class NotificationToastVisualTest extends ApplicationTest {
 
     private Stage primaryStage;

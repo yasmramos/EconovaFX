@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Regression tests for {@link CashModuleController} delete actions and the
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.*;
  * reported success without touching the database, and the movement handlers
  * recorded every action as the literal "system".
  */
+@ExtendWith(TestDatabaseExtension.class)
 class CashModuleControllerTest {
 
     private final BankAccountRepository bankAccountRepository = mock(BankAccountRepository.class);

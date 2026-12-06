@@ -9,6 +9,7 @@ import com.econovafx.modules.accounting.repository.AccountRepository;
 import com.econovafx.modules.accounting.repository.TransactionRepository;
 import com.econovafx.modules.bank.model.BankReconciliation;
 import io.ebean.Database;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,11 +25,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Test class for ExportService PDF generation.
  * Generated PDFs are exported to the export_pdf/ directory for visual verification.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ExportServicePdfTest {
 
     private ExportService exportService;
@@ -230,7 +234,7 @@ public class ExportServicePdfTest {
     }
 
     private String extractText(byte[] pdfContent) throws IOException {
-        try (PDDocument document = PDDocument.load(pdfContent)) {
+        try (PDDocument document = Loader.loadPDF(pdfContent)) {
             return new PDFTextStripper().getText(document);
         }
     }

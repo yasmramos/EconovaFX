@@ -22,11 +22,14 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Test unitario para DashboardController usando TestFX y Monocle
  * Prueba la interfaz de usuario de JavaFX en modo headless
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class DashboardControllerTest extends ApplicationTest {
 
     private AccountService mockAccountService;

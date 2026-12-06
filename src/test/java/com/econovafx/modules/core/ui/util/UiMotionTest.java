@@ -20,6 +20,8 @@ import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Behavioural tests for the motion layer.
@@ -28,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code -fx-transition} the engine ignored, motion is code and is exercised
  * here on real nodes in a real scene.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class UiMotionTest extends ApplicationTest {
 
     private Stage stage;

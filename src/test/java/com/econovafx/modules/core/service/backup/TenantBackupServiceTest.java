@@ -11,11 +11,14 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests para TenantBackupService.
  * Verifica que el backup y restore funcionen correctamente con el tenant en contexto.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class TenantBackupServiceTest {
 
     private TenantBackupService backupService;

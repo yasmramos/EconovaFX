@@ -17,11 +17,14 @@ import org.testfx.framework.junit5.ApplicationTest;
 import static com.econovafx.modules.core.ui.util.VisualTestUtils.captureNode;
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.base.NodeMatchers.isVisible;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Visual tests for ModernDialog component (overlay-based in-scene modal).
  * Captures screenshots and saves them to docs/images/
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ModernDialogVisualTest extends ApplicationTest {
 
     private Stage primaryStage;

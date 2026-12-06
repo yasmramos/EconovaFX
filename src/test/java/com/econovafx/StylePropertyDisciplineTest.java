@@ -30,6 +30,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards against CSS declarations JavaFX silently ignores.
@@ -49,6 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the test classpath rather than copied by hand, so the guard tracks the real
  * engine and cannot drift.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class StylePropertyDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

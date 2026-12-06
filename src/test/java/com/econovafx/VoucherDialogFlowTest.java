@@ -57,6 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * End-to-end headless test for the "New Voucher" button path: loading the
@@ -69,6 +70,7 @@ import static org.mockito.Mockito.when;
  * change event for that, so the nested event loop never exited and
  * {@code showComprobanteFormDialog} never returned.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class VoucherDialogFlowTest {
 
     @Test

@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test for comprobante-form.fxml.
@@ -31,6 +32,7 @@ import static org.mockito.Mockito.when;
  * time the dialog is opened. {@code thirdPartyComboBox} was in that state: the
  * controller declared it, the FXML did not, and "New Voucher" failed to load.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ComprobanteFormFxmlSmokeTest {
 
     @Test

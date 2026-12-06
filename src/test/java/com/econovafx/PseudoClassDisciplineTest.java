@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards against dead pseudo-classes in the JavaFX stylesheets.
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * sides in step: every pseudo-class in a sheet must be a JavaFX built-in or one
  * the code registers, so a future sheet cannot invent a state nothing sets.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class PseudoClassDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

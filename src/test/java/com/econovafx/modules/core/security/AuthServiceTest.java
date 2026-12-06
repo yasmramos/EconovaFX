@@ -15,11 +15,14 @@ import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for AuthService with login attempt tracking and session management.
  * Uses ebean-test with H2 in-memory database for real database operations.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class AuthServiceTest {
 
     private PasswordService passwordService;

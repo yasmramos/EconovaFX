@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Regression tests for the chart chrome, the progress indicator and the
@@ -40,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and there was no dark theme at all. Each assertion reads a resolved colour so
  * a missing or mis-scoped rule fails loudly instead of rendering silently.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ChartsAndThemeTest extends ApplicationTest {
 
     private Stage stage;

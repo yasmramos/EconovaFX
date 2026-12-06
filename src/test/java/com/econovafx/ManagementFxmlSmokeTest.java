@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test for the company/user management pages and their dialogs.
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.when;
  * which is where a missing fx:id surfaces as a NullPointerException. The default
  * surefire run excludes it because it starts the JavaFX toolkit.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ManagementFxmlSmokeTest {
 
     @Test
