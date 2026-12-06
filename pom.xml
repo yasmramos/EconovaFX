@@ -178,6 +178,15 @@
             <version>2.0.29</version>
         </dependency>
 
+        <!-- PDFBox 2.x pulls commons-logging transitively, but the compiler
+             only puts direct dependencies on the module path. Declare it so
+             module-info can require the commons.logging automatic module. -->
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>1.2</version>
+        </dependency>
+
         <!-- OpenHTMLToPDF for HTML/CSS to PDF rendering -->
         <dependency>
             <groupId>com.openhtmltopdf</groupId>
