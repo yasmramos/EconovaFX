@@ -13,7 +13,6 @@ import com.econovafx.modules.accounting.repository.TransactionRepository;
 import com.econovafx.modules.billing.repository.ThirdPartyRepository;
 import com.econovafx.modules.core.repository.ExchangeRateRepository;
 import com.econovafx.modules.core.repository.AuditLogRepository;
-import com.econovafx.modules.core.repository.CompanyRepository;
 import io.ebean.DB;
 import io.ebean.Database;
 import org.junit.jupiter.api.*;
@@ -21,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Disabled;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;

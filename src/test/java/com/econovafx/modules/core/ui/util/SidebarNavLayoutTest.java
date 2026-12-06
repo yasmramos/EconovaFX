@@ -182,7 +182,7 @@ public class SidebarNavLayoutTest extends ApplicationTest {
             List<Measurement> buttons = new ArrayList<>();
             for (Node n : rail.lookupAll(".sidebar-btn")) {
                 Button b = (Button) n;
-                Node graphic = (Node) b.getGraphic();
+                Node graphic = b.getGraphic();
                 double offset = Double.NaN;
                 if (graphic != null) {
                     offset = graphic.localToScene(graphic.getBoundsInLocal()).getMinX()
