@@ -75,13 +75,21 @@ public final class StyleSheets {
 
     /**
      * Same ordering, applied at node level. Used for dialogs hosted in a scene
-     * whose stylesheets are owned by somebody else.
+     * whose stylesheets are owned by somebody else. The node is marked as
+     * {@code .root} so the token definitions resolve on it.
      *
      * @param root         any {@link Parent} that owns stylesheets
      * @param screenSheets screen-specific stylesheets, weakest first
      */
     public static void apply(Parent root, String... screenSheets) {
         Objects.requireNonNull(root, "root");
+        // The token sheet defines its colours on .root. A dialog hosted in the
+        // main scene is not the scene root, so without this class the looked-up
+        // colours (-popover, -border, ...) do not resolve and the dialog paints
+        // no background at all.
+        if (!root.getStyleClass().contains("root")) {
+            root.getStyleClass().add("root");
+        }
         addTo(root.getStylesheets(), TOKENS);
         addTo(root.getStylesheets(), CONTROLS);
         if (screenSheets != null) {

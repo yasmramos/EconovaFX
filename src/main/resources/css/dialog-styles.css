@@ -39,7 +39,7 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -border transparent;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 20 20 16 20;
+    -fx-padding: 16 16 12 16;
     -fx-alignment: center-left;
 }
 
@@ -85,7 +85,7 @@
  * --------------------------------------------------------------------------- */
 .dialog-body {
     -fx-background-color: transparent;
-    -fx-padding: 20;
+    -fx-padding: 16;
 }
 
 /* -----------------------------------------------------------------------------
@@ -97,14 +97,25 @@
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
-    -fx-padding: 16;
+    -fx-padding: 12;
 }
 
 .form-section-title {
     -fx-text-fill: -foreground;
     -fx-font-size: 13px;
     -fx-font-weight: 600;
-    -fx-padding: 0 0 10 0;
+    -fx-padding: 0;
+}
+
+.form-value {
+    -fx-text-fill: -foreground;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+.form-total {
+    -fx-font-size: 16px;
+    -fx-font-weight: 600;
 }
 
 .form-textarea {
@@ -129,7 +140,8 @@
     -fx-border-color: -input;
     -fx-border-width: 1;
     -fx-border-radius: 6;
-    -fx-min-height: 36;
+    -fx-min-height: 32;
+    -fx-font-size: 13px;
     -fx-padding: 0;
 }
 .form-date-picker:hover { -fx-border-color: -input-hover; }
@@ -151,6 +163,19 @@
     -fx-border-radius: 8;
     -fx-padding: 8;
     -fx-effect: dropshadow(gaussian, -shadow-popover, 20, 0, 0, 8);
+}
+
+/* Compact the shared form controls inside the dense voucher dialog. */
+.dialog-container .form-input,
+.dialog-container .form-combo,
+.dialog-container .form-date-picker {
+    -fx-min-height: 32;
+    -fx-font-size: 13px;
+}
+.dialog-container .form-input { -fx-padding: 6 10; }
+.dialog-container .form-combo .list-cell {
+    -fx-font-size: 13px;
+    -fx-padding: 6 8;
 }
 
 /* -----------------------------------------------------------------------------
@@ -267,9 +292,9 @@
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-background-insets: 0;
-    -fx-cell-size: 36;
+    -fx-cell-size: 30;
     -fx-table-cell-border-color: transparent;
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
 }
 .dialog-table .column-header-background {
     -fx-background-color: -muted;
@@ -279,18 +304,18 @@
 .dialog-table .column-header {
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -border transparent;
-    -fx-size: 34;
+    -fx-size: 30;
 }
 .dialog-table .column-header .label {
     -fx-text-fill: -muted-foreground;
-    -fx-font-size: 11px;
+    -fx-font-size: 10px;
     -fx-font-weight: 600;
-    -fx-padding: 0 12;
+    -fx-padding: 0 8;
 }
 .dialog-table .table-row-cell {
     -fx-background-color: -background;
     -fx-border-color: transparent transparent -border transparent;
-    -fx-cell-size: 36;
+    -fx-cell-size: 30;
 }
 .dialog-table .table-row-cell:odd,
 .dialog-table .table-row-cell:even { -fx-background-color: -background; }
@@ -302,7 +327,7 @@
 .dialog-table .table-cell {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-padding: 0 12;
+    -fx-padding: 0 8;
     -fx-text-fill: -foreground;
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
 }
