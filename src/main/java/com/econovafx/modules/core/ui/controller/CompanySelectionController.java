@@ -12,6 +12,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Text;
@@ -121,10 +122,11 @@ public class CompanySelectionController {
         
         // Configure ListView with enriched cells
         companyListView.setCellFactory(param -> new ListCell<Company>() {
-            private final HBox hbox = new HBox(10);
-            private final Circle avatar = new Circle(20);
+            private final HBox hbox = new HBox(8);
+            private final Circle avatar = new Circle(14);
+            private final StackPane avatarPane = new StackPane();
             private final Text initials = new Text();
-            private final VBox textVBox = new VBox(4);
+            private final VBox textVBox = new VBox(2);
             private final Text nameText = new Text();
             private final Text codeText = new Text();
             
@@ -137,7 +139,8 @@ public class CompanySelectionController {
                 codeText.getStyleClass().add("company-code");
 
                 textVBox.getChildren().addAll(nameText, codeText);
-                hbox.getChildren().addAll(avatar, textVBox);
+                avatarPane.getChildren().addAll(avatar, initials);
+                hbox.getChildren().addAll(avatarPane, textVBox);
                 hbox.getStyleClass().add("company-cell");
                 hbox.setMaxWidth(Double.MAX_VALUE);
             }
