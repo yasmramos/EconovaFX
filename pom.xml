@@ -11,8 +11,8 @@
     <packaging>jar</packaging>
 
     <!-- The product name lives in <description>. <name> is what GluonFX turns into the
-         native executable name (it calls setAppName(project.getName())), so it is driven
-         by app.executable.name - see the properties block. -->
+    native executable name (it calls setAppName(project.getName())), so it is driven
+    by app.executable.name - see the properties block. -->
     <name>${app.executable.name}</name>
     <description>EconovaFX - Accounting System: modern accounting system built with JavaFX, Ebean ORM, and manual dependency injection</description>
 
@@ -26,13 +26,13 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <!-- Native executable name, no extension. GluonFX names the binary after the
-             Maven project <name> and exposes no parameter to override it, so <name>
-             references this property. Override per-run with -Dapp.executable.name=<other>. -->
+        Maven project <name> and exposes no parameter to override it, so <name>
+        references this property. Override per-run with -Dapp.executable.name=<other>. -->
         <app.executable.name>econovafx</app.executable.name>
-        <javafx.version>17.0.2</javafx.version>
-        <ebean.version>17.11.0</ebean.version>
+        <javafx.version>27.0.1.1</javafx.version>
+        <ebean.version>19.6.0</ebean.version>
         <h2.version>2.2.224</h2.version>
         <logback.version>1.4.14</logback.version>
         <jacoco.version>0.8.15</jacoco.version>
@@ -94,7 +94,12 @@
         <dependency>
             <groupId>io.ebean</groupId>
             <artifactId>ebean-migration</artifactId>
-            <version>14.2.0</version>
+            <version>14.4.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.ebean</groupId>
+            <artifactId>ebean-migration-auto</artifactId>
+            <version>1.2</version>
         </dependency>
         <dependency>
             <groupId>io.ebean</groupId>
@@ -140,7 +145,7 @@
         <dependency>
             <groupId>io.avaje</groupId>
             <artifactId>avaje-inject</artifactId>
-            <version>12.6</version>
+            <version>12.7</version>
         </dependency>
 
         <!-- Avaje Config (Configuration Management) -->
@@ -149,12 +154,18 @@
             <artifactId>avaje-config</artifactId>
             <version>5.2</version>
         </dependency>
+        
+        <dependency>
+            <groupId>io.avaje</groupId>
+            <artifactId>avaje-config-toml</artifactId>
+            <version>5.2</version>
+        </dependency>
 
         <!-- Avaje Aspect Inject (AOP for method interception) -->
         <dependency>
             <groupId>io.avaje</groupId>
             <artifactId>avaje-inject-aop</artifactId>
-            <version>12.6</version>
+            <version>12.7</version>
         </dependency>
 
         <!-- Jsoup for HTML Parsing (BCC Exchange Rates) -->
@@ -175,7 +186,16 @@
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
-            <version>2.0.29</version>
+            <version>3.0.8</version>
+        </dependency>
+
+        <!-- PDFBox 2.x pulls commons-logging transitively, but the compiler
+             only puts direct dependencies on the module path. Declare it so
+             module-info can require the commons.logging automatic module. -->
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>1.2</version>
         </dependency>
 
         <!-- OpenHTMLToPDF for HTML/CSS to PDF rendering -->
@@ -270,8 +290,8 @@
             <version>2.15.3</version>
         </dependency>
         <!-- ebean-annotation is provided transitively by ebean ${ebean.version};
-             do not pin an older version (was 7.8) so annotations like @Where stay
-             consistent with the Ebean 17.x enhancer. -->
+        do not pin an older version (was 7.8) so annotations like @Where stay
+        consistent with the Ebean 17.x enhancer. -->
     </dependencies>
 
     <build>
@@ -280,6 +300,16 @@
                 <directory>src/main/resources</directory>
             </resource>
         </resources>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- Keep the application resources on the test classpath even when
+            a stale target/classes has lost them. -->
+            <testResource>
+                <directory>src/main/resources</directory>
+            </testResource>
+        </testResources>
         <plugins>
             <!-- JaCoCo Plugin for Code Coverage -->
             <plugin>
@@ -322,8 +352,8 @@
                     <excludes>
                         <exclude>**/MainViewVisualTest.java</exclude>
                         <!-- GUI/visual tests launch the JavaFX toolkit and are slow;
-                             excluded from the default unit run. Run them with:
-                             mvn test -Pvisual-tests -->
+                        excluded from the default unit run. Run them with:
+                        mvn test -Pvisual-tests -->
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
@@ -353,7 +383,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.12.1</version>
                 <configuration>
-                    <release>17</release>
+                    <release>25</release>
                     <compilerArgs>
                         <arg>-Xlint</arg>
                     </compilerArgs>
@@ -382,11 +412,11 @@
                         <configuration>
                             <transformArgs>debug=1,version=149</transformArgs>
                             <!-- No <packages> here on purpose: with an explicit list the
-                                 enhancer fails as soon as a package is removed or renamed
-                                 ("File not found .../target/classes/<package>"), and it
-                                 duplicated the ebean.packages list in
-                                 application.properties. Without it every class under
-                                 target/classes is scanned and entities are enhanced. -->
+                            enhancer fails as soon as a package is removed or renamed
+                            ("File not found .../target/classes/<package>"), and it
+                            duplicated the ebean.packages list in
+                            application.properties. Without it every class under
+                            target/classes is scanned and entities are enhanced. -->
                         </configuration>
                     </execution>
                 </executions>
@@ -407,14 +437,14 @@
             </plugin>
 
             <!-- Exec Maven Plugin - run with: mvn exec:exec
-                 The configuration is intentionally at PLUGIN level, not inside an
-                 <execution> with id "default-cli". "default-cli" is the reserved id
-                 Maven uses for goals invoked from the command line, so that config
-                 gets applied to every direct invocation of this plugin (e.g. `mvn
-                 exec:java`) and fails with:
-                   "Unable to parse configuration ... for parameter arguments:
-                    Cannot store value into array: element type mismatch"
-                 because <classpath /> is a String for the exec goal but not for java. -->
+            The configuration is intentionally at PLUGIN level, not inside an
+            <execution> with id "default-cli". "default-cli" is the reserved id
+            Maven uses for goals invoked from the command line, so that config
+            gets applied to every direct invocation of this plugin (e.g. `mvn
+            exec:java`) and fails with:
+              "Unable to parse configuration ... for parameter arguments:
+               Cannot store value into array: element type mismatch"
+            because <classpath /> is a String for the exec goal but not for java. -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -431,9 +461,9 @@
             </plugin>
 
             <!-- NOTE: com.econovafx.EbeanEntityRegister was removed. Entity classes are
-                 now discovered by Ebean from the ebean.packages property in
-                 src/main/resources/application.properties, so adding a new @Entity no
-                 longer requires editing a Java file by hand. -->
+            now discovered by Ebean from the ebean.packages property in
+            src/main/resources/application.properties, so adding a new @Entity no
+            longer requires editing a Java file by hand. -->
 
             <!-- JavaFX Maven Plugin -->
             <plugin>
@@ -444,14 +474,14 @@
                     <mainClass>com.econovafx.Launcher</mainClass>
                     <options>
                         <!-- Ensure Ebean agent is loaded at runtime to enhance beans when necessary.
-                             NOTE: the java launcher only accepts the COLON form (-javaagent:path).
-                             The equals form (-javaagent=path) is a Surefire argLine convention and
-                             makes the JVM abort with "Unrecognized option: -javaagent=...". -->
+                        NOTE: the java launcher only accepts the COLON form (-javaagent:path).
+                        The equals form (-javaagent=path) is a Surefire argLine convention and
+                        makes the JVM abort with "Unrecognized option: -javaagent=...". -->
                         <option>-javaagent:${project.basedir}/lib/ebean-agent-${ebean.version}.jar</option>
 
                         <!-- Open entity model packages to Ebean for reflective access.
-                             The module name is 'econovafx' (see module-info.java); the
-                             previous target 'econonovafx' had a typo (double "no"). -->
+                        The module name is 'econovafx' (see module-info.java); the
+                        previous target 'econonovafx' had a typo (double "no"). -->
                         <option>--add-opens=econovafx/com.econovafx.modules.core.model=io.ebean.core</option>
                         <option>--add-opens=econovafx/com.econovafx.modules.accounting.model=io.ebean.core</option>
                         <option>--add-opens=econovafx/com.econovafx.modules.billing.model=io.ebean.core</option>
@@ -496,22 +526,37 @@
                 </executions>
             </plugin>
 
-          <!-- generated by avaje inject -->
-      <plugin>
-        <groupId>io.avaje</groupId>
-        <artifactId>avaje-inject-maven-plugin</artifactId>
-        <version>12.6</version>
-        <executions>
-          <execution>
-            <?m2e execute?>
-            <phase>process-sources</phase>
-            <goals>
-              <goal>provides</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
+            <!-- generated by avaje inject -->
+            <plugin>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-inject-maven-plugin</artifactId>
+                <version>12.6</version>
+                <executions>
+                    <execution>
+                        <?m2e execute?>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>provides</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- generated by avaje spi service -->
+            <plugin>
+                <groupId>io.avaje</groupId>
+                <artifactId>avaje-provides-maven-plugin</artifactId>
+                <version>2.3</version>
+                <executions>
+                    <execution>
+                        <?m2e execute onIncremental?>
+                        <!-- Will transform compiled module-info to add missing spi provides -->            <goals>
+                            <goal>disable-apt-validation</goal>
+                            <goal>add-module-spi</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <profiles>
@@ -562,7 +607,7 @@
         <profile>
             <id>full</id>
             <properties>
-                <java.version>17</java.version>
+                <java.version>25</java.version>
             </properties>
             <build>
                 <plugins>
@@ -571,7 +616,7 @@
                         <artifactId>maven-compiler-plugin</artifactId>
                         <version>3.12.1</version>
                         <configuration>
-                            <release>17</release>
+                            <release>25</release>
                             <annotationProcessorPaths>
                                 <path>
                                     <groupId>io.avaje</groupId>
@@ -589,7 +634,7 @@
         <profile>
             <id>native</id>
             <properties>
-                <java.version>17</java.version>
+                <java.version>25</java.version>
             </properties>
             <build>
                 <plugins>
@@ -600,9 +645,9 @@
                         <version>1.0.29</version>
                         <configuration>
                             <!-- No parameter here names the binary: the plugin calls
-                                 clientConfig.setAppName(project.getName()), so the executable
-                                 takes the project <name>, which is set to
-                                 ${app.executable.name} in the properties block. -->
+                            clientConfig.setAppName(project.getName()), so the executable
+                            takes the project <name>, which is set to
+                            ${app.executable.name} in the properties block. -->
                             <mainClass>com.econovafx.Launcher</mainClass>
                             <verbose>true</verbose>
                             <nativeImageArgs>
@@ -618,25 +663,25 @@
                             </linkerArgs>
                             <bundlesList>
                                 <!-- Base name only: I18nManager loads "i18n.messages"
-                                     via ResourceBundle, and the plugin turns this
-                                     into -H:IncludeResourceBundles. The old
-                                     "messages"/"messages_es" entries matched no
-                                     file on the classpath (the files are
-                                     i18n/messages_*.properties), so the bundle
-                                     was absent from the image and
-                                     ResourceBundle.getBundle threw at startup. -->
+                                via ResourceBundle, and the plugin turns this
+                                into -H:IncludeResourceBundles. The old
+                                "messages"/"messages_es" entries matched no
+                                file on the classpath (the files are
+                                i18n/messages_*.properties), so the bundle
+                                was absent from the image and
+                                ResourceBundle.getBundle threw at startup. -->
                                 <list>i18n.messages</list>
                             </bundlesList>
                             <reflectionList>
                                 <!-- Application subclass. The plugin auto-registers
-                                     only mainClass (com.econovafx.Launcher), but
-                                     Application.launch(App.class, ...) makes
-                                     LauncherImpl instantiate App reflectively
-                                     (appClass.getConstructor().newInstance()).
-                                     Without this entry the native image dies in
-                                     "Exception in Application constructor" before
-                                     the first window, and a GUI .exe has no
-                                     console, so nothing is shown. -->
+                                only mainClass (com.econovafx.Launcher), but
+                                Application.launch(App.class, ...) makes
+                                LauncherImpl instantiate App reflectively
+                                (appClass.getConstructor().newInstance()).
+                                Without this entry the native image dies in
+                                "Exception in Application constructor" before
+                                the first window, and a GUI .exe has no
+                                console, so nothing is shown. -->
                                 <list>com.econovafx.App</list>
                                 <!-- Ebean Entities - Core -->
                                 <list>com.econovafx.modules.core.model.Company</list>
@@ -716,10 +761,10 @@
                                 <list>com.econovafx.modules.core.ui.controller.WebViewController</list>
                                 <list>com.econovafx.modules.core.ui.view.SplashController</list>
                                 <!-- Loaded by App.start() through the setup assistant.
-                                     This is the first FXML of the run, and it is loaded
-                                     without a controller factory, so the controller is
-                                     built reflectively: leaving it out killed the app
-                                     before the first window. -->
+                                This is the first FXML of the run, and it is loaded
+                                without a controller factory, so the controller is
+                                built reflectively: leaving it out killed the app
+                                before the first window. -->
                                 <list>com.econovafx.modules.core.ui.controller.DatabaseSetupController</list>
                                 <!-- FXML Controllers - Security -->
                                 <list>com.econovafx.modules.security.ui.controller.LoginController</list>
@@ -751,10 +796,10 @@
                                 <list>com.econovafx.modules.reporting.controller.FinancialReportingController</list>
                                 <list>com.econovafx.modules.reporting.controller.FinancialReportingViewController</list>
                                 <!-- FXML Controllers - AFT / Costing / Finance / Payroll.
-                                     Loaded through ViewFactory.loadFXML (or a future
-                                     navigation hook) with the controller class passed
-                                     in, so FXMLLoader still instantiates it
-                                     reflectively. -->
+                                Loaded through ViewFactory.loadFXML (or a future
+                                navigation hook) with the controller class passed
+                                in, so FXMLLoader still instantiates it
+                                reflectively. -->
                                 <list>com.econovafx.modules.aft.controller.AFTController</list>
                                 <list>com.econovafx.modules.costing.controller.CostsController</list>
                                 <list>com.econovafx.modules.finance.controller.FinanceController</list>
@@ -768,7 +813,7 @@
         </profile>
 
         <!-- Visual/GUI tests (TestFX): slow, launch the JavaFX toolkit.
-             Run with: mvn test -Pvisual-tests -->
+        Run with: mvn test -Pvisual-tests -->
         <profile>
             <id>visual-tests</id>
             <build>
@@ -783,9 +828,9 @@
                                 <include>**/*Tests.java</include>
                             </includes>
                             <!-- Clear the GUI tests the default build excludes;
-                                 without combine.self="override" Maven merges the
-                                 base <excludes> and the profile would run nothing
-                                 extra. -->
+                            without combine.self="override" Maven merges the
+                            base <excludes> and the profile would run nothing
+                            extra. -->
                             <excludes combine.self="override"/>
                             <forkCount>1</forkCount>
                             <useModulePath>false</useModulePath>

@@ -76,6 +76,7 @@ public class ChartsAndThemeTest extends ApplicationTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void chartFrameAndPlotAreTransparentSoTheCardShowsThrough() throws Exception {
         FxToolkit.setupFixture(() -> {
             BarChart<String, Number> bar = new BarChart<>(new CategoryAxis(), new NumberAxis());

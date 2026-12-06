@@ -20,8 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Verify the project builds and tests pass on all Java LTS releases
-        java-version: [17, 21, 25]
+        # The pom targets release 25 and the Avaje provides plugin requires
+        # a Java 24+ runtime, so this is the supported build JDK.
+        java-version: [25]
 
     steps:
     - uses: actions/checkout@v5
@@ -58,17 +59,17 @@ jobs:
     steps:
     - uses: actions/checkout@v5
     
-    - name: Set up JDK 17
+    - name: Set up JDK 25
       uses: actions/setup-java@v5
       with:
-        java-version: '17'
+        java-version: '25'
         distribution: 'temurin'
         cache: maven
     
     - name: Download Coverage Report
       uses: actions/download-artifact@v5
       with:
-        name: jacoco-report-jdk17
+        name: jacoco-report-jdk25
         path: target/site/jacoco/
     
     - name: JaCoCo Code Coverage Report
