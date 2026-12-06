@@ -383,7 +383,7 @@ public class ComprobanteFormController implements Initializable {
         this.editingTransaction = transaction;
         if (transaction != null) {
             // Edit mode
-            titleLabel.setText("Edit Voucher");
+            titleLabel.setText("Editar comprobante");
             numberLabel.setText(transaction.getNumber());
             datePicker.setValue(transaction.getDate());
             descriptionField.setText(transaction.getDescription());
@@ -415,8 +415,8 @@ public class ComprobanteFormController implements Initializable {
             updateTotals();
         } else {
             // New mode
-            titleLabel.setText("New Voucher");
-            numberLabel.setText("(Automatic)");
+            titleLabel.setText("Nuevo comprobante");
+            numberLabel.setText("(Automático)");
         }
     }
 

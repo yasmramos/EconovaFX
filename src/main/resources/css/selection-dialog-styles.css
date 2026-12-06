@@ -6,7 +6,7 @@
 
 .selection-dialog-container {
     -fx-background-color: -page;
-    -fx-padding: 30;
+    -fx-padding: 20;
     -fx-alignment: center;
 }
 
@@ -14,34 +14,34 @@
     -fx-background-color: -card;
     -fx-border-color: -border;
     -fx-border-width: 1;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;   /* keep the hairline inside the rounded sheet */
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;   /* keep the hairline inside the rounded sheet */
     -fx-background-insets: 0;
     -fx-border-insets: 0;
-    -fx-padding: 20;
-    -fx-effect: dropshadow(gaussian, -shadow-md, 16, 0, 0, 6);
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, -shadow-md, 12, 0, 0, 4);
 }
 
 /* Circular brand chip that replaces the OS emoji. The emoji rendered
    differently on every machine and forced an inline <Font> size in the FXML. */
 .selection-dialog-badge {
-    -fx-min-width: 64;
-    -fx-min-height: 64;
-    -fx-max-width: 64;
-    -fx-max-height: 64;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
     -fx-background-color: -brand-tint;   /* brand-blue tint */
     -fx-background-radius: 9999;
 }
 
 .selection-dialog-title {
     -fx-text-fill: -foreground;
-    -fx-font-size: 18px;
+    -fx-font-size: 16px;
     -fx-font-weight: 600;
 }
 
 .selection-dialog-subtitle {
     -fx-text-fill: -muted-foreground;
-    -fx-font-size: 14px;
+    -fx-font-size: 12px;
 }
 
 /* ------------------------------------------------------------------ list */
@@ -50,19 +50,19 @@
     -fx-background-color: -background;
     -fx-border-color: -border;
     -fx-border-width: 1;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;   /* same corner-tip fix as the card */
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;   /* same corner-tip fix as the card */
     -fx-background-insets: 0;
     -fx-border-insets: 0;
-    -fx-padding: 4;
+    -fx-padding: 2;
 }
 
 .company-list-view .list-cell,
 .unit-list-view .list-cell {
     -fx-background-color: transparent;
     -fx-background-radius: 6;
-    -fx-padding: 10 12;
-    -fx-font-size: 14px;
+    -fx-padding: 6 10;
+    -fx-font-size: 12px;
     -fx-text-fill: -foreground;
 }
 .company-list-view .list-cell:hover,
@@ -81,7 +81,7 @@
 
 /* ------------------------------------------------------- enriched company row */
 .company-cell {
-    -fx-padding: 8;
+    -fx-padding: 4;
     -fx-alignment: center-left;
 }
 
@@ -90,21 +90,21 @@
 .company-avatar-initials {
     -fx-fill: -brand-fg;
     -fx-font-family: "Inter", "Segoe UI", sans-serif;
-    -fx-font-size: 14px;
+    -fx-font-size: 10px;
     -fx-font-weight: 700;
 }
 
 .company-name {
     -fx-fill: -foreground;
     -fx-font-family: "Inter", "Segoe UI", sans-serif;
-    -fx-font-size: 14px;
+    -fx-font-size: 12px;
     -fx-font-weight: 600;
 }
 
 .company-code {
     -fx-fill: -muted-foreground;
     -fx-font-family: "Inter", "Segoe UI", sans-serif;
-    -fx-font-size: 12px;
+    -fx-font-size: 10px;
 }
 
 /* --------------------------------------------------------- summary box */
@@ -112,24 +112,24 @@
     -fx-background-color: -muted;
     -fx-border-color: -border;
     -fx-border-width: 1;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
     -fx-background-insets: 0;
     -fx-border-insets: 0;
-    -fx-padding: 14 16;
+    -fx-padding: 8 10;
     -fx-alignment: center-left;
 }
 
 .selected-company-name,
 .selected-unit-name {
     -fx-text-fill: -foreground;
-    -fx-font-size: 14px;
+    -fx-font-size: 12px;
     -fx-font-weight: 600;
 }
 
 /* --------------------------------------------------------------- loading */
 .selection-dialog-card .progress-bar {
-    -fx-pref-height: 6;
+    -fx-pref-height: 4;
     -fx-background-color: -muted;
     -fx-background-radius: 9999;
 }
@@ -152,10 +152,10 @@
 /* ---------------------------------------------------------------- footer */
 .selection-dialog-footer {
     -fx-background-color: transparent;
-    -fx-padding: 4 0 0 0;
+    -fx-padding: 2 0 0 0;
     -fx-alignment: center-right;
     -fx-text-fill: -muted-foreground;
-    -fx-font-size: 12px;
+    -fx-font-size: 10px;
 }
 
 /* --------------------------------------------------------------- buttons */
@@ -168,9 +168,9 @@
     -fx-border-color: -brand;
     -fx-border-width: 1;
     -fx-border-radius: 6;
-    -fx-padding: 9 18;
-    -fx-min-height: 38;
-    -fx-font-size: 14px;
+    -fx-padding: 6 14;
+    -fx-min-height: 32;
+    -fx-font-size: 12px;
     -fx-font-weight: 500;
     -fx-text-fill: -brand-fg;
     -fx-cursor: hand;
@@ -192,9 +192,9 @@
     -fx-background-insets: 0;
     -fx-border-color: transparent;
     -fx-border-width: 1;
-    -fx-padding: 9 14;
-    -fx-min-height: 38;
-    -fx-font-size: 14px;
+    -fx-padding: 6 12;
+    -fx-min-height: 32;
+    -fx-font-size: 12px;
     -fx-font-weight: 500;
     -fx-text-fill: -muted-foreground;
     -fx-cursor: hand;

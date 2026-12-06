@@ -462,6 +462,12 @@ public class ViewFactory {
             loader.setControllerFactory(cls -> controller);
             Parent root = loader.load();
 
+            // This dialog is hosted by ModernDialog inside the main scene, whose
+            // stylesheets do not include dialog-styles.css. Apply it at the root
+            // or .dialog-container stays transparent and every form control loses
+            // its surface, border and spacing.
+            StyleSheets.apply(root, "/css/dialog-styles.css");
+
             controller.setEditingTransaction(transaction);
 
             // Use ModernDialog for web-style modal with backdrop blur

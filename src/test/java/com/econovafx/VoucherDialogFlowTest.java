@@ -36,7 +36,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +50,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -142,12 +145,20 @@ class VoucherDialogFlowTest {
                             mainRoot.layout();
                             Node card = mainRoot.lookup(".modern-modal-card");
                             assertNotNull(card, "the dialog card should exist");
-                            assertTrue(card.getLayoutBounds().getWidth() <= 1000.5,
+                            assertTrue(card.getLayoutBounds().getWidth() <= 880.5,
                                     "the card must keep its preferred width, not cover the window");
-                            assertTrue(card.getLayoutBounds().getHeight() <= 700.5,
+                            assertTrue(card.getLayoutBounds().getHeight() <= 620.5,
                                     "the card must keep its preferred height, not cover the window");
                             assertNull(mainRoot.lookup(".modern-modal-title"),
                                     "the form paints its own header; ModernDialog must not add a second title");
+
+                            Region formRoot = (Region) mainRoot.lookup(".dialog-container");
+                            assertNotNull(formRoot, "the voucher form should keep its dialog-container root");
+                            assertNotNull(formRoot.getBackground(),
+                                    "the voucher form must paint its own surface, not the scrim");
+                            assertNotEquals(Color.TRANSPARENT,
+                                    formRoot.getBackground().getFills().get(0).getFill(),
+                                    "the voucher form must not be transparent");
                         }
                     } catch (Throwable t) {
                         failure.set(t);

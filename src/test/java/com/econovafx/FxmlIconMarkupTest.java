@@ -75,8 +75,16 @@ class FxmlIconMarkupTest {
                     continue;
                 }
                 int bodyStart = close + 1;
-                int bodyEnd = source.indexOf("</Button>", bodyStart);
-                String body = bodyEnd < 0 ? "" : source.substring(bodyStart, bodyEnd);
+                // A self-closing button has no graphic of its own. Without this
+                // check its "body" runs to the next </Button> and can swallow a
+                // later button's FontIcon.
+                String body = "";
+                if (!attributes.stripTrailing().endsWith("/")) {
+                    int bodyEnd = source.indexOf("</Button>", bodyStart);
+                    if (bodyEnd >= 0) {
+                        body = source.substring(bodyStart, bodyEnd);
+                    }
+                }
                 int line = (int) source.substring(0, open).lines().count();
                 tags.add(new ButtonTag(attributes, body, line));
                 index = close + 1;
