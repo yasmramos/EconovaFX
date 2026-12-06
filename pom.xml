@@ -383,6 +383,10 @@
                 <version>3.15.0</version>
                 <configuration>
                     <release>25</release>
+                    <!-- 3.15.0 tries to synthesize package-info.class files and
+                         fails on Windows when the package directory is being
+                         rewritten (NoSuchFileException). The files are optional. -->
+                    <createMissingPackageInfoClass>false</createMissingPackageInfoClass>
                     <compilerArgs>
                         <arg>-Xlint</arg>
                     </compilerArgs>
