@@ -30,7 +30,7 @@ public final class ThemeManager {
 
     /** Page fill used before CSS lands, so startup never flashes the wrong tone. */
     private static final Color LIGHT_PAGE = Color.web("#fafafa");
-    private static final Color DARK_PAGE = Color.web("#09090b");
+    private static final Color DARK_PAGE = Color.web("#18181b");
 
     private static boolean dark = PREFS.getBoolean(KEY_DARK, false);
 
