@@ -116,6 +116,9 @@ public class ComprobanteFormController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         logger.info("ComprobanteFormController initialized");
         setupTableColumns();
+        Label emptyTable = new Label("Sin líneas. Use «Agregar línea» para comenzar.");
+        emptyTable.getStyleClass().add("text-muted-foreground");
+        entriesTable.setPlaceholder(emptyTable);
         loadAccounts();
         loadThirdParties();
         
@@ -345,8 +348,8 @@ public class ComprobanteFormController implements Initializable {
     private void loadAccounts() {
         allAccounts = accountService.getAllAccounts();
         if (allAccounts.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Warning", 
-                    "No accounts configured. Please create accounts first.");
+            showAlert(Alert.AlertType.WARNING, "Advertencia", 
+                    "No hay cuentas configuradas. Cree cuentas primero.");
         }
     }
     
@@ -357,7 +360,7 @@ public class ComprobanteFormController implements Initializable {
         
         // Add "None" option at the beginning
         ThirdParty noneOption = new ThirdParty();
-        noneOption.setName("-- Select Third Party --");
+        noneOption.setName("-- Seleccione tercero --");
         observableList.add(0, noneOption);
         
         thirdPartyComboBox.setValue(noneOption);
@@ -367,7 +370,7 @@ public class ComprobanteFormController implements Initializable {
             @Override
             public String toString(ThirdParty tp) {
                 if (tp == null || tp.getId() == null) {
-                    return "-- Select Third Party --";
+                    return "-- Seleccione tercero --";
                 }
                 return tp.getName() + " (" + tp.getIdentificationNumber() + ")";
             }
@@ -476,31 +479,31 @@ public class ComprobanteFormController implements Initializable {
             ErrorState.setError(descriptionField, description.isEmpty());
 
             if (date == null) {
-                showAlert(Alert.AlertType.ERROR, "Validation", "Date is required");
+                showAlert(Alert.AlertType.ERROR, "Validación", "La fecha es obligatoria");
                 return;
             }
             if (description.isEmpty()) {
-                showAlert(Alert.AlertType.ERROR, "Validation", "Description is required");
+                showAlert(Alert.AlertType.ERROR, "Validación", "La descripción es obligatoria");
                 return;
             }
 
             // Validate entries
             if (entriesData.isEmpty()) {
-                showAlert(Alert.AlertType.ERROR, "Validation", "You must add at least one accounting entry");
+                showAlert(Alert.AlertType.ERROR, "Validación", "Debe agregar al menos una línea contable");
                 return;
             }
 
             if (entriesData.size() < 2) {
-                showAlert(Alert.AlertType.ERROR, "Validation", 
-                        "You must have at least 2 entries (double-entry bookkeeping)");
+                showAlert(Alert.AlertType.ERROR, "Validación", 
+                        "Debe haber al menos 2 líneas (partida doble)");
                 return;
             }
 
             // Validate all accounts are selected
             for (EntryRow row : entriesData) {
                 if (row.getFinalAccount() == null) {
-                    showAlert(Alert.AlertType.ERROR, "Validation", 
-                            "All rows must have an account selected in CTA/SBCTA/SCTRO/ANAL/EPIG columns");
+                    showAlert(Alert.AlertType.ERROR, "Validación", 
+                            "Todas las líneas deben tener una cuenta seleccionada en CTA/SBCTA/SCTRO/ANAL/EPIG");
                     return;
                 }
             }
@@ -515,8 +518,8 @@ public class ComprobanteFormController implements Initializable {
                 BigDecimal credit = new BigDecimal(row.getCredit().replace(",", ""));
 
                 if (debit.compareTo(BigDecimal.ZERO) > 0 && credit.compareTo(BigDecimal.ZERO) > 0) {
-                    showAlert(Alert.AlertType.ERROR, "Validation", 
-                            "Each row must have only Debit OR Credit, not both");
+                    showAlert(Alert.AlertType.ERROR, "Validación", 
+                            "Cada línea debe tener solo Débito o Crédito, no ambos");
                     return;
                 }
 
@@ -527,16 +530,16 @@ public class ComprobanteFormController implements Initializable {
                         row.getFinalAccount().getId(),
                         debit,
                         credit,
-                        "Accounting entry"
+                        "Asiento contable"
                 ));
             }
 
             if (totalDebit.compareTo(totalCredit) != 0) {
                 validationLabel.setVisible(true);
                 validationLabel.setManaged(true);
-                showAlert(Alert.AlertType.ERROR, "Validation", 
-                        "Voucher is not balanced.\nDebit: " + totalDebit + 
-                        "\nCredit: " + totalCredit);
+                showAlert(Alert.AlertType.ERROR, "Validación", 
+                        "El comprobante no está balanceado.\nDébito: " + totalDebit + 
+                        "\nCrédito: " + totalCredit);
                 return;
             }
 
