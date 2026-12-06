@@ -189,9 +189,8 @@
             <version>3.0.8</version>
         </dependency>
 
-        <!-- PDFBox 2.x pulls commons-logging transitively, but the compiler
-             only puts direct dependencies on the module path. Declare it so
-             module-info can require the commons.logging automatic module. -->
+        <!-- The PDF stack uses commons-logging; declare it directly so the
+             compiler puts it on the module path as org.apache.commons.logging. -->
         <dependency>
             <groupId>commons-logging</groupId>
             <artifactId>commons-logging</artifactId>
