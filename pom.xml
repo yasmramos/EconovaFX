@@ -280,6 +280,16 @@
                 <directory>src/main/resources</directory>
             </resource>
         </resources>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- Keep the application resources on the test classpath even when
+                 a stale target/classes has lost them. -->
+            <testResource>
+                <directory>src/main/resources</directory>
+            </testResource>
+        </testResources>
         <plugins>
             <!-- JaCoCo Plugin for Code Coverage -->
             <plugin>
