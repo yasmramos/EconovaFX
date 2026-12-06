@@ -30,13 +30,16 @@ public class ExchangeRateService {
     private final ExchangeRateRepository exchangeRateRepository;
     private final CurrencyRepository currencyRepository;
     private final BCCExchangeRateFetcher bccFetcher;
+    private final BCCExchangeRateClient bccClient;
 
     public ExchangeRateService(ExchangeRateRepository exchangeRateRepository,
                                CurrencyRepository currencyRepository,
-                               BCCExchangeRateFetcher bccFetcher) {
+                               BCCExchangeRateFetcher bccFetcher,
+                               BCCExchangeRateClient bccClient) {
         this.exchangeRateRepository = exchangeRateRepository;
         this.currencyRepository = currencyRepository;
         this.bccFetcher = bccFetcher;
+        this.bccClient = bccClient;
     }
 
     /**
@@ -100,6 +103,31 @@ public class ExchangeRateService {
         return exchangeRateRepository.save(exchangeRate);
     }
 
+    private List<BCCExchangeRateFetcher.BCCRate> fetchRatesFromApi() {
+        try {
+            List<BCCExchangeRateClient.BCCRateDTO> apiRates = bccClient.fetchActiveRates();
+            List<BCCExchangeRateFetcher.BCCRate> rates = new java.util.ArrayList<>();
+            for (BCCExchangeRateClient.BCCRateDTO dto : apiRates) {
+                if (dto.getCodigoMoneda() == null || dto.getTasa() == null
+                        || dto.getTasa().compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+                LocalDate date = dto.getFecha() != null ? dto.getFecha() : LocalDate.now();
+                rates.add(new BCCExchangeRateFetcher.BCCRate(
+                        dto.getCodigoMoneda(),
+                        dto.getNombreMoneda(),
+                        dto.getTasa(),
+                        dto.getCodigoMoneda(),
+                        date,
+                        "API BCC - " + dto.getFuente()));
+            }
+            return rates;
+        } catch (Exception e) {
+            log.warn("No se pudo consultar la API del BCC: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
     /**
      * Obtiene tasas de cambio automáticamente desde el Banco Central de Cuba
      * y las registra en el sistema
@@ -109,7 +137,11 @@ public class ExchangeRateService {
         
         try {
             // Obtener tasas desde el BC
-            List<BCCExchangeRateFetcher.BCCRate> bccRates = bccFetcher.fetchCurrentRates();
+            List<BCCExchangeRateFetcher.BCCRate> bccRates = fetchRatesFromApi();
+            if (bccRates.isEmpty()) {
+                log.warn("La API del BCC no devolvió tasas; se intentará el HTML del sitio");
+                bccRates = bccFetcher.fetchCurrentRates();
+            }
             
             if (bccRates.isEmpty()) {
                 log.warn("No se obtuvieron tasas de cambio del Banco Central de Cuba");
@@ -130,6 +162,10 @@ public class ExchangeRateService {
 
             for (BCCExchangeRateFetcher.BCCRate bccRate : bccRates) {
                 try {
+                    // CUP is the base currency, not a quoted foreign rate.
+                    if (bccRate.currencyCode() == null || "CUP".equalsIgnoreCase(bccRate.currencyCode())) {
+                        continue;
+                    }
                     // Skip rates with null or invalid values
                     if (bccRate.rate() == null || bccRate.rate().compareTo(BigDecimal.ZERO) <= 0) {
                         log.warn("Tasa inválida omitida para {}: {}", bccRate.currencyCode(), bccRate.rate());

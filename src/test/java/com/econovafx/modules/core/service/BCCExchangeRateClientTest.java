@@ -80,6 +80,26 @@ class BCCExchangeRateClientTest {
     }
 
     @Test
+    void testParseResponse_CurrentApiSchema() {
+        String json = """
+                {"tasas":[
+                  {"codigoMoneda":"USD","nombreMoneda":"DOLAR ESTADOUNIDENSE",
+                   "tasaOficial":24.00,"tasaPublica":120.00,"tasaEspecial":906.00,
+                   "fechaDia":"2026-12-06T00:00:00.000Z",
+                   "metadatos":{"fuente":"tipo_cambio"}}
+                ]}
+                """;
+
+        var rates = client.parseResponse(json);
+
+        assertEquals(1, rates.size());
+        assertEquals("USD", rates.get(0).getCodigoMoneda());
+        assertEquals(0, new BigDecimal("24.00").compareTo(rates.get(0).getTasa()));
+        assertEquals(LocalDate.of(2026, 12, 6), rates.get(0).getFecha());
+        assertEquals("tipo_cambio", rates.get(0).getFuente());
+    }
+
+    @Test
     void testFetchActiveRates_ClientInstantiation() {
         // Given: Client is instantiated
         assertNotNull(client);

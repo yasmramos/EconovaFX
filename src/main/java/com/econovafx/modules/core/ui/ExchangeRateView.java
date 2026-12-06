@@ -246,10 +246,16 @@ public class ExchangeRateView extends VBox {
         
         new Thread(() -> {
             try {
-                exchangeRateService.fetchAndSaveRatesFromBCC();
+                List<ExchangeRate> saved = exchangeRateService.fetchAndSaveRatesFromBCC();
                 javafx.application.Platform.runLater(() -> {
                     loadActiveRates();
-                    showAlert("Éxito", "Tasas actualizadas correctamente desde el Banco Central.");
+                    if (saved.isEmpty()) {
+                        showError("No se obtuvieron tasas del Banco Central. Revise la conexión o la respuesta del servicio.");
+                        statusLabel.setText("Estado: Sin tasas nuevas");
+                        setStatusTrend("value-warning");
+                    } else {
+                        showAlert("Éxito", saved.size() + " tasas actualizadas correctamente desde el Banco Central.");
+                    }
                     refreshButton.setDisable(false);
                 });
             } catch (Exception e) {
