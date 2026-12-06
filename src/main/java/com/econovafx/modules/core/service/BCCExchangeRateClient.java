@@ -174,26 +174,46 @@ public class BCCExchangeRateClient {
     }
 
     /**
-     * Parsea la respuesta JSON de la API
+     * Parsea la respuesta JSON de la API. La API actual devuelve
+     * {"tasas": [...]} con tasaOficial, tasaPublica, tasaEspecial y fechaDia;
+     * se mantiene compatibilidad con el formato anterior (data + tasa).
      */
-    private List<BCCRateDTO> parseResponse(String jsonResponse) {
+    List<BCCRateDTO> parseResponse(String jsonResponse) {
         try {
             List<BCCRateDTO> rates = new ArrayList<>();
             JsonNode rootNode = objectMapper.readTree(jsonResponse);
-            
-            // La API puede devolver un array directamente o un objeto con data
-            JsonNode dataArray = rootNode.isArray() ? rootNode : rootNode.path("data");
-            
+
+            JsonNode dataArray = rootNode.isArray() ? rootNode : rootNode.path("tasas");
+            if (!dataArray.isArray()) {
+                dataArray = rootNode.path("data");
+            }
+
             for (JsonNode item : dataArray) {
                 try {
-                    String codigoMoneda = item.path("codigoMoneda").asText();
-                    String nombreMoneda = item.path("nombreMoneda").asText();
-                    BigDecimal tasa = item.path("tasa").decimalValue();
-                    String fechaStr = item.path("fecha").asText();
-                    LocalDate fecha = fechaStr.isEmpty() ? LocalDate.now() : LocalDate.parse(fechaStr);
-                    String fuente = item.path("fuente").asText("Banco Central de Cuba");
-                    
-                    if (codigoMoneda != null && !codigoMoneda.isEmpty() && tasa != null) {
+                    String codigoMoneda = text(item, "codigoMoneda");
+                    String nombreMoneda = text(item, "nombreMoneda");
+                    BigDecimal tasa = decimal(item, "tasaOficial");
+                    if (tasa == null) {
+                        tasa = decimal(item, "tasa");
+                    }
+                    String fechaStr = text(item, "fechaDia");
+                    if (fechaStr.isEmpty()) {
+                        fechaStr = text(item, "fechaActivacion");
+                    }
+                    if (fechaStr.isEmpty()) {
+                        fechaStr = text(item, "fecha");
+                    }
+                    LocalDate fecha = parseDate(fechaStr);
+                    String fuente = item.path("metadatos").path("fuente").asText("");
+                    if (fuente.isEmpty()) {
+                        fuente = text(item, "fuente");
+                    }
+                    if (fuente.isEmpty()) {
+                        fuente = "Banco Central de Cuba";
+                    }
+
+                    if (codigoMoneda != null && !codigoMoneda.isEmpty()
+                            && tasa != null && tasa.compareTo(BigDecimal.ZERO) > 0) {
                         rates.add(new BCCRateDTO(codigoMoneda, nombreMoneda, tasa, fecha, fuente));
                         log.debug("Tasa parseada: {} = {} CUP ({})", codigoMoneda, tasa, fecha);
                     }
@@ -201,18 +221,50 @@ public class BCCExchangeRateClient {
                     log.warn("Error procesando un item de la respuesta: {}", e.getMessage());
                 }
             }
-            
+
             if (rates.isEmpty()) {
                 log.warn("La API no devolvió tasas válidas");
             } else {
                 log.info("Se obtuvieron {} tasas de cambio de la API del BC", rates.size());
             }
-            
+
             return rates;
-            
+
         } catch (Exception e) {
             log.error("Error parseando respuesta JSON del BC: {}", e.getMessage(), e);
             throw new RuntimeException("Error procesando datos del Banco Central de Cuba", e);
+        }
+    }
+
+    private String text(JsonNode item, String field) {
+        JsonNode node = item.get(field);
+        return node == null || node.isNull() ? "" : node.asText("");
+    }
+
+    private BigDecimal decimal(JsonNode item, String field) {
+        JsonNode node = item.get(field);
+        if (node == null || node.isNull()) {
+            return null;
+        }
+        if (node.isNumber()) {
+            return node.decimalValue();
+        }
+        try {
+            return new BigDecimal(node.asText());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private LocalDate parseDate(String value) {
+        if (value == null || value.isBlank()) {
+            return LocalDate.now();
+        }
+        String date = value.length() >= 10 ? value.substring(0, 10) : value;
+        try {
+            return LocalDate.parse(date);
+        } catch (Exception e) {
+            return LocalDate.now();
         }
     }
 }

@@ -198,11 +198,16 @@ public class ExchangeRatesController {
     private void handleRefreshRates() {
         try {
             statusLabel.setText("Actualizando tasas desde el Banco Central...");
-            exchangeRateService.fetchAndSaveLatestRates();
+            List<ExchangeRate> saved = exchangeRateService.fetchAndSaveLatestRates();
+            if (saved.isEmpty()) {
+                ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(),
+                    "Sin tasas", "No se obtuvieron tasas del Banco Central. Revise la conexión o la respuesta del servicio.");
+                return;
+            }
             loadActiveRates();
             updateStatusLabels();
             ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(), 
-                "Éxito", "Tasas actualizadas correctamente desde el Banco Central de Cuba");
+                "Éxito", saved.size() + " tasas actualizadas correctamente desde el Banco Central de Cuba");
         } catch (Exception e) {
             logger.error("Error al actualizar tasas", e);
             ModernDialog.showInfoDialog((Stage) rootView.getScene().getWindow(), 

@@ -6,6 +6,7 @@ import com.econovafx.modules.core.config.DatabaseConfig;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.service.BusinessUnitService;
+import com.econovafx.modules.core.service.ExchangeRateScheduler;
 import com.econovafx.modules.core.service.backup.BackupSchedulerService;
 import com.econovafx.modules.core.ui.controller.MainViewController;
 import com.econovafx.modules.core.ui.controller.CompanySelectionController;
@@ -53,6 +54,7 @@ public class App extends Application {
     private SplashController splashController;
     private LoginController loginController;
     private BackupSchedulerService backupSchedulerService;
+    private ExchangeRateScheduler exchangeRateScheduler;
 
     @Override
     public void init() throws Exception {
@@ -452,8 +454,9 @@ public class App extends Application {
             logger.info("Main application window displayed successfully");
             logger.info("Application started successfully");
             
-            // Start backup scheduler after main app is loaded
+            // Start background schedulers after main app is loaded
             startBackupScheduler();
+            startExchangeRateScheduler();
 
         } catch (IOException e) {
             logger.error("Failed to load main view", e);
@@ -476,6 +479,20 @@ public class App extends Application {
             }
         } catch (Exception e) {
             logger.error("Error starting backup scheduler: {}", e.getMessage(), e);
+        }
+    }
+
+    private void startExchangeRateScheduler() {
+        try {
+            exchangeRateScheduler = context.getBeanScope().get(ExchangeRateScheduler.class);
+            if (exchangeRateScheduler != null) {
+                exchangeRateScheduler.startScheduler();
+                logger.info("Exchange rate scheduler service started");
+            } else {
+                logger.warn("ExchangeRateScheduler not available in DI container");
+            }
+        } catch (Exception e) {
+            logger.error("Error starting exchange rate scheduler: {}", e.getMessage(), e);
         }
     }
 

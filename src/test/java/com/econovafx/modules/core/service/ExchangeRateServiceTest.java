@@ -45,7 +45,7 @@ class ExchangeRateServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new ExchangeRateService(mockRepository, mockCurrencyRepository, mockBccFetcher);
+        service = new ExchangeRateService(mockRepository, mockCurrencyRepository, mockBccFetcher, mockClient);
     }
 
     @Test
@@ -80,6 +80,29 @@ class ExchangeRateServiceTest {
         assertNotNull(result);
         assertEquals(1, result.size());
         verify(mockRepository, times(1)).save(any());
+    }
+
+    @Test
+    void testFetchAndSaveRatesFromBCC_PrefersApi() {
+        when(mockClient.fetchActiveRates()).thenReturn(List.of(
+            new BCCExchangeRateClient.BCCRateDTO("USD", "Dólar Estadounidense",
+                java.math.BigDecimal.valueOf(120.0), LocalDate.now(), "API")));
+        when(mockCurrencyRepository.findByCode(any())).thenReturn(Optional.empty());
+        when(mockCurrencyRepository.save(any())).thenAnswer(invocation -> {
+            com.econovafx.modules.core.model.Currency c = invocation.getArgument(0);
+            c.setId(1L);
+            return c;
+        });
+        when(mockRepository.save(any())).thenAnswer(invocation -> {
+            com.econovafx.modules.core.model.ExchangeRate er = invocation.getArgument(0);
+            er.setId(1L);
+            return er;
+        });
+
+        List<com.econovafx.modules.core.model.ExchangeRate> result = service.fetchAndSaveRatesFromBCC();
+
+        assertEquals(1, result.size());
+        verify(mockBccFetcher, never()).fetchCurrentRates();
     }
 
     @Test
