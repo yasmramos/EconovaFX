@@ -9,15 +9,19 @@ import javafx.scene.web.WebView;
 import org.junit.jupiter.api.Test;
 import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -114,18 +118,90 @@ class StylePropertyDisciplineTest {
         Set<String> names = new LinkedHashSet<>();
         Set<String> scanned = new LinkedHashSet<>();
         for (Class<?> anchor : JAR_ANCHORS) {
-            String location = codeSource(anchor);
-            if (location == null || !location.startsWith("file:") || !scanned.add(location)) {
+            scanLocation(codeSource(anchor), names, scanned);
+        }
+        // The anchor classes can come from a directory, a jrt module or a jar
+        // that the code source does not expose. The surefire classpath and the
+        // module path are the reliable places to find the JavaFX/Ikonli jars.
+        scanPathProperty("java.class.path", names);
+        scanPathProperty("jdk.module.path", names);
+        return names;
+    }
+
+    private static void scanLocation(String location, Set<String> names, Set<String> scanned) {
+        if (location == null || !scanned.add(location)) {
+            return;
+        }
+        try {
+            if (location.startsWith("jrt:/")) {
+                scanJrt(location, names);
+            } else if (location.startsWith("file:")) {
+                Path path = Path.of(URI.create(location));
+                if (Files.isDirectory(path)) {
+                    scanDirectory(path, names);
+                } else {
+                    scanJar(path, names);
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // An unexpected location simply adds nothing; the assertion on the
+            // result catches a total failure.
+        }
+    }
+
+    private static void scanJrt(String location, Set<String> names) throws IOException {
+        FileSystem jrt = FileSystems.getFileSystem(URI.create("jrt:/"));
+        String module = location.substring("jrt:/".length());
+        if (module.startsWith("/")) {
+            module = module.substring(1);
+        }
+        Path root = module.startsWith("modules/")
+                ? jrt.getPath("/" + module)
+                : jrt.getPath("/modules", module);
+        if (Files.isDirectory(root)) {
+            scanDirectory(root, names);
+        }
+    }
+
+    private static void scanPathProperty(String key, Set<String> names) {
+        String value = System.getProperty(key);
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        for (String entry : value.split(File.pathSeparator)) {
+            Path path = Path.of(entry);
+            String file = path.getFileName().toString().toLowerCase(Locale.ROOT);
+            if (!file.contains("javafx") && !file.contains("ikonli")) {
                 continue;
             }
             try {
-                scanJar(Path.of(URI.create(location)), names);
+                if (Files.isDirectory(path)) {
+                    scanDirectory(path, names);
+                } else {
+                    scanJar(path, names);
+                }
             } catch (IOException | RuntimeException ignored) {
-                // A module read from a directory or an unexpected jar simply adds
-                // nothing; the assertion on the result catches a total failure.
+                // One unreadable entry must not hide the others.
             }
         }
-        return names;
+    }
+
+    private static void scanDirectory(Path dir, Set<String> names) throws IOException {
+        try (Stream<Path> files = Files.walk(dir)) {
+            for (Path file : files.filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".class") || p.toString().endsWith(".css"))
+                    .toList()) {
+                scanBytes(Files.readAllBytes(file), names);
+            }
+        }
+    }
+
+    private static void scanBytes(byte[] data, Set<String> names) {
+        Matcher matcher = Pattern.compile("-fx-[a-z][a-z0-9-]*")
+                .matcher(new String(data, StandardCharsets.ISO_8859_1));
+        while (matcher.find()) {
+            names.add(matcher.group());
+        }
     }
 
     private static String codeSource(Class<?> type) {
@@ -149,12 +225,7 @@ class StylePropertyDisciplineTest {
                 if (entry.isDirectory() || !(name.endsWith(".class") || name.endsWith(".css"))) {
                     continue;
                 }
-                byte[] data = zip.getInputStream(entry).readAllBytes();
-                Matcher matcher = Pattern.compile("-fx-[a-z][a-z0-9-]*")
-                        .matcher(new String(data, StandardCharsets.ISO_8859_1));
-                while (matcher.find()) {
-                    names.add(matcher.group());
-                }
+                scanBytes(zip.getInputStream(entry).readAllBytes(), names);
             }
         }
     }
