@@ -331,6 +331,7 @@
                         <exclude>**/ComprobantesFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobanteFormFxmlSmokeTest.java</exclude>
                         <exclude>**/VoucherDialogFlowTest.java</exclude>
+                        <exclude>**/VoucherSaveFlowTest.java</exclude>
                         <exclude>**/ThirdPartyFormFxmlSmokeTest.java</exclude>
                         <exclude>**/FinancialReportingFxmlSmokeTest.java</exclude>
                         <exclude>**/NotificationToastVisualTest.java</exclude>
