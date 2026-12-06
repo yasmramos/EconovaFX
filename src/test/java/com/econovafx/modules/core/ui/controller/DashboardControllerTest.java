@@ -195,6 +195,7 @@ public class DashboardControllerTest extends ApplicationTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void testQuickTransactionCreatesBalancedDoubleEntry() {
         WaitForAsyncUtils.waitForFxEvents();
         
