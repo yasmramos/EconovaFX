@@ -26,7 +26,7 @@ class ExchangeRatesCsvExportTest {
         currency.setCode(code);
         currency.setName(name);
         ExchangeRate rate = new ExchangeRate();
-        rate.setToCurrency(currency);
+        rate.setFromCurrency(currency);
         rate.setRate(new BigDecimal(value));
         rate.setEffectiveDate(effective);
         return rate;

@@ -112,11 +112,11 @@ public class ExchangeRatesController {
         // Active rates table columns
         currencyCodeCol.setCellValueFactory(data -> 
             javafx.beans.binding.Bindings.createObjectBinding(() -> 
-                data.getValue().getToCurrency().getCode()));
+                data.getValue().getFromCurrency().getCode()));
         
         currencyNameCol.setCellValueFactory(data -> 
             javafx.beans.binding.Bindings.createObjectBinding(() -> 
-                data.getValue().getToCurrency().getName()));
+                data.getValue().getFromCurrency().getName()));
         
         buyRateCol.setCellValueFactory(data -> 
             new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getRate().doubleValue()));
@@ -159,7 +159,7 @@ public class ExchangeRatesController {
         // Historical rates table columns
         histCurrencyCodeCol.setCellValueFactory(data -> 
             javafx.beans.binding.Bindings.createObjectBinding(() -> 
-                data.getValue().getToCurrency().getCode()));
+                data.getValue().getFromCurrency().getCode()));
         
         histDateCol.setCellValueFactory(data -> 
             new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getEffectiveDate().toLocalDate()));
@@ -281,9 +281,9 @@ public class ExchangeRatesController {
         StringBuilder csv = new StringBuilder("Moneda,Nombre,Tasa,Fecha,Tipo\n");
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         for (ExchangeRate rate : rates) {
-            csv.append(csvField(rate.getToCurrency() != null ? rate.getToCurrency().getCode() : ""))
+            csv.append(csvField(rate.getFromCurrency() != null ? rate.getFromCurrency().getCode() : ""))
                .append(',')
-               .append(csvField(rate.getToCurrency() != null ? rate.getToCurrency().getName() : ""))
+               .append(csvField(rate.getFromCurrency() != null ? rate.getFromCurrency().getName() : ""))
                .append(',')
                .append(rate.getRate() != null ? rate.getRate().toPlainString() : "")
                .append(',')
