@@ -450,7 +450,10 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.4</version>
                 <configuration>
-                    <executable>java</executable>
+                    <!-- Resolve the launcher from the JDK running Maven. A bare
+                         "java" picks up the IDE/JDK on PATH, which can be older
+                         than the release 25 class files. -->
+                    <executable>${java.home}/bin/java</executable>
                     <arguments>
                         <argument>-javaagent:${project.basedir}/lib/ebean-agent-${ebean.version}.jar</argument>
                         <argument>-classpath</argument>
