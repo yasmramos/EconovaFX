@@ -1,7 +1,9 @@
 package com.econovafx.modules.core.ui.controller;
 
 import com.econovafx.modules.core.model.Company;
+import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.CompanyService;
+import com.econovafx.modules.core.ui.view.ViewFactory;
 import io.avaje.inject.Component;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
@@ -39,6 +41,9 @@ public class CompanySelectionController {
     private Button cancelButton;
 
     @FXML
+    private Button newCompanyButton;
+
+    @FXML
     private ProgressBar progressBar;
 
     @FXML
@@ -57,6 +62,7 @@ public class CompanySelectionController {
     private TextField searchField;
 
     private CompanyService companyService;
+    private ViewFactory viewFactory;
     private Runnable onCompanySelected;
     private Runnable onCancel;
     private Company selectedCompany;
@@ -70,6 +76,10 @@ public class CompanySelectionController {
     @Inject
     public void setCompanyService(CompanyService companyService) {
         this.companyService = companyService;
+    }
+
+    public void setViewFactory(ViewFactory viewFactory) {
+        this.viewFactory = viewFactory;
     }
 
     @FXML
@@ -87,6 +97,12 @@ public class CompanySelectionController {
         selectedCompanyInfo.setManaged(false);
         searchField.setVisible(false);
         searchField.setManaged(false);
+
+        boolean admin = SecurityUtil.isAdmin();
+        if (newCompanyButton != null) {
+            newCompanyButton.setVisible(admin);
+            newCompanyButton.setManaged(admin);
+        }
         
         // Setup search field filtering
         searchField.textProperty().addListener((obs, oldText, newText) -> {
@@ -240,6 +256,23 @@ public class CompanySelectionController {
                 });
             }
         }).start();
+    }
+
+    @FXML
+    private void handleNewCompany() {
+        if (viewFactory == null) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Nueva empresa");
+            alert.setHeaderText(null);
+            alert.setContentText("La ventana de creación de empresas no está disponible.");
+            alert.showAndWait();
+            return;
+        }
+
+        viewFactory.showCompanyFormDialog(null).ifPresent(company -> {
+            logger.info("Empresa creada desde la selección: {} ({})", company.getName(), company.getCode());
+            loadCompanies();
+        });
     }
 
     @FXML
