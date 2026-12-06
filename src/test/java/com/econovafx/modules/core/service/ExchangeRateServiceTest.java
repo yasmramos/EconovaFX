@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.econovafx.modules.core.model.ExchangeRate;
 import com.econovafx.modules.core.service.BCCExchangeRateClient;
 import com.econovafx.modules.core.repository.ExchangeRateRepository;
 import com.econovafx.modules.core.service.ExchangeRateService;
@@ -52,7 +53,7 @@ class ExchangeRateServiceTest {
     void testFetchAndSaveRatesFromBCC_Success() {
         // Given: BCC fetcher returns valid rates
         List<BCCExchangeRateFetcher.BCCRate> mockRates = List.of(
-            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC")
+            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL)
         );
         when(mockBccFetcher.fetchCurrentRates()).thenReturn(mockRates);
         
@@ -86,7 +87,7 @@ class ExchangeRateServiceTest {
     void testFetchAndSaveRatesFromBCC_PrefersApi() {
         when(mockClient.fetchActiveRates()).thenReturn(List.of(
             new BCCExchangeRateClient.BCCRateDTO("USD", "Dólar Estadounidense",
-                java.math.BigDecimal.valueOf(120.0), LocalDate.now(), "API")));
+                java.math.BigDecimal.valueOf(120.0), LocalDate.now(), "API", ExchangeRate.RateType.OFICIAL)));
         when(mockCurrencyRepository.findByCode(any())).thenReturn(Optional.empty());
         when(mockCurrencyRepository.save(any())).thenAnswer(invocation -> {
             com.econovafx.modules.core.model.Currency c = invocation.getArgument(0);
@@ -109,9 +110,9 @@ class ExchangeRateServiceTest {
     void testFetchAndSaveRatesFromBCC_MultipleCurrencies() {
         // Given: BCC fetcher returns multiple currency rates
         List<BCCExchangeRateFetcher.BCCRate> mockRates = List.of(
-            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC"),
-            new BCCExchangeRateFetcher.BCCRate("EUR", "Euro", java.math.BigDecimal.valueOf(130.5), "€", LocalDate.now(), "BCC"),
-            new BCCExchangeRateFetcher.BCCRate("GBP", "Libra Esterlina", java.math.BigDecimal.valueOf(150.25), "£", LocalDate.now(), "BCC")
+            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL),
+            new BCCExchangeRateFetcher.BCCRate("EUR", "Euro", java.math.BigDecimal.valueOf(130.5), "€", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL),
+            new BCCExchangeRateFetcher.BCCRate("GBP", "Libra Esterlina", java.math.BigDecimal.valueOf(150.25), "£", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL)
         );
         when(mockBccFetcher.fetchCurrentRates()).thenReturn(mockRates);
         
@@ -143,8 +144,8 @@ class ExchangeRateServiceTest {
     void testFetchAndSaveRatesFromBCC_InvalidRateSkipped() {
         // Given: BCC fetcher returns rates with one invalid (null rate)
         List<BCCExchangeRateFetcher.BCCRate> mockRates = List.of(
-            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC"),
-            new BCCExchangeRateFetcher.BCCRate("EUR", "Euro", null, "€", LocalDate.now(), "BCC") // Invalid rate
+            new BCCExchangeRateFetcher.BCCRate("USD", "Dólar Estadounidense", java.math.BigDecimal.valueOf(120.0), "$", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL),
+            new BCCExchangeRateFetcher.BCCRate("EUR", "Euro", null, "€", LocalDate.now(), "BCC", ExchangeRate.RateType.OFICIAL) // Invalid rate
         );
         when(mockBccFetcher.fetchCurrentRates()).thenReturn(mockRates);
         

@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.service;
 
+import com.econovafx.modules.core.model.ExchangeRate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.avaje.inject.Component;
@@ -54,7 +55,8 @@ public class BCCExchangeRateClient {
             String nombreMoneda,
             BigDecimal tasa,
             LocalDate fecha,
-            String fuente
+            String fuente,
+            ExchangeRate.RateType rateType
     ) {
         // Getters explícitos para compatibilidad con JavaFX y Expression Language
         public String getCodigoMoneda() { return codigoMoneda; }
@@ -62,6 +64,7 @@ public class BCCExchangeRateClient {
         public BigDecimal getTasa() { return tasa; }
         public LocalDate getFecha() { return fecha; }
         public String getFuente() { return fuente; }
+        public ExchangeRate.RateType getRateType() { return rateType; }
     }
 
     /**
@@ -192,10 +195,6 @@ public class BCCExchangeRateClient {
                 try {
                     String codigoMoneda = text(item, "codigoMoneda");
                     String nombreMoneda = text(item, "nombreMoneda");
-                    BigDecimal tasa = decimal(item, "tasaOficial");
-                    if (tasa == null) {
-                        tasa = decimal(item, "tasa");
-                    }
                     String fechaStr = text(item, "fechaDia");
                     if (fechaStr.isEmpty()) {
                         fechaStr = text(item, "fechaActivacion");
@@ -212,10 +211,15 @@ public class BCCExchangeRateClient {
                         fuente = "Banco Central de Cuba";
                     }
 
-                    if (codigoMoneda != null && !codigoMoneda.isEmpty()
-                            && tasa != null && tasa.compareTo(BigDecimal.ZERO) > 0) {
-                        rates.add(new BCCRateDTO(codigoMoneda, nombreMoneda, tasa, fecha, fuente));
-                        log.debug("Tasa parseada: {} = {} CUP ({})", codigoMoneda, tasa, fecha);
+                    boolean added = addRate(rates, codigoMoneda, nombreMoneda,
+                            decimal(item, "tasaOficial"), fecha, fuente, ExchangeRate.RateType.OFICIAL);
+                    added |= addRate(rates, codigoMoneda, nombreMoneda,
+                            decimal(item, "tasaPublica"), fecha, fuente, ExchangeRate.RateType.MERCADO);
+                    added |= addRate(rates, codigoMoneda, nombreMoneda,
+                            decimal(item, "tasaEspecial"), fecha, fuente, ExchangeRate.RateType.ESPECIAL);
+                    if (!added) {
+                        addRate(rates, codigoMoneda, nombreMoneda,
+                                decimal(item, "tasa"), fecha, fuente, ExchangeRate.RateType.OFICIAL);
                     }
                 } catch (Exception e) {
                     log.warn("Error procesando un item de la respuesta: {}", e.getMessage());
@@ -234,6 +238,18 @@ public class BCCExchangeRateClient {
             log.error("Error parseando respuesta JSON del BC: {}", e.getMessage(), e);
             throw new RuntimeException("Error procesando datos del Banco Central de Cuba", e);
         }
+    }
+
+    private boolean addRate(List<BCCRateDTO> rates, String codigoMoneda, String nombreMoneda,
+                            BigDecimal tasa, LocalDate fecha, String fuente,
+                            ExchangeRate.RateType rateType) {
+        if (codigoMoneda == null || codigoMoneda.isEmpty()
+                || tasa == null || tasa.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+        rates.add(new BCCRateDTO(codigoMoneda, nombreMoneda, tasa, fecha, fuente, rateType));
+        log.debug("Tasa parseada: {} = {} CUP ({}, {})", codigoMoneda, tasa, fecha, rateType);
+        return true;
     }
 
     private String text(JsonNode item, String field) {

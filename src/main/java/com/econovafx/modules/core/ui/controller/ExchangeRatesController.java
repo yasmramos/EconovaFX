@@ -149,9 +149,12 @@ public class ExchangeRatesController {
         dateCol.setCellValueFactory(data -> 
             new javafx.beans.property.SimpleObjectProperty<>(data.getValue().getEffectiveDate().toLocalDate()));
         
-        sourceCol.setCellValueFactory(data -> 
-            new javafx.beans.property.SimpleStringProperty(
-                data.getValue().getObservations() != null ? "BCC API" : "Manual"));
+        sourceCol.setCellValueFactory(data -> {
+            ExchangeRate rate = data.getValue();
+            String origin = rate.getObservations() != null ? "BCC API" : "Manual";
+            return new javafx.beans.property.SimpleStringProperty(
+                (rate.getRateType() != null ? rate.getRateType().name() + " - " : "") + origin);
+        });
 
         // Historical rates table columns
         histCurrencyCodeCol.setCellValueFactory(data -> 

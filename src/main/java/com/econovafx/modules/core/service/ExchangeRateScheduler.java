@@ -166,8 +166,8 @@ public class ExchangeRateScheduler {
                         "CUP",  // Moneda base
                         rateDTO.getTasa(),
                         rateDTO.getFecha().atStartOfDay(),
-                        com.econovafx.modules.core.model.ExchangeRate.RateType.OFICIAL,
-                        "Tasa oficial del Banco Central de Cuba - " + rateDTO.getFuente()
+                        rateDTO.getRateType(),
+                        "Tasa del Banco Central de Cuba - " + rateDTO.getFuente()
                 );
                 log.debug("Tasa persistida: 1 {} = {} CUP", rateDTO.getCodigoMoneda(), rateDTO.getTasa());
             } catch (Exception e) {
