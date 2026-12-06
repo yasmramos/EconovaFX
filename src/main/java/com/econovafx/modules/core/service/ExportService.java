@@ -15,6 +15,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
@@ -41,6 +42,13 @@ public class ExportService {
     private static final Logger logger = LoggerFactory.getLogger(ExportService.class);
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    // PDFBox 3 removed the static PDType1Font constants; keep the two fonts
+    // the exporters use as shared instances.
+    private static final PDType1Font HELVETICA =
+            new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+    private static final PDType1Font HELVETICA_BOLD =
+            new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
     // Lower bound for cumulative balance queries. LocalDate.MIN overflows the
     // JDBC DATE mapping, so use an early but representable date.
@@ -87,7 +95,7 @@ public class ExportService {
             
             // Title - Comprobante Contable
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
+            contentStream.setFont(HELVETICA_BOLD, 16);
             contentStream.newLineAtOffset(50, 750);
             String voucherTitle = String.format(bundle.getString("report.voucher.title"), transaction.getNumber());
             contentStream.showText(voucherTitle);
@@ -95,7 +103,7 @@ public class ExportService {
 
             // Transaction details
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA, 12);
+            contentStream.setFont(HELVETICA, 12);
             contentStream.newLineAtOffset(50, 700);
             contentStream.showText(bundle.getString("report.voucher.date") + ": " + transaction.getDate().format(DATE_FORMATTER));
             contentStream.newLineAtOffset(0, -20);
@@ -120,7 +128,7 @@ public class ExportService {
             // Table header
             float yPosition = 550;
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 11);
+            contentStream.setFont(HELVETICA_BOLD, 11);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.voucher.account.code"));
             contentStream.newLineAtOffset(150, 0);
@@ -137,7 +145,7 @@ public class ExportService {
             contentStream.stroke();
 
             yPosition -= 25;
-            contentStream.setFont(PDType1Font.HELVETICA, 10);
+            contentStream.setFont(HELVETICA, 10);
 
             for (TransactionEntry entry : transaction.getEntries()) {
                 contentStream.beginText();
@@ -166,7 +174,7 @@ public class ExportService {
             // Total
             yPosition -= 30;
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.voucher.total.debit") + ": " + transaction.getTotalDebit().toPlainString());
             contentStream.newLineAtOffset(200, 0);
@@ -470,14 +478,14 @@ public class ExportService {
             
             // Title - Informe de Conciliación Bancaria
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
+            contentStream.setFont(HELVETICA_BOLD, 16);
             contentStream.newLineAtOffset(50, 750);
             contentStream.showText(bundle.getString("report.reconciliation.title"));
             contentStream.endText();
 
             // Reconciliation details
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA, 12);
+            contentStream.setFont(HELVETICA, 12);
             contentStream.newLineAtOffset(50, 710);
             contentStream.showText(bundle.getString("report.reconciliation.number") + ": " + reconciliation.getReconciliationNumber());
             contentStream.newLineAtOffset(0, -20);
@@ -499,10 +507,10 @@ public class ExportService {
             }
 
             // Balances summary
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.showText(bundle.getString("report.reconciliation.balance.summary"));
             
-            contentStream.setFont(PDType1Font.HELVETICA, 10);
+            contentStream.setFont(HELVETICA, 10);
             contentStream.newLineAtOffset(0, -20);
             contentStream.showText(bundle.getString("report.reconciliation.system.balance") + ": " + reconciliation.getSystemBalance().toPlainString());
             contentStream.newLineAtOffset(0, -15);
@@ -516,14 +524,14 @@ public class ExportService {
             // System Items Table Header
             float yPosition = 450;
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 11);
+            contentStream.setFont(HELVETICA_BOLD, 11);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.reconciliation.system.items"));
             contentStream.endText();
             
             yPosition -= 25;
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 9);
+            contentStream.setFont(HELVETICA_BOLD, 9);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.voucher.date"));
             contentStream.newLineAtOffset(80, 0);
@@ -535,7 +543,7 @@ public class ExportService {
             contentStream.endText();
             
             yPosition -= 20;
-            contentStream.setFont(PDType1Font.HELVETICA, 9);
+            contentStream.setFont(HELVETICA, 9);
             
             for (ReconciliationItem item : reconciliation.getSystemItems()) {
                 if (yPosition < 250) {
@@ -576,14 +584,14 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 11);
+            contentStream.setFont(HELVETICA_BOLD, 11);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.reconciliation.bank.items"));
             contentStream.endText();
             
             yPosition -= 25;
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 9);
+            contentStream.setFont(HELVETICA_BOLD, 9);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.voucher.date"));
             contentStream.newLineAtOffset(80, 0);
@@ -597,7 +605,7 @@ public class ExportService {
             contentStream.endText();
             
             yPosition -= 20;
-            contentStream.setFont(PDType1Font.HELVETICA, 9);
+            contentStream.setFont(HELVETICA, 9);
             
             for (ReconciliationItem item : reconciliation.getBankItems()) {
                 if (yPosition < 250) {
@@ -659,14 +667,14 @@ public class ExportService {
             
             // Title - Balance General
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
+            contentStream.setFont(HELVETICA_BOLD, 16);
             contentStream.newLineAtOffset(50, 750);
             contentStream.showText(bundle.getString("report.balance_sheet.title"));
             contentStream.endText();
             
             // Date range
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA, 12);
+            contentStream.setFont(HELVETICA, 12);
             contentStream.newLineAtOffset(50, 720);
             String dateRange = String.format(bundle.getString("report.period"), 
                 startDate.format(DATE_FORMATTER), endDate.format(DATE_FORMATTER));
@@ -682,7 +690,7 @@ public class ExportService {
             
             // Assets section
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("account.type.ASSET"));
             contentStream.endText();
@@ -696,7 +704,7 @@ public class ExportService {
                 BigDecimal balance = calculateAccountBalance(account, startDate, endDate);
                 if (balance.compareTo(BigDecimal.ZERO) != 0) {
                     contentStream.beginText();
-                    contentStream.setFont(PDType1Font.HELVETICA, 11);
+                    contentStream.setFont(HELVETICA, 11);
                     contentStream.newLineAtOffset(60, yPosition);
                     contentStream.showText(account.getCode() + " - " + account.getName());
                     contentStream.newLineAtOffset(350, 0);
@@ -708,7 +716,7 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(60, yPosition);
             contentStream.showText(bundle.getString("report.balance_sheet.total_assets"));
             contentStream.newLineAtOffset(350, 0);
@@ -718,7 +726,7 @@ public class ExportService {
             
             // Liabilities section
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("account.type.LIABILITY"));
             contentStream.endText();
@@ -732,7 +740,7 @@ public class ExportService {
                 BigDecimal balance = calculateAccountBalance(account, startDate, endDate);
                 if (balance.compareTo(BigDecimal.ZERO) != 0) {
                     contentStream.beginText();
-                    contentStream.setFont(PDType1Font.HELVETICA, 11);
+                    contentStream.setFont(HELVETICA, 11);
                     contentStream.newLineAtOffset(60, yPosition);
                     contentStream.showText(account.getCode() + " - " + account.getName());
                     contentStream.newLineAtOffset(350, 0);
@@ -744,7 +752,7 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(60, yPosition);
             contentStream.showText(bundle.getString("report.balance_sheet.total_liabilities"));
             contentStream.newLineAtOffset(350, 0);
@@ -754,7 +762,7 @@ public class ExportService {
             
             // Equity section
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("account.type.EQUITY"));
             contentStream.endText();
@@ -768,7 +776,7 @@ public class ExportService {
                 BigDecimal balance = calculateAccountBalance(account, startDate, endDate);
                 if (balance.compareTo(BigDecimal.ZERO) != 0) {
                     contentStream.beginText();
-                    contentStream.setFont(PDType1Font.HELVETICA, 11);
+                    contentStream.setFont(HELVETICA, 11);
                     contentStream.newLineAtOffset(60, yPosition);
                     contentStream.showText(account.getCode() + " - " + account.getName());
                     contentStream.newLineAtOffset(350, 0);
@@ -780,7 +788,7 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(60, yPosition);
             contentStream.showText(bundle.getString("report.balance_sheet.total_equity"));
             contentStream.newLineAtOffset(350, 0);
@@ -790,7 +798,7 @@ public class ExportService {
             
             // Accounting equation verification
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.balance_sheet.equation_check"));
             contentStream.newLineAtOffset(200, 0);
@@ -829,14 +837,14 @@ public class ExportService {
             
             // Title - Estado de Resultados
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
+            contentStream.setFont(HELVETICA_BOLD, 16);
             contentStream.newLineAtOffset(50, 750);
             contentStream.showText(bundle.getString("report.income_statement.title"));
             contentStream.endText();
             
             // Date range
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA, 12);
+            contentStream.setFont(HELVETICA, 12);
             contentStream.newLineAtOffset(50, 720);
             String dateRange = String.format(bundle.getString("report.period"), 
                 startDate.format(DATE_FORMATTER), endDate.format(DATE_FORMATTER));
@@ -851,7 +859,7 @@ public class ExportService {
             
             // Revenue section
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("account.type.REVENUE"));
             contentStream.endText();
@@ -865,7 +873,7 @@ public class ExportService {
                 BigDecimal balance = calculateAccountBalance(account, startDate, endDate);
                 if (balance.compareTo(BigDecimal.ZERO) != 0) {
                     contentStream.beginText();
-                    contentStream.setFont(PDType1Font.HELVETICA, 11);
+                    contentStream.setFont(HELVETICA, 11);
                     contentStream.newLineAtOffset(60, yPosition);
                     contentStream.showText(account.getCode() + " - " + account.getName());
                     contentStream.newLineAtOffset(350, 0);
@@ -877,7 +885,7 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(60, yPosition);
             contentStream.showText(bundle.getString("report.income_statement.total_revenue"));
             contentStream.newLineAtOffset(350, 0);
@@ -887,7 +895,7 @@ public class ExportService {
             
             // Expenses section
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("account.type.EXPENSE"));
             contentStream.endText();
@@ -901,7 +909,7 @@ public class ExportService {
                 BigDecimal balance = calculateAccountBalance(account, startDate, endDate);
                 if (balance.compareTo(BigDecimal.ZERO) != 0) {
                     contentStream.beginText();
-                    contentStream.setFont(PDType1Font.HELVETICA, 11);
+                    contentStream.setFont(HELVETICA, 11);
                     contentStream.newLineAtOffset(60, yPosition);
                     contentStream.showText(account.getCode() + " - " + account.getName());
                     contentStream.newLineAtOffset(350, 0);
@@ -913,7 +921,7 @@ public class ExportService {
             }
             
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+            contentStream.setFont(HELVETICA_BOLD, 12);
             contentStream.newLineAtOffset(60, yPosition);
             contentStream.showText(bundle.getString("report.income_statement.total_expenses"));
             contentStream.newLineAtOffset(350, 0);
@@ -924,7 +932,7 @@ public class ExportService {
             // Net Income/Loss
             BigDecimal netIncome = totalRevenue.subtract(totalExpenses);
             contentStream.beginText();
-            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.setFont(HELVETICA_BOLD, 14);
             contentStream.newLineAtOffset(50, yPosition);
             contentStream.showText(bundle.getString("report.income_statement.net_income"));
             contentStream.newLineAtOffset(350, 0);
