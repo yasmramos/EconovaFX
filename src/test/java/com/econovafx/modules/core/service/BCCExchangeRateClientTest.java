@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.econovafx.modules.core.model.ExchangeRate;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -53,7 +54,7 @@ class BCCExchangeRateClientTest {
 
         // When: Creating BCCRateDTO record
         BCCExchangeRateClient.BCCRateDTO rate = new BCCExchangeRateClient.BCCRateDTO(
-                codigoMoneda, nombreMoneda, tasa, fecha, fuente
+                codigoMoneda, nombreMoneda, tasa, fecha, fuente, ExchangeRate.RateType.OFICIAL
         );
 
         // Then: All getters should return correct values
@@ -62,13 +63,14 @@ class BCCExchangeRateClientTest {
         assertEquals(tasa, rate.getTasa());
         assertEquals(fecha, rate.getFecha());
         assertEquals(fuente, rate.getFuente());
+        assertEquals(ExchangeRate.RateType.OFICIAL, rate.getRateType());
     }
 
     @Test
     void testBCCRateDTO_NullValues() {
         // Given: BCCRateDTO with null values
         BCCExchangeRateClient.BCCRateDTO rate = new BCCExchangeRateClient.BCCRateDTO(
-                null, null, null, null, null
+                null, null, null, null, null, null
         );
 
         // Then: Getters should handle nulls gracefully
@@ -92,11 +94,18 @@ class BCCExchangeRateClientTest {
 
         var rates = client.parseResponse(json);
 
-        assertEquals(1, rates.size());
-        assertEquals("USD", rates.get(0).getCodigoMoneda());
-        assertEquals(0, new BigDecimal("24.00").compareTo(rates.get(0).getTasa()));
-        assertEquals(LocalDate.of(2026, 12, 6), rates.get(0).getFecha());
-        assertEquals("tipo_cambio", rates.get(0).getFuente());
+        assertEquals(3, rates.size());
+        var oficial = rates.stream()
+                .filter(rate -> rate.getRateType() == ExchangeRate.RateType.OFICIAL)
+                .findFirst().orElseThrow();
+        assertEquals("USD", oficial.getCodigoMoneda());
+        assertEquals(0, new BigDecimal("24.00").compareTo(oficial.getTasa()));
+        assertEquals(LocalDate.of(2026, 12, 6), oficial.getFecha());
+        assertEquals("tipo_cambio", oficial.getFuente());
+        assertTrue(rates.stream().anyMatch(rate -> rate.getRateType() == ExchangeRate.RateType.MERCADO
+                && new BigDecimal("120.00").compareTo(rate.getTasa()) == 0));
+        assertTrue(rates.stream().anyMatch(rate -> rate.getRateType() == ExchangeRate.RateType.ESPECIAL
+                && new BigDecimal("906.00").compareTo(rate.getTasa()) == 0));
     }
 
     @Test

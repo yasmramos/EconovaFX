@@ -118,13 +118,17 @@ public class ExchangeRateView extends VBox {
             return new javafx.beans.property.SimpleStringProperty(rate != null ? rate.toPlainString() : "");
         });
         
+        TableColumn<ExchangeRate, String> typeCol = new TableColumn<>("Tipo");
+        typeCol.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(
+                data.getValue().getRateType() != null ? data.getValue().getRateType().name() : ""));
+
         TableColumn<ExchangeRate, String> dateCol = new TableColumn<>("Fecha");
         dateCol.setCellValueFactory(data -> {
             LocalDateTime date = data.getValue().getEffectiveDate();
             return new javafx.beans.property.SimpleStringProperty(date != null ? date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "");
         });
 
-        activeRatesTable.getColumns().addAll(fromCol, toCol, rateCol, dateCol);
+        activeRatesTable.getColumns().addAll(fromCol, toCol, typeCol, rateCol, dateCol);
 
         content.getChildren().addAll(topPanel, new Label("Tasas del Día:"), activeRatesTable);
         tab.setContent(content);

@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.service;
 
+import com.econovafx.modules.core.model.ExchangeRate;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -37,7 +38,8 @@ public class BCCExchangeRateFetcher {
             BigDecimal rate,
             String symbol,
             LocalDate date,
-            String source
+            String source,
+            ExchangeRate.RateType rateType
     ) {}
 
     /**
@@ -91,7 +93,8 @@ public class BCCExchangeRateFetcher {
                                         rate,
                                         extractSymbol(currencyCode),
                                         LocalDate.now(),
-                                        "Banco Central de Cuba"
+                                        "Banco Central de Cuba",
+                                        ExchangeRate.RateType.OFICIAL
                                 );
                                 rates.add(bccRate);
                                 log.debug("Tasa encontrada: {} = {} CUP", currencyCode, rate);
@@ -163,7 +166,8 @@ public class BCCExchangeRateFetcher {
                             rate,
                             extractSymbol(currency),
                             LocalDate.now(),
-                            "Banco Central de Cuba"
+                            "Banco Central de Cuba",
+                            ExchangeRate.RateType.OFICIAL
                     );
                 } catch (Exception e) {
                     log.debug("Error parseando {}: {}", currency, e.getMessage());

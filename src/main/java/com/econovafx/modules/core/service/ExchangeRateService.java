@@ -119,7 +119,8 @@ public class ExchangeRateService {
                         dto.getTasa(),
                         dto.getCodigoMoneda(),
                         date,
-                        "API BCC - " + dto.getFuente()));
+                        "API BCC - " + dto.getFuente(),
+                        dto.getRateType()));
             }
             return rates;
         } catch (Exception e) {
@@ -192,8 +193,9 @@ public class ExchangeRateService {
                             bccRate.rate(),
                             now
                     );
-                    exchangeRate.setRateType(ExchangeRate.RateType.OFICIAL);
-                    exchangeRate.setObservations("Tasa oficial del Banco Central de Cuba - " + bccRate.source());
+                    exchangeRate.setRateType(bccRate.rateType() != null
+                            ? bccRate.rateType() : ExchangeRate.RateType.OFICIAL);
+                    exchangeRate.setObservations("Tasa del Banco Central de Cuba - " + bccRate.source());
                     exchangeRate.setStatus("ACTIVE");
                     
                     User currentUser = SecurityUtil.getCurrentUser();
