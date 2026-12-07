@@ -235,6 +235,63 @@ class TransactionServiceTest {
             () -> transactionService.updateTransaction(draft.getId(), LocalDate.now(), "desc", null, unbalanced, "tester"));
     }
 
+    @Test
+    void closeNominalAccountsCreatesRevenueExpenseAndResultEntries() {
+        Account revenue = accountRepository.save(new Account("4001", "Sales", AccountType.REVENUE));
+        revenue.setBalance(new BigDecimal("1000.00"));
+        Account expense = accountRepository.save(new Account("5001", "Expenses", AccountType.EXPENSE));
+        expense.setBalance(new BigDecimal("400.00"));
+
+        List<com.econovafx.modules.accounting.model.ClosingEntry> entries =
+            transactionService.closeNominalAccounts(2026, "tester");
+
+        assertEquals(3, entries.size());
+        assertEquals(List.of(
+            com.econovafx.modules.accounting.model.ClosingEntry.ClosingType.INCOME,
+            com.econovafx.modules.accounting.model.ClosingEntry.ClosingType.EXPENSE,
+            com.econovafx.modules.accounting.model.ClosingEntry.ClosingType.RESULT),
+            entries.stream().map(com.econovafx.modules.accounting.model.ClosingEntry::getClosingType).toList());
+
+        Account incomeSummary = accountRepository.findByCode("4.99").orElseThrow();
+        Account retainedEarnings = accountRepository.findByCode("3.1").orElseThrow();
+        assertEquals(0, incomeSummary.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, retainedEarnings.getBalance().compareTo(new BigDecimal("600.00")));
+        assertEquals(0, revenue.getBalance().compareTo(BigDecimal.ZERO));
+        assertEquals(0, expense.getBalance().compareTo(BigDecimal.ZERO));
+    }
+
+    @Test
+    void closeNominalAccountsPostsANetLossToRetainedEarnings() {
+        Account revenue = accountRepository.save(new Account("4001", "Sales", AccountType.REVENUE));
+        revenue.setBalance(new BigDecimal("100.00"));
+        Account expense = accountRepository.save(new Account("5001", "Expenses", AccountType.EXPENSE));
+        expense.setBalance(new BigDecimal("250.00"));
+
+        List<com.econovafx.modules.accounting.model.ClosingEntry> entries =
+            transactionService.closeNominalAccounts(2026, "tester");
+
+        assertEquals(3, entries.size());
+        Account retainedEarnings = accountRepository.findByCode("3.1").orElseThrow();
+        assertEquals(0, retainedEarnings.getBalance().compareTo(new BigDecimal("-150.00")));
+        Account incomeSummary = accountRepository.findByCode("4.99").orElseThrow();
+        assertEquals(0, incomeSummary.getBalance().compareTo(BigDecimal.ZERO));
+    }
+
+    @Test
+    void closeNominalAccountsWithNoBalancesCreatesNoClosingEntries() {
+        Account revenue = accountRepository.save(new Account("4001", "Sales", AccountType.REVENUE));
+        revenue.setBalance(BigDecimal.ZERO);
+        Account expense = accountRepository.save(new Account("5001", "Expenses", AccountType.EXPENSE));
+        expense.setBalance(BigDecimal.ZERO);
+
+        List<com.econovafx.modules.accounting.model.ClosingEntry> entries =
+            transactionService.closeNominalAccounts(2026, "tester");
+
+        assertTrue(entries.isEmpty());
+        assertTrue(accountRepository.findByCode("4.99").isPresent());
+        assertTrue(accountRepository.findByCode("3.1").isEmpty());
+    }
+
     private Transaction newTransaction() {
         Transaction transaction = new Transaction();
         transaction.setDate(LocalDate.now());
@@ -831,6 +888,20 @@ class TransactionServiceTest {
             return accounts.stream()
                 .filter(a -> a.getId() != null && a.getId().equals(id))
                 .findFirst();
+        }
+
+        @Override
+        public Optional<Account> findByCode(String code) {
+            return accounts.stream()
+                .filter(a -> code.equals(a.getCode()))
+                .findFirst();
+        }
+
+        @Override
+        public List<Account> findByType(AccountType type) {
+            return accounts.stream()
+                .filter(a -> type == a.getType())
+                .toList();
         }
 
         @Override
