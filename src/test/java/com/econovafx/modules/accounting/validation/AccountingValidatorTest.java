@@ -16,11 +16,14 @@ import com.econovafx.modules.accounting.model.Transaction;
 import com.econovafx.modules.accounting.model.TransactionEntry;
 import com.econovafx.modules.accounting.model.AccountingPeriod;
 import com.econovafx.modules.accounting.model.AccountingPeriod.PeriodStatus;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for AccountingValidator.
  * Validates compliance with Cuban Accounting Resolution 340/2004.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class AccountingValidatorTest {
 
     private AccountingValidator validator;

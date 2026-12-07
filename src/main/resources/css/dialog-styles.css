@@ -140,7 +140,8 @@
     -fx-border-color: -input;
     -fx-border-width: 1;
     -fx-border-radius: 6;
-    -fx-min-height: 32;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
     -fx-font-size: 13px;
     -fx-padding: 0;
 }
@@ -169,7 +170,8 @@
 .dialog-container .form-input,
 .dialog-container .form-combo,
 .dialog-container .form-date-picker {
-    -fx-min-height: 32;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
     -fx-font-size: 13px;
 }
 .dialog-container .form-input { -fx-padding: 6 10; }
@@ -206,8 +208,9 @@
     -fx-background-insets: 0;
     -fx-border-color: -border;
     -fx-border-width: 1;
-    -fx-padding: 8 14;
-    -fx-min-height: 34;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-text-fill: -foreground;
@@ -330,4 +333,14 @@
     -fx-padding: 0 8;
     -fx-text-fill: -foreground;
     -fx-font-size: 12px;
+}
+/* First-run assistant: the scroll pane is only a viewport for the dialog body. */
+.first-run-scroll,
+.first-run-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.first-run-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }

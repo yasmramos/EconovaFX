@@ -50,7 +50,7 @@ public class FinancialReportingService {
      * @param fiscalYear fiscal year
      * @return generated FinancialReport entity
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public FinancialReport generateBalanceSheet(LocalDate startDate, LocalDate endDate, Integer fiscalYear) {
         FinancialReport report = new FinancialReport();
         report.setReportType(FinancialReport.ReportType.BALANCE_SHEET);
@@ -135,7 +135,7 @@ public class FinancialReportingService {
      * @param fiscalYear fiscal year
      * @return generated FinancialReport entity
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public FinancialReport generateIncomeStatement(LocalDate startDate, LocalDate endDate, Integer fiscalYear) {
         FinancialReport report = new FinancialReport();
         report.setReportType(FinancialReport.ReportType.INCOME_STATEMENT);
@@ -205,7 +205,7 @@ public class FinancialReportingService {
      * @param fiscalYear fiscal year
      * @return generated FinancialReport entity
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public FinancialReport generateTrialBalance(LocalDate endDate, Integer fiscalYear) {
         FinancialReport report = new FinancialReport();
         report.setReportType(FinancialReport.ReportType.TRIAL_BALANCE);
@@ -256,7 +256,7 @@ public class FinancialReportingService {
      * @param fiscalYear fiscal year
      * @return generated FinancialReport entity
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public FinancialReport generateCashFlowStatement(LocalDate startDate, LocalDate endDate, Integer fiscalYear) {
         FinancialReport report = new FinancialReport();
         report.setReportType(FinancialReport.ReportType.CASH_FLOW);
@@ -318,7 +318,7 @@ public class FinancialReportingService {
      * @param fiscalYear fiscal year
      * @return generated FinancialReport entity
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public FinancialReport generateChangesInEquityStatement(LocalDate startDate, LocalDate endDate, Integer fiscalYear) {
         FinancialReport report = new FinancialReport();
         report.setReportType(FinancialReport.ReportType.CHANGES_IN_EQUITY);

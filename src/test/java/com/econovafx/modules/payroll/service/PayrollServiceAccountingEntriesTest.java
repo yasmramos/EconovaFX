@@ -25,11 +25,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for PayrollService.generateAccountingEntries method.
  * Verifies that accounting entries are generated correctly and transferred to the accounting module.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class PayrollServiceAccountingEntriesTest {
 
     @Mock
@@ -75,6 +78,7 @@ public class PayrollServiceAccountingEntriesTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testGenerateAccountingEntries_CreatesBalancedEntries() {
         // Arrange
         PayrollBatch batch = createProcessedPayrollBatch();
@@ -117,7 +121,7 @@ public class PayrollServiceAccountingEntriesTest {
         verify(transactionService).createTransaction(
             any(Transaction.class),
             argThat(entries -> {
-                List<TransactionEntryData> entryList = (List<TransactionEntryData>) entries;
+                List<TransactionEntryData> entryList = entries;
                 BigDecimal totalDebits = entryList.stream()
                     .map(TransactionEntryData::getDebitAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);

@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the corner radius scale of the design system.
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>{@code theme-tokens.css} is out of scope: that is where the scale is
  * declared. Comments are blanked before the scan.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class RadiusDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

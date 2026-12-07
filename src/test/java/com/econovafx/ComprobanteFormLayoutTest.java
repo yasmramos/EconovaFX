@@ -11,6 +11,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * The voucher form is hosted by ModernDialog inside the main scene, which does
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * dialog is transparent. This guard also keeps the form from growing back to
  * the old 1000x700 tablet-sized shell.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ComprobanteFormLayoutTest {
 
     @Test

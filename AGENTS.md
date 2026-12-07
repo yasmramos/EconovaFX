@@ -179,6 +179,10 @@ styling the JavaFX app.
     white *and* zinc-900 - the emerald and amber entries are the 600 steps for
     that reason. `ContrastDisciplineTest` locks the pairs.
   - loading veils: `-page-veil` / `-card-veil`.
+- Desktop density: base controls are 30px high (small 26, large 34) with 13px
+  type; table rows, headers and tabs are 30px. The login primary action is
+  34px. Keep new controls on that scale instead of the old 36/38/44px values,
+  which read as mobile-sized on a desktop.
 - The type scale is 10 / 11 / 12 / 13 / 14 / 16 / 18 / 22 / 30, published as the
   `.text-*` utilities in `utilities.css` (13 is the dense step tables, form
   labels and dialogs share, so it has no Tailwind-named class). Every

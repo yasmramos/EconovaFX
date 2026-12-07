@@ -1,15 +1,22 @@
 package com.econovafx.modules.core.service;
 
+import com.econovafx.modules.core.config.TenantContext;
+import com.econovafx.modules.core.model.Company;
+import io.avaje.config.Config;
 import io.avaje.inject.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Scheduler para actualizar automáticamente las tasas de cambio desde el Banco Central de Cuba.
- * Se ejecuta diariamente a las 6:00 AM según configuración.
+ * Se ejecuta al iniciar la aplicación y luego cada 24 horas.
  */
 @Component
 public class ExchangeRateScheduler {
@@ -18,24 +25,55 @@ public class ExchangeRateScheduler {
 
     private final ExchangeRateService exchangeRateService;
     private final BCCExchangeRateClient bccClient;
+    private final CompanyService companyService;
     
     // Cache simple en memoria con TTL
     private Instant lastFetchTime;
     private final Duration cacheTTL;
     private final boolean schedulerEnabled;
+    private ScheduledExecutorService scheduler;
 
-    public ExchangeRateScheduler(ExchangeRateService exchangeRateService, 
-                                  BCCExchangeRateClient bccClient) {
+    public ExchangeRateScheduler(ExchangeRateService exchangeRateService,
+                                  BCCExchangeRateClient bccClient,
+                                  CompanyService companyService) {
         this.exchangeRateService = exchangeRateService;
         this.bccClient = bccClient;
-        
-        // Configuración desde propiedades
-        int ttlMinutes = Integer.getInteger("exchange.rate.cache.ttl.minutes", 60);
+        this.companyService = companyService;
+
+        int ttlMinutes = Config.getInt("exchange.rate.cache.ttl.minutes", 60);
         this.cacheTTL = Duration.ofMinutes(ttlMinutes);
-        this.schedulerEnabled = Boolean.getBoolean("exchange.rate.scheduler.enabled");
-        
-        log.info("ExchangeRateScheduler inicializado - Cache TTL: {} min, Scheduler: {}", 
+        this.schedulerEnabled = Config.getBool("exchange.rate.scheduler.enabled", true);
+
+        log.info("ExchangeRateScheduler inicializado - Cache TTL: {} min, Scheduler: {}",
                 ttlMinutes, schedulerEnabled ? "activado" : "desactivado");
+    }
+
+    /**
+     * Starts the daily exchange-rate refresh. Each company lives in its own
+     * tenant database, so the task selects the tenant before calling the service.
+     */
+    public synchronized void startScheduler() {
+        if (!schedulerEnabled) {
+            log.info("Actualización automática de tasas desactivada");
+            return;
+        }
+        if (scheduler != null && !scheduler.isShutdown()) {
+            return;
+        }
+        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread thread = new Thread(r, "ExchangeRateScheduler");
+            thread.setDaemon(true);
+            return thread;
+        });
+        scheduler.scheduleAtFixedRate(this::scheduledFetchRates, 1, 24 * 60, TimeUnit.MINUTES);
+        log.info("Scheduler de tasas de cambio iniciado: actualización diaria");
+    }
+
+    public synchronized void stopScheduler() {
+        if (scheduler != null && !scheduler.isShutdown()) {
+            scheduler.shutdownNow();
+        }
+        scheduler = null;
     }
 
     /**
@@ -50,7 +88,24 @@ public class ExchangeRateScheduler {
         }
         
         log.info("Iniciando actualización programada de tasas de cambio...");
-        fetchAndCacheRates();
+        List<Company> companies = companyService.findAllActive();
+        Company previous = TenantContext.getCurrentTenant();
+        try {
+            for (Company company : companies) {
+                TenantContext.setCurrentTenant(company);
+                try {
+                    exchangeRateService.fetchAndSaveRatesFromBCC();
+                } catch (Exception e) {
+                    log.error("Error actualizando tasas de {}: {}", company.getName(), e.getMessage());
+                }
+            }
+        } finally {
+            if (previous != null) {
+                TenantContext.setCurrentTenant(previous);
+            } else {
+                TenantContext.clear();
+            }
+        }
     }
 
     /**
@@ -111,8 +166,8 @@ public class ExchangeRateScheduler {
                         "CUP",  // Moneda base
                         rateDTO.getTasa(),
                         rateDTO.getFecha().atStartOfDay(),
-                        com.econovafx.modules.core.model.ExchangeRate.RateType.OFICIAL,
-                        "Tasa oficial del Banco Central de Cuba - " + rateDTO.getFuente()
+                        rateDTO.getRateType(),
+                        "Tasa del Banco Central de Cuba - " + rateDTO.getFuente()
                 );
                 log.debug("Tasa persistida: 1 {} = {} CUP", rateDTO.getCodigoMoneda(), rateDTO.getTasa());
             } catch (Exception e) {

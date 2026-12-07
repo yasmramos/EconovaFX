@@ -10,12 +10,15 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Covers the CSV body the exchange-rate page writes on export. The builder is
  * package-private and free of JavaFX state, so the column order and the field
  * escaping can be pinned without opening a window.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ExchangeRatesCsvExportTest {
 
     private static ExchangeRate rate(String code, String name, String value, LocalDateTime effective) {
@@ -23,7 +26,7 @@ class ExchangeRatesCsvExportTest {
         currency.setCode(code);
         currency.setName(name);
         ExchangeRate rate = new ExchangeRate();
-        rate.setToCurrency(currency);
+        rate.setFromCurrency(currency);
         rate.setRate(new BigDecimal(value));
         rate.setEffectiveDate(effective);
         return rate;

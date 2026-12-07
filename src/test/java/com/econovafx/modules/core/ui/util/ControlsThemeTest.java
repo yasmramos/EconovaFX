@@ -28,6 +28,8 @@ import org.testfx.framework.junit5.ApplicationTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Regression tests for the design-system styling of the controls that used to
@@ -36,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * colour to a design token so a missing rule fails loudly instead of silently
  * rendering an unstyled control.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class ControlsThemeTest extends ApplicationTest {
 
     private Stage stage;

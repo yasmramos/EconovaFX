@@ -12,12 +12,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * The classification tree must reflect the real chart of accounts. It used to be
  * a hardcoded placeholder ("Assets", "Current Assets", ...) that ignored the
  * database entirely.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class AccountClassControllerTest {
 
     private final AccountClassController controller =

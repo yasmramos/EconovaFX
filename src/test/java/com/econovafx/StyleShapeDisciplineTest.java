@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the corner shape of the design system.
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * rule that paints a single hairline edge on purpose (for example a table
  * header's bottom rule) is not a rounded box and is left alone.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class StyleShapeDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

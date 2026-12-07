@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the type scale of the design system.
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * declared. Comments are blanked before the scan, because the sheet documents
  * the scale in prose.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class TypeScaleDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

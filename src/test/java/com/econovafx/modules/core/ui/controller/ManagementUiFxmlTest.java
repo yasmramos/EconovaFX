@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards the FXML wiring of the company and user management screens.
@@ -16,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the controller or the FXML fails only when the dialog is opened. This test
  * checks the contract without starting the JavaFX toolkit.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ManagementUiFxmlTest {
 
     private static final Path FXML_ROOT = Path.of("src", "main", "resources", "fxml");
@@ -53,6 +56,19 @@ class ManagementUiFxmlTest {
                 "fx:id=\"usernameField\"", "fx:id=\"fullNameField\"", "fx:id=\"emailField\"",
                 "fx:id=\"passwordField\"", "fx:id=\"roleCombo\"", "fx:id=\"companyCombo\"",
                 "fx:id=\"statusCombo\"", "fx:id=\"errorLabel\"",
+                "onAction=\"#save\"", "onAction=\"#cancel\"");
+    }
+
+    @Test
+    void firstRunSetupExposesTheCompanyAndAdministratorControls() throws IOException {
+        assertContains("first-run-setup.fxml",
+                "fx:controller=\"com.econovafx.modules.core.ui.controller.FirstRunSetupController\"",
+                "fx:id=\"companyNameField\"", "fx:id=\"companyCodeField\"",
+                "fx:id=\"nifField\"", "fx:id=\"addressField\"", "fx:id=\"phoneField\"",
+                "fx:id=\"companyEmailField\"", "fx:id=\"existingCompanyCombo\"",
+                "fx:id=\"usernameField\"", "fx:id=\"fullNameField\"",
+                "fx:id=\"adminEmailField\"", "fx:id=\"passwordField\"",
+                "fx:id=\"confirmPasswordField\"", "fx:id=\"errorLabel\"",
                 "onAction=\"#save\"", "onAction=\"#cancel\"");
     }
 

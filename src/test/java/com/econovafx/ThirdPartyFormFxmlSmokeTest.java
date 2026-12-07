@@ -19,12 +19,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test: verifies third-party-form.fxml loads and that initialize() does
  * not throw. A missing or misspelled fx:id surfaces as a NullPointerException
  * the first time the form is opened, because initialize() touches every field.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ThirdPartyFormFxmlSmokeTest {
 
     @Test

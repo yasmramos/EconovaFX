@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test: verifies financial-reporting.fxml loads and that initialize()
@@ -29,6 +30,7 @@ import static org.mockito.Mockito.when;
  * NullPointerException the first time the view is opened, because initialize()
  * touches every field.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class FinancialReportingFxmlSmokeTest {
 
     @Test

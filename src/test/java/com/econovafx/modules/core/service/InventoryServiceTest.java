@@ -28,11 +28,13 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.econovafx.modules.inventory.model.InventoryMovement.MovementType;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Tests unitarios para el servicio de inventarios.
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 class InventoryServiceTest {
 
     @Mock

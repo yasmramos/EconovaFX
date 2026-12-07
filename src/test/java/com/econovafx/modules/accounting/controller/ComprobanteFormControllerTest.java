@@ -6,11 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Verifies how an existing entry's account is expanded back into the form's
  * CTA/SBCTA/SCTRO/ANAL/EPIG columns when a voucher is opened for editing.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class ComprobanteFormControllerTest {
 
     private static Account account(long id, String code, Account parent) {

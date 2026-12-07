@@ -280,7 +280,20 @@ public class FinancialReportingViewController implements Initializable {
             lastStatementReportId = report.getId();
             statementTable.setItems(FXCollections.observableArrayList(report.getLines()));
             btnFinalizeStatement.setDisable(false);
-            setStatus(statementStatusLabel, kind.label + " generado (informe #" + report.getId() + ").", false);
+
+            long movementLines = report.getLines().stream()
+                    .filter(line -> line.getAccountCode() != null && !line.getAccountCode().isBlank())
+                    .count();
+            boolean accountBased = kind == ReportKind.BALANCE_SHEET
+                    || kind == ReportKind.INCOME_STATEMENT
+                    || kind == ReportKind.TRIAL_BALANCE;
+            if (accountBased && movementLines == 0) {
+                setStatus(statementStatusLabel,
+                        kind.label + " sin movimientos. Publique los comprobantes y verifique que las fechas incluyan sus transacciones.",
+                        true);
+            } else {
+                setStatus(statementStatusLabel, kind.label + " generado (informe #" + report.getId() + ").", false);
+            }
         } catch (RuntimeException e) {
             logger.error("Error generating financial statement", e);
             setStatus(statementStatusLabel, "Error al generar: " + e.getMessage(), true);
@@ -349,7 +362,12 @@ public class FinancialReportingViewController implements Initializable {
             List<AccountingReportService.TrialBalanceRow> rows =
                     accountingReportService.generateTrialBalance(start, end, includeSubAccounts);
             trialBalanceTable.setItems(FXCollections.observableArrayList(rows));
-            setStatus(trialStatusLabel, rows.size() + " cuentas con movimientos.", false);
+            if (rows.isEmpty()) {
+                setStatus(trialStatusLabel,
+                        "Sin movimientos. Publique los comprobantes y verifique el rango de fechas.", true);
+            } else {
+                setStatus(trialStatusLabel, rows.size() + " cuentas con movimientos.", false);
+            }
         } catch (RuntimeException e) {
             logger.error("Error generating trial balance", e);
             setStatus(trialStatusLabel, "Error al generar: " + e.getMessage(), true);
@@ -371,6 +389,9 @@ public class FinancialReportingViewController implements Initializable {
             ledgerTable.setItems(FXCollections.observableArrayList(ledger.lines()));
             ledgerOpeningLabel.setText("Saldo inicial: " + format(ledger.openingBalance()));
             ledgerClosingLabel.setText("Saldo final: " + format(ledger.closingBalance()));
+            if (ledger.lines().isEmpty()) {
+                ledgerOpeningLabel.setText("Sin movimientos publicados en el rango seleccionado.");
+            }
         } catch (RuntimeException e) {
             logger.error("Error generating general ledger", e);
             ledgerOpeningLabel.setText("Error al generar: " + e.getMessage());
@@ -389,7 +410,12 @@ public class FinancialReportingViewController implements Initializable {
             List<AccountingReportService.VoucherRecord> records =
                     accountingReportService.generateVoucherHistory(start, end, historyAccountFilter.getText());
             voucherHistoryTable.setItems(FXCollections.observableArrayList(flatten(records)));
-            setStatus(historyStatusLabel, records.size() + " comprobantes en el período.", false);
+            if (records.isEmpty()) {
+                setStatus(historyStatusLabel,
+                        "Sin comprobantes publicados. Publique los comprobantes y verifique el rango de fechas.", true);
+            } else {
+                setStatus(historyStatusLabel, records.size() + " comprobantes en el período.", false);
+            }
         } catch (RuntimeException e) {
             logger.error("Error generating voucher history", e);
             setStatus(historyStatusLabel, "Error al generar: " + e.getMessage(), true);

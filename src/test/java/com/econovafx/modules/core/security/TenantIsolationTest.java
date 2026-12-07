@@ -23,6 +23,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Pruebas de aislamiento entre tenants para verificar seguridad multi-tenant.
@@ -32,6 +34,7 @@ import java.util.Optional;
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Disabled("Pending fix for multi-tenancy context in test environment - DB separation issue")
+@ExtendWith(TestDatabaseExtension.class)
 public class TenantIsolationTest {
 
     private static final String TENANT_A_CODE = "TENANT_A_TEST";

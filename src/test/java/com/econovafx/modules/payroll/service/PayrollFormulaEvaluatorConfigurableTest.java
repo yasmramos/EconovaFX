@@ -17,11 +17,14 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
+import com.econovafx.TestDatabaseExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Unit tests for PayrollFormulaEvaluator with configurable parameters.
  * Verifies that minimum wage and other parameters are read from SystemConfiguration.
  */
+@ExtendWith(TestDatabaseExtension.class)
 public class PayrollFormulaEvaluatorConfigurableTest {
 
     @Mock

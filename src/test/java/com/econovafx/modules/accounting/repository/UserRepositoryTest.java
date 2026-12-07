@@ -18,11 +18,13 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Unit tests for UserRepository
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 class UserRepositoryTest {
 
     @Mock
@@ -224,6 +226,7 @@ class UserRepositoryTest {
     void testDeleteById_DeletesUserById() {
         // Arrange
         Long userId = 1L;
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<Class<User>> classCaptor = ArgumentCaptor.forClass(Class.class);
         ArgumentCaptor<Long> idCaptor = ArgumentCaptor.forClass(Long.class);
 

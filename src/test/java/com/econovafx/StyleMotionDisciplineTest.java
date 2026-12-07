@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Guards against dead animation CSS.
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * now lives in {@code UiMotion}; this test fails the build if a stylesheet
  * reintroduces a property the engine silently ignores.
  */
+@ExtendWith(TestDatabaseExtension.class)
 class StyleMotionDisciplineTest {
 
     private static final Path CSS_ROOT = Path.of("src", "main", "resources");

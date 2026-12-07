@@ -8,6 +8,8 @@ import com.econovafx.modules.reporting.model.ReportLine;
 import com.econovafx.modules.reporting.repository.FinancialReportRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import io.ebean.annotation.Transactional;
+import java.lang.reflect.Method;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,12 +22,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import com.econovafx.TestDatabaseExtension;
 
 /**
  * Unit tests for FinancialReportingService with date-filtered balance calculation.
  * Tests Resolution 340/2004 compliance for period-based financial reporting.
  */
 @ExtendWith(MockitoExtension.class)
+@ExtendWith(TestDatabaseExtension.class)
 class FinancialReportingServiceTest {
 
     @Mock
@@ -44,6 +48,24 @@ class FinancialReportingServiceTest {
     @BeforeEach
     void setUp() {
         service = new FinancialReportingService(reportRepository, accountRepository, transactionRepository);
+    }
+
+    @Test
+    void reportGenerationMethodsMustNotBeReadOnly() throws Exception {
+        for (String name : List.of(
+                "generateBalanceSheet",
+                "generateIncomeStatement",
+                "generateTrialBalance",
+                "generateCashFlowStatement",
+                "generateChangesInEquityStatement")) {
+            Method method = Arrays.stream(FinancialReportingService.class.getDeclaredMethods())
+                    .filter(candidate -> candidate.getName().equals(name))
+                    .findFirst()
+                    .orElseThrow();
+            Transactional transactional = method.getAnnotation(Transactional.class);
+            assertNotNull(transactional, name + " must be transactional");
+            assertFalse(transactional.readOnly(), name + " saves a report and must be writable");
+        }
     }
 
     @Test

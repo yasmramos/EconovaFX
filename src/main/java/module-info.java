@@ -61,7 +61,7 @@ module econovafx {
     requires jbcrypt;
     requires org.apache.pdfbox;
     requires org.apache.fontbox;
-    requires commons.logging;
+    requires org.apache.commons.logging;
     requires openhtmltopdf.core;
     requires openhtmltopdf.pdfbox;
     requires openhtmltopdf.slf4j;

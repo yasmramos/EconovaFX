@@ -9,7 +9,7 @@
 /* =============================================================================
  * 1. BUTTON
  * shadcn default variant: white surface, 1px zinc-200 hairline, 6px radius,
- * 36px height, 500 weight. Primary is near-black, not blue.
+ * 30px desktop height, 500 weight. Primary is near-black, not blue.
  * ========================================================================== */
 .button {
     -fx-background-color: -background;
@@ -18,9 +18,10 @@
     -fx-background-insets: 0;
     -fx-border-color: -border;
     -fx-border-width: 1;
-    -fx-padding: 8 14;
-    -fx-min-height: 36;
-    -fx-font-size: 14px;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-text-fill: -foreground;
     -fx-cursor: hand;
@@ -87,9 +88,10 @@
     -fx-background-radius: 6;
     -fx-border-radius: 6;
     -fx-text-fill: -primary-foreground;
-    -fx-padding: 8 14;
-    -fx-min-height: 36;
-    -fx-font-size: 14px;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-font-weight: 500;
 }
 .btn-primary:hover,
@@ -126,7 +128,7 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-text-fill: -secondary-foreground;
-    -fx-padding: 8 12;
+    -fx-padding: 5 10;
 }
 .btn-ghost:hover { -fx-background-color: -accent; -fx-text-fill: -foreground; }
 .btn-ghost:pressed { -fx-background-color: -muted-hover; }
@@ -204,21 +206,23 @@
 
 /* ------------------------------------------------------------------- sizes */
 .btn-sm {
-    -fx-padding: 4 10;
-    -fx-min-height: 28;
+    -fx-padding: 3 8;
+    -fx-min-height: 26;
+    -fx-pref-height: 26;
     -fx-font-size: 12px;
 }
 .btn-lg {
-    -fx-padding: 11 20;
-    -fx-min-height: 44;
-    -fx-font-size: 16px;
+    -fx-padding: 8 16;
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-font-size: 14px;
 }
 .btn-icon {
     -fx-padding: 0;
-    -fx-min-width: 36;
-    -fx-pref-width: 36;
-    -fx-min-height: 36;
-    -fx-pref-height: 36;
+    -fx-min-width: 28;
+    -fx-pref-width: 28;
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
 }
 /* Full-width button. JavaFX's CSS parser rejects exponent notation, so use a
    wide-but-finite bound rather than Double.MAX_VALUE. */
@@ -249,9 +253,10 @@
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
-    -fx-padding: 8 12;
-    -fx-min-height: 36;
-    -fx-font-size: 14px;
+    -fx-padding: 5 9;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-text-fill: -foreground;
     -fx-prompt-text-fill: -muted-foreground;
     -fx-highlight-fill: -muted;
@@ -279,7 +284,9 @@
 
 .text-area {
     -fx-background-insets: 0;
-    -fx-padding: 8 10;
+    -fx-padding: 6 8;
+    -fx-pref-height: 84;
+    -fx-min-height: 60;
     -fx-font-family: "Inter", "Segoe UI", sans-serif;
 }
 .text-area .content {
@@ -303,9 +310,10 @@
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
-    -fx-padding: 8 12;
-    -fx-min-height: 36;
-    -fx-font-size: 14px;
+    -fx-padding: 5 9;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-text-fill: -foreground;
     -fx-prompt-text-fill: -muted-foreground;
 }
@@ -319,20 +327,21 @@
     -fx-border-width: 1;
     -fx-border-radius: 6;
     -fx-padding: 0;
-    -fx-min-height: 36;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
 }
 .form-combo:hover { -fx-border-color: -input-hover; }
 .form-combo:focused { -fx-border-color: -ring; }
 .form-combo .list-cell {
     -fx-background-color: -background;
     -fx-text-fill: -foreground;
-    -fx-font-size: 14px;
-    -fx-padding: 8 10;
+    -fx-font-size: 13px;
+    -fx-padding: 6 8;
 }
 .form-combo .arrow-button {
     -fx-background-color: transparent;
     -fx-background-radius: 0;
-    -fx-padding: 0 8 0 4;
+    -fx-padding: 0 6 0 2;
 }
 .form-combo .arrow-button .arrow {
     -fx-background-color: -muted-foreground;
@@ -358,9 +367,9 @@
 .combo-box-popup .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -foreground;
-    -fx-font-size: 14px;
+    -fx-font-size: 13px;
     -fx-background-radius: 4;
-    -fx-padding: 7 10;
+    -fx-padding: 6 8;
 }
 .combo-box-popup .list-cell:hover { -fx-background-color: -muted; }
 .combo-box-popup .list-cell:filled:selected {
@@ -371,7 +380,7 @@
 .date-picker .arrow-button {
     -fx-background-color: transparent;
     -fx-background-radius: 0 6 6 0;
-    -fx-padding: 0 8 0 4;
+    -fx-padding: 0 6 0 2;
 }
 .date-picker .arrow-button .arrow {
     -fx-background-color: -muted-foreground;
@@ -446,8 +455,9 @@
     -fx-background-insets: 0;
     -fx-border-color: transparent;
     -fx-border-width: 0;
-    -fx-padding: 4 10;
-    -fx-min-height: 28;
+    -fx-padding: 3 8;
+    -fx-min-height: 26;
+    -fx-pref-height: 26;
     -fx-font-size: 12px;
     -fx-font-weight: 500;
     -fx-cursor: hand;
@@ -480,8 +490,8 @@
  * ========================================================================== */
 .check-box {
     -fx-background-color: transparent;
-    -fx-padding: 4 0;
-    -fx-font-size: 14px;
+    -fx-padding: 3 0;
+    -fx-font-size: 13px;
     -fx-text-fill: -foreground;
     -fx-cursor: hand;
 }
@@ -507,8 +517,8 @@
 
 .radio-button {
     -fx-background-color: transparent;
-    -fx-padding: 4 0;
-    -fx-font-size: 14px;
+    -fx-padding: 3 0;
+    -fx-font-size: 13px;
     -fx-text-fill: -foreground;
     -fx-cursor: hand;
 }
@@ -530,8 +540,9 @@
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
-    -fx-padding: 6 12;
-    -fx-min-height: 32;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-text-fill: -secondary-foreground;
@@ -616,7 +627,7 @@
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-background-insets: 0;
-    -fx-cell-size: 36;
+    -fx-cell-size: 30;
     -fx-table-cell-border-color: transparent;
     -fx-font-size: 13px;
 }
@@ -638,7 +649,7 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -border transparent;
     -fx-padding: 0;
-    -fx-size: 34;
+    -fx-size: 30;
 }
 .table-view .column-header .label,
 .data-table .column-header .label,
@@ -655,7 +666,7 @@
 .table-view-modern .table-row-cell {
     -fx-background-color: -background;
     -fx-border-color: transparent transparent -border transparent;
-    -fx-cell-size: 36;
+    -fx-cell-size: 30;
 }
 
 /* Placeholder shown inside a cell that is intentionally disabled because its
@@ -690,7 +701,7 @@
 .table-view-modern .table-cell {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-padding: 0 12;
+    -fx-padding: 0 8;
     -fx-text-fill: -foreground;
     -fx-font-size: 13px;
     -fx-alignment: center-left;
@@ -720,9 +731,9 @@
 .list-view .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -foreground;
-    -fx-font-size: 14px;
+    -fx-font-size: 13px;
     -fx-background-radius: 6;
-    -fx-padding: 8 10;
+    -fx-padding: 6 8;
 }
 .list-view .list-cell:filled:hover { -fx-background-color: -muted; }
 .list-view .list-cell:filled:selected {
@@ -796,8 +807,8 @@
 .context-menu .menu-item {
     -fx-background-color: transparent;
     -fx-background-radius: 4;
-    -fx-padding: 7 10;
-    -fx-font-size: 14px;
+    -fx-padding: 5 8;
+    -fx-font-size: 13px;
 }
 .menu .menu-item:hover,
 .context-menu .menu-item:hover { -fx-background-color: -muted; }
@@ -843,8 +854,8 @@
 .tab-pane {
     -fx-background-color: transparent;
     -fx-tab-min-width: 0;
-    -fx-tab-min-height: 32;
-    -fx-tab-max-height: 32;
+    -fx-tab-min-height: 30;
+    -fx-tab-max-height: 30;
 }
 
 .tab-pane > .tab-header-area {
@@ -861,7 +872,7 @@
     -fx-background-radius: 6;
     -fx-border-color: transparent;
     -fx-border-width: 0;
-    -fx-padding: 6 14;
+    -fx-padding: 5 12;
 }
 .tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
     -fx-text-fill: -muted-foreground;
@@ -1033,9 +1044,10 @@
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
-    -fx-padding: 8 14;
-    -fx-min-height: 36;
-    -fx-font-size: 14px;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-text-fill: -foreground;
     -fx-cursor: hand;

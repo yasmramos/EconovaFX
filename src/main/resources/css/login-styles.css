@@ -74,9 +74,10 @@
     -fx-border-width: 1;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
-    -fx-padding: 9 12;
-    -fx-min-height: 38;
-    -fx-font-size: 14px;
+    -fx-padding: 6 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
     -fx-text-fill: -foreground;
     -fx-prompt-text-fill: -muted-foreground;
 }
@@ -120,9 +121,10 @@
     -fx-border-color: -brand;
     -fx-border-width: 1;
     -fx-border-radius: 8;
-    -fx-padding: 11 20;
-    -fx-min-height: 44;
-    -fx-font-size: 14px;
+    -fx-padding: 8 16;
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-font-size: 13px;
     -fx-font-weight: 600;
     -fx-text-fill: -brand-fg;
     -fx-cursor: hand;
