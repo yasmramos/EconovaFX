@@ -6,6 +6,7 @@ import com.econovafx.modules.core.config.DatabaseConfig;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.service.BusinessUnitService;
+import com.econovafx.modules.core.service.DemoDataCleanupService;
 import com.econovafx.modules.core.service.ExchangeRateScheduler;
 import com.econovafx.modules.core.service.FirstRunService;
 import com.econovafx.modules.core.service.backup.BackupSchedulerService;
@@ -113,6 +114,11 @@ public class App extends Application {
             logger.info("Creating application context after DB initialization...");
             context = AppContext.getInstance();
             logger.info("Application context initialized");
+        }
+        try {
+            context.getBeanScope().get(DemoDataCleanupService.class).cleanupIfNeeded();
+        } catch (Exception e) {
+            logger.warn("Demo data cleanup skipped: {}", e.getMessage(), e);
         }
         if (!showFirstRunSetupIfNeeded()) {
             logger.info("First-run setup cancelled by user. Exiting.");
