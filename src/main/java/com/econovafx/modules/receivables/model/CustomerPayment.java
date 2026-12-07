@@ -216,20 +216,23 @@ public class CustomerPayment extends BaseEntity {
      * @param amount amount to allocate
      */
     public void allocateToInvoice(CustomerInvoice invoice, BigDecimal amount) {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Invoice is required");
+        }
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Allocation amount must be greater than zero");
+        }
+        if (status == PaymentStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot allocate a cancelled payment");
         }
         if (amount.compareTo(this.unallocatedAmount) > 0) {
             throw new IllegalArgumentException("Allocation amount exceeds unallocated balance");
         }
-        
+
         invoice.applyPayment(amount);
         this.allocatedAmount = this.allocatedAmount.add(amount);
         updateUnallocatedAmount();
-        
-        if (this.unallocatedAmount.compareTo(BigDecimal.ZERO) == 0) {
-            this.status = PaymentStatus.FULLY_ALLOCATED;
-        }
+        updateAllocationStatus();
     }
 
     /**
@@ -238,17 +241,30 @@ public class CustomerPayment extends BaseEntity {
      * @param amount amount to unallocate
      */
     public void unallocateFromInvoice(CustomerInvoice invoice, BigDecimal amount) {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Invoice is required");
+        }
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Unallocation amount must be greater than zero");
         }
         if (amount.compareTo(this.allocatedAmount) > 0) {
             throw new IllegalArgumentException("Unallocation amount exceeds allocated balance");
         }
-        
-        // Reverse payment application (simplified - in real scenario would need more complex logic)
+
+        invoice.reversePayment(amount);
         this.allocatedAmount = this.allocatedAmount.subtract(amount);
         updateUnallocatedAmount();
-        this.status = PaymentStatus.PENDING;
+        updateAllocationStatus();
+    }
+
+    private void updateAllocationStatus() {
+        if (this.unallocatedAmount.compareTo(BigDecimal.ZERO) == 0) {
+            this.status = PaymentStatus.FULLY_ALLOCATED;
+        } else if (this.allocatedAmount.compareTo(BigDecimal.ZERO) > 0) {
+            this.status = PaymentStatus.PARTIALLY_ALLOCATED;
+        } else {
+            this.status = PaymentStatus.PENDING;
+        }
     }
 
     // Enums
