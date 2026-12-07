@@ -693,6 +693,53 @@
                                 <list>i18n.messages</list>
                             </bundlesList>
                             <reflectionList>
+                                <!-- JavaFX controls and layouts instantiated by FXMLLoader.
+                                JavaFX is not auto-registered in a native image; without
+                                these entries the first FXML load fails with
+                                NoSuchMethodException: javafx.scene.control.ComboBox.<init>().
+                                -->
+                                <list>javafx.scene.control.Accordion</list>
+                                <list>javafx.scene.control.Button</list>
+                                <list>javafx.scene.control.CheckBox</list>
+                                <list>javafx.scene.control.ComboBox</list>
+                                <list>javafx.scene.control.DatePicker</list>
+                                <list>javafx.scene.control.Hyperlink</list>
+                                <list>javafx.scene.control.Label</list>
+                                <list>javafx.scene.control.ListView</list>
+                                <list>javafx.scene.control.PasswordField</list>
+                                <list>javafx.scene.control.ProgressBar</list>
+                                <list>javafx.scene.control.ProgressIndicator</list>
+                                <list>javafx.scene.control.ScrollPane</list>
+                                <list>javafx.scene.control.Separator</list>
+                                <list>javafx.scene.control.Spinner</list>
+                                <list>javafx.scene.control.SplitPane</list>
+                                <list>javafx.scene.control.Tab</list>
+                                <list>javafx.scene.control.TabPane</list>
+                                <list>javafx.scene.control.TableColumn</list>
+                                <list>javafx.scene.control.TableView</list>
+                                <list>javafx.scene.control.TextArea</list>
+                                <list>javafx.scene.control.TextField</list>
+                                <list>javafx.scene.control.TitledPane</list>
+                                <list>javafx.scene.control.Tooltip</list>
+                                <list>javafx.scene.control.TreeView</list>
+                                <list>javafx.scene.chart.BarChart</list>
+                                <list>javafx.scene.chart.CategoryAxis</list>
+                                <list>javafx.scene.chart.LineChart</list>
+                                <list>javafx.scene.chart.NumberAxis</list>
+                                <list>javafx.scene.chart.PieChart</list>
+                                <list>javafx.geometry.Insets</list>
+                                <list>javafx.scene.layout.AnchorPane</list>
+                                <list>javafx.scene.layout.BorderPane</list>
+                                <list>javafx.scene.layout.ColumnConstraints</list>
+                                <list>javafx.scene.layout.GridPane</list>
+                                <list>javafx.scene.layout.HBox</list>
+                                <list>javafx.scene.layout.Region</list>
+                                <list>javafx.scene.layout.RowConstraints</list>
+                                <list>javafx.scene.layout.StackPane</list>
+                                <list>javafx.scene.layout.VBox</list>
+                                <list>javafx.scene.shape.SVGPath</list>
+                                <list>javafx.scene.web.WebView</list>
+                                <list>org.kordamp.ikonli.javafx.FontIcon</list>
                                 <!-- Application subclass. The plugin auto-registers
                                 only mainClass (com.econovafx.Launcher), but
                                 Application.launch(App.class, ...) makes
