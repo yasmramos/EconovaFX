@@ -64,7 +64,7 @@
         <ProgressBar fx:id="progressBar" prefWidth="200.0" visible="false" managed="false"/>
         
         <!-- Login Button -->
-        <Button fx:id="loginButton" onAction="#handleLogin" prefHeight="45.0" prefWidth="200.0" 
+        <Button fx:id="loginButton" onAction="#handleLogin" prefHeight="34.0" prefWidth="200.0" 
                 text="%login.button" styleClass="login-button"/>
     </VBox>
     
