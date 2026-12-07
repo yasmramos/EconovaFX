@@ -35,10 +35,10 @@ jobs:
         $dir = Join-Path $env:RUNNER_TEMP "gluon-graalvm"
         Invoke-WebRequest -Uri $url -OutFile $zip
         Expand-Archive -Path $zip -DestinationPath $dir -Force
-        $home = (Get-ChildItem $dir -Directory | Select-Object -First 1).FullName
-        "JAVA_HOME=$home" | Out-File -FilePath $env:GITHUB_ENV -Append
-        "GRAALVM_HOME=$home" | Out-File -FilePath $env:GITHUB_ENV -Append
-        "$home\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+        $jdkHome = (Get-ChildItem $dir -Directory | Select-Object -First 1).FullName
+        "JAVA_HOME=$jdkHome" | Out-File -FilePath $env:GITHUB_ENV -Append
+        "GRAALVM_HOME=$jdkHome" | Out-File -FilePath $env:GITHUB_ENV -Append
+        "$jdkHome\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
     - name: Verify GraalVM installation
       run: |
