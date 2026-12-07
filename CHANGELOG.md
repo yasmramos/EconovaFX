@@ -36,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FinancialStatementService.calculateAccountBalances() now correctly filters by date range
 - FinancialReportingService placeholder methods replaced with real implementation
 - Documentation links corrected to point to existing files in docs/
+- Receivables and payables payment allocations now persist the invoice state, reject
+  allocations above the pending balance, and reverse the invoice when a payment is
+  unallocated. Partial allocations now set `PARTIALLY_ALLOCATED`.
+- Financial statement account-code patterns treat dots as literal characters and only
+  `*` as a wildcard; overlapping patterns no longer double-count an account.
+- Financial statement consolidation aggregates rows by their explicit row number instead
+  of a label hash, so equal labels in different sections stay separate.
 
 ### Deprecated
 - Generic directory structure replaced by modular packages

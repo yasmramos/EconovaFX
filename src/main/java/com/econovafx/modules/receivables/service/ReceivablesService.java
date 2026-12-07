@@ -413,14 +413,15 @@ public class ReceivablesService {
     public CustomerPayment allocatePaymentToInvoice(Long paymentId, Long invoiceId, BigDecimal amount) {
         final CustomerPayment payment = paymentRepository.findById(paymentId)
             .orElseThrow(() -> new EntityNotFoundException(CustomerPayment.class, paymentId));
-        
+
         final CustomerInvoice invoice = invoiceRepository.findById(invoiceId)
             .orElseThrow(() -> new EntityNotFoundException(CustomerInvoice.class, invoiceId));
 
         payment.allocateToInvoice(invoice, amount);
         paymentRepository.update(payment);
+        invoiceRepository.update(invoice);
 
-        logger.info("Payment {} allocated {} to invoice {}", 
+        logger.info("Payment {} allocated {} to invoice {}",
             payment.getPaymentNumber(), amount, invoice.getInvoiceNumber());
         return payment;
     }
@@ -432,11 +433,15 @@ public class ReceivablesService {
         final CustomerPayment payment = paymentRepository.findById(paymentId)
             .orElseThrow(() -> new EntityNotFoundException(CustomerPayment.class, paymentId));
 
-        payment.unallocateFromInvoice(null, amount); // Simplified - would need invoice reference in real scenario
-        paymentRepository.update(payment);
+        final CustomerInvoice invoice = invoiceRepository.findById(invoiceId)
+            .orElseThrow(() -> new EntityNotFoundException(CustomerInvoice.class, invoiceId));
 
-        logger.info("Payment {} unallocated {} from invoice", 
-            payment.getPaymentNumber(), amount);
+        payment.unallocateFromInvoice(invoice, amount);
+        paymentRepository.update(payment);
+        invoiceRepository.update(invoice);
+
+        logger.info("Payment {} unallocated {} from invoice {}",
+            payment.getPaymentNumber(), amount, invoice.getInvoiceNumber());
         return payment;
     }
 

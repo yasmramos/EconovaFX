@@ -360,11 +360,52 @@ class ConsolidationServiceTest {
         }
     }
 
+    @Test
+    void testConsolidationKeepsRowsWithSameLabelButDifferentRowNumbersSeparate() {
+        Company company1 = createCompany("Company A", "COMP_A", "ACTIVE");
+        company1.setId(1L);
+        Company company2 = createCompany("Company B", "COMP_B", "ACTIVE");
+        company2.setId(2L);
+
+        companyService.companies.put(1L, company1);
+        companyService.companies.put(2L, company2);
+
+        FinancialStatementModel model = createModel(1L, "Balance Sheet");
+        financialStatementService.models.put(1L, model);
+        financialStatementService.customRows = Arrays.asList(
+                rowResult(1, "Total Assets", "100"),
+                rowResult(2, "Total Assets", "200"));
+
+        ConsolidatedStatementResult result = consolidationService.consolidateStatement(
+                Arrays.asList(1L, 2L), 1L,
+                LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), false);
+
+        assertEquals(2, result.getConsolidatedRows().size(),
+                "Rows with the same label but different row numbers must stay separate");
+        assertEquals(0, result.getConsolidatedRows().get(0).getConsolidatedValue()
+                .compareTo(new BigDecimal("200")));
+        assertEquals(0, result.getConsolidatedRows().get(1).getConsolidatedValue()
+                .compareTo(new BigDecimal("400")));
+    }
+
+    private FinancialStatementService.StatementRowResult rowResult(int number, String label, String value) {
+        FinancialStatementService.StatementRowResult row = new FinancialStatementService.StatementRowResult();
+        row.setRowNumber(number);
+        row.setLabel(label);
+        row.setValue(new BigDecimal(value));
+        row.setRowType(FinancialStatementRow.RowType.TOTAL);
+        row.setIndentLevel(0);
+        row.setIsBold(false);
+        row.setIsItalic(false);
+        return row;
+    }
+
     // Stub implementation of FinancialStatementService
     private static class StubFinancialStatementService extends FinancialStatementService {
         private java.util.Map<Long, FinancialStatementModel> models = new java.util.HashMap<>();
         private java.util.Map<String, BigDecimal> rowValues = new java.util.HashMap<>();
         private java.util.List<Company> processedCompanies = new ArrayList<>();
+        private java.util.List<FinancialStatementService.StatementRowResult> customRows;
         private int tenantSwitchCount = 0;
         private int rowCount = 1;
 
@@ -391,6 +432,11 @@ class ConsolidationServiceTest {
             result.setStartDate(startDate);
             result.setEndDate(endDate);
             result.setGeneratedAt(LocalDate.now());
+
+            if (customRows != null) {
+                result.setRows(customRows);
+                return result;
+            }
 
             // Create sample rows
             List<FinancialStatementService.StatementRowResult> rows = new ArrayList<>();

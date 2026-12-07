@@ -197,6 +197,98 @@ class FinancialStatementServiceTest {
         assertEquals(BigDecimal.ZERO, balances.get("1000"));
     }
 
+    @Test
+    void testGenerateStatementTreatsAccountCodeDotsLiterally() {
+        FinancialStatementModel model = new FinancialStatementModel();
+        model.setId(1L);
+        model.setName("Balance Sheet");
+
+        Account exact = new Account("1.01.001", "Cash", AccountType.ASSET);
+        Account lookalike = new Account("1.010.001", "Lookalike", AccountType.ASSET);
+
+        FinancialStatementRow row = new FinancialStatementRow();
+        row.setRowNumber(1);
+        row.setLabel("Cash");
+        row.setRowType(FinancialStatementRow.RowType.DATA);
+        row.setAccountCodesPattern("1.01.*");
+        row.setSignMultiplier(1);
+
+        LocalDate startDate = LocalDate.of(2024, 1, 1);
+        LocalDate endDate = LocalDate.of(2024, 1, 31);
+
+        when(modelRepository.findById(1L)).thenReturn(Optional.of(model));
+        when(rowRepository.findByModelId(1L)).thenReturn(List.of(row));
+        when(accountRepository.findAll()).thenReturn(List.of(exact, lookalike));
+        when(transactionRepository.findByDateRange(startDate, endDate))
+                .thenReturn(List.of(postedTransaction(exact, "100.00", lookalike, "200.00")));
+
+        FinancialStatementService.FinancialStatementResult result =
+                service.generateStatement(1L, startDate, endDate);
+
+        assertEquals(1, result.getRows().size());
+        assertEquals(1, result.getRows().get(0).getRowNumber());
+        assertEquals(0, result.getRows().get(0).getValue()
+                .compareTo(new BigDecimal("100.00")));
+    }
+
+    @Test
+    void testGenerateStatementDoesNotDoubleCountOverlappingPatterns() {
+        FinancialStatementModel model = new FinancialStatementModel();
+        model.setId(1L);
+        model.setName("Balance Sheet");
+
+        Account cash = new Account("1.01.001", "Cash", AccountType.ASSET);
+
+        FinancialStatementRow row = new FinancialStatementRow();
+        row.setRowNumber(1);
+        row.setLabel("Cash");
+        row.setRowType(FinancialStatementRow.RowType.DATA);
+        row.setAccountCodesPattern("1.01.*,1.01.001");
+        row.setSignMultiplier(1);
+
+        LocalDate startDate = LocalDate.of(2024, 1, 1);
+        LocalDate endDate = LocalDate.of(2024, 1, 31);
+
+        when(modelRepository.findById(1L)).thenReturn(Optional.of(model));
+        when(rowRepository.findByModelId(1L)).thenReturn(List.of(row));
+        when(accountRepository.findAll()).thenReturn(List.of(cash));
+        when(transactionRepository.findByDateRange(startDate, endDate))
+                .thenReturn(List.of(postedTransaction(cash, "100.00")));
+
+        FinancialStatementService.FinancialStatementResult result =
+                service.generateStatement(1L, startDate, endDate);
+
+        assertEquals(0, result.getRows().get(0).getValue()
+                .compareTo(new BigDecimal("100.00")));
+    }
+
+    private Transaction postedTransaction(Account first, String firstDebit) {
+        return postedTransaction(first, firstDebit, null, null);
+    }
+
+    private Transaction postedTransaction(Account first, String firstDebit,
+                                          Account second, String secondDebit) {
+        Transaction transaction = new Transaction();
+        transaction.setDate(LocalDate.of(2024, 1, 15));
+        transaction.setStatus(TransactionStatus.POSTED);
+
+        List<TransactionEntry> entries = new ArrayList<>();
+        entries.add(entry(first, firstDebit));
+        if (second != null) {
+            entries.add(entry(second, secondDebit));
+        }
+        transaction.setEntries(entries);
+        return transaction;
+    }
+
+    private TransactionEntry entry(Account account, String debit) {
+        TransactionEntry entry = new TransactionEntry();
+        entry.setAccount(account);
+        entry.setDebitAmount(new BigDecimal(debit));
+        entry.setCreditAmount(BigDecimal.ZERO);
+        return entry;
+    }
+
     /**
      * Helper method to invoke private calculateAccountBalances method via reflection.
      */

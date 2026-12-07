@@ -380,14 +380,15 @@ public class PayablesService {
     public SupplierPayment allocatePaymentToInvoice(Long paymentId, Long invoiceId, BigDecimal amount) {
         final SupplierPayment payment = paymentRepository.findById(paymentId)
             .orElseThrow(() -> new EntityNotFoundException(SupplierPayment.class, paymentId));
-        
+
         final SupplierInvoice invoice = invoiceRepository.findById(invoiceId)
             .orElseThrow(() -> new EntityNotFoundException(SupplierInvoice.class, invoiceId));
 
         payment.allocateToInvoice(invoice, amount);
         paymentRepository.update(payment);
+        invoiceRepository.update(invoice);
 
-        logger.info("Payment {} allocated {} to invoice {}", 
+        logger.info("Payment {} allocated {} to invoice {}",
             payment.getPaymentNumber(), amount, invoice.getInvoiceNumber());
         return payment;
     }
@@ -399,11 +400,15 @@ public class PayablesService {
         final SupplierPayment payment = paymentRepository.findById(paymentId)
             .orElseThrow(() -> new EntityNotFoundException(SupplierPayment.class, paymentId));
 
-        payment.unallocateFromInvoice(null, amount); // Simplified - would need invoice reference in real scenario
-        paymentRepository.update(payment);
+        final SupplierInvoice invoice = invoiceRepository.findById(invoiceId)
+            .orElseThrow(() -> new EntityNotFoundException(SupplierInvoice.class, invoiceId));
 
-        logger.info("Payment {} unallocated {} from invoice", 
-            payment.getPaymentNumber(), amount);
+        payment.unallocateFromInvoice(invoice, amount);
+        paymentRepository.update(payment);
+        invoiceRepository.update(invoice);
+
+        logger.info("Payment {} unallocated {} from invoice {}",
+            payment.getPaymentNumber(), amount, invoice.getInvoiceNumber());
         return payment;
     }
 
@@ -457,10 +462,10 @@ public class PayablesService {
 
         payment.allocateToInvoice(invoice, amount);
         paymentRepository.update(payment);
+        invoiceRepository.update(invoice);
 
         // Calculate exchange difference if currencies differ
         Currency invoiceCurrency = invoice.getCurrency();
-        Currency baseCurrency = null; // Assuming CUP is base, would need to get from config
         
         // Only calculate if invoice has a foreign currency
         if (invoiceCurrency != null && !"CUP".equals(invoiceCurrency.getCode())) {
