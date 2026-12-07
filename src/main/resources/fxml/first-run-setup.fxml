@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.FirstRunSetupController"
+      fx:id="root"
+      styleClass="dialog-container"
+      prefWidth="640" prefHeight="720">
+
+    <HBox styleClass="dialog-header" alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="titleLabel" text="Configuración inicial" styleClass="dialog-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="&#x2715;" onAction="#cancel" styleClass="dialog-close-btn"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
+                styleClass="first-run-scroll">
+        <VBox styleClass="dialog-body" spacing="16">
+            <Label fx:id="introLabel" wrapText="true"
+                   styleClass="text-sm, text-gray-700"/>
+
+            <VBox fx:id="companyFields" spacing="12">
+                <Label text="Empresa" styleClass="text-sm, font-semibold"/>
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="30"/>
+                        <ColumnConstraints percentWidth="70"/>
+                    </columnConstraints>
+
+                    <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="companyNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                               promptText="Nombre de la empresa" styleClass="form-input"/>
+
+                    <Label text="Código:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="companyCodeField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                               promptText="Ej. MIEMPRESA" styleClass="form-input"/>
+
+                    <Label text="NIF:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="nifField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                               promptText="Número de identificación fiscal" styleClass="form-input"/>
+
+                    <Label text="Dirección:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="addressField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                               promptText="Dirección fiscal" styleClass="form-input"/>
+
+                    <Label text="Teléfono:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="phoneField" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                               promptText="Teléfono de contacto" styleClass="form-input"/>
+
+                    <Label text="Email:" GridPane.rowIndex="5" GridPane.columnIndex="0"
+                           styleClass="text-sm, font-medium, text-gray-700"/>
+                    <TextField fx:id="companyEmailField" GridPane.rowIndex="5" GridPane.columnIndex="1"
+                               promptText="correo@empresa.com" styleClass="form-input"/>
+                </GridPane>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Empresa existente:" styleClass="text-sm, font-medium, text-gray-700"/>
+                <ComboBox fx:id="existingCompanyCombo" maxWidth="Infinity"
+                          visible="false" managed="false" styleClass="form-input"/>
+            </VBox>
+
+            <Separator/>
+
+            <Label text="Administrador" styleClass="text-sm, font-semibold"/>
+            <GridPane hgap="12" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="30"/>
+                    <ColumnConstraints percentWidth="70"/>
+                </columnConstraints>
+
+                <Label text="Usuario:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                       styleClass="text-sm, font-medium, text-gray-700"/>
+                <TextField fx:id="usernameField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                           promptText="Nombre de usuario" styleClass="form-input"/>
+
+                <Label text="Nombre completo:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                       styleClass="text-sm, font-medium, text-gray-700"/>
+                <TextField fx:id="fullNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                           promptText="Nombre y apellidos" styleClass="form-input"/>
+
+                <Label text="Email:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                       styleClass="text-sm, font-medium, text-gray-700"/>
+                <TextField fx:id="adminEmailField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                           promptText="admin@empresa.com" styleClass="form-input"/>
+
+                <Label text="Contraseña:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                       styleClass="text-sm, font-medium, text-gray-700"/>
+                <PasswordField fx:id="passwordField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                               promptText="Mínimo 6 caracteres" styleClass="form-input"/>
+
+                <Label text="Confirmar:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                       styleClass="text-sm, font-medium, text-gray-700"/>
+                <PasswordField fx:id="confirmPasswordField" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                               promptText="Repita la contraseña" styleClass="form-input"/>
+            </GridPane>
+
+            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"
+                   visible="false" managed="false"/>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Button text="Cancelar" onAction="#cancel" styleClass="btn, btn-secondary"/>
+                <Button fx:id="saveButton" text="Crear empresa y administrador"
+                        onAction="#save" styleClass="btn, btn-primary"/>
+            </HBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

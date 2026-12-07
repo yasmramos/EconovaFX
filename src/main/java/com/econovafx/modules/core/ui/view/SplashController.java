@@ -56,14 +56,15 @@ public class SplashController {
                 io.ebean.DB.getDefault();
                 logger.info("Database connection verified");
                 
-                updateProgress(0.5, "Seeding initial data...");
-                // Seed database with default data (company, currencies, admin user).
+                updateProgress(0.5, "Seeding reference data...");
+                // Seed the reference data of existing companies. A fresh database
+                // has no company yet; App shows the first-run assistant after this.
                 // NOTE: this controller is created by FXMLLoader before the Avaje Inject
                 // scope (AppContext) exists, so @Inject was always null here. The
                 // no-arg constructor resolves the same repositories from DB.getDefault(),
                 // so an injected instance would be identical.
                 new DatabaseSeeder().seed();
-                logger.info("Database seeding completed");
+                logger.info("Reference data seeding completed");
                 
                 updateProgress(0.7, "Loading core modules...");
                 Thread.sleep(500); // Small pause to allow rendering

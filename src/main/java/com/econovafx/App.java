@@ -7,12 +7,14 @@ import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.service.BusinessUnitService;
 import com.econovafx.modules.core.service.ExchangeRateScheduler;
+import com.econovafx.modules.core.service.FirstRunService;
 import com.econovafx.modules.core.service.backup.BackupSchedulerService;
 import com.econovafx.modules.core.ui.controller.MainViewController;
 import com.econovafx.modules.core.ui.controller.CompanySelectionController;
 import com.econovafx.modules.core.ui.controller.UnitSelectionController;
 import com.econovafx.modules.core.ui.controller.DashboardController;
 import com.econovafx.modules.core.ui.controller.DatabaseSetupController;
+import com.econovafx.modules.core.ui.controller.FirstRunSetupController;
 import com.econovafx.modules.core.config.ConfigFileUtil;
 import com.econovafx.modules.core.ui.util.ModernDialog;
 import com.econovafx.modules.core.ui.util.StyleSheets;
@@ -112,7 +114,51 @@ public class App extends Application {
             context = AppContext.getInstance();
             logger.info("Application context initialized");
         }
+        if (!showFirstRunSetupIfNeeded()) {
+            logger.info("First-run setup cancelled by user. Exiting.");
+            System.exit(0);
+            return;
+        }
         showLoginScreen();
+    }
+
+    /**
+     * Shows the company + administrator assistant when the database has no
+     * users or no companies. Without an administrator there is nothing to log
+     * in with, so cancelling exits the application.
+     */
+    private boolean showFirstRunSetupIfNeeded() {
+        try {
+            FirstRunService firstRunService = context.getBeanScope().get(FirstRunService.class);
+            if (!firstRunService.needsSetup()) {
+                return true;
+            }
+
+            logger.info("First-run setup required: creating the first company and administrator");
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/first-run-setup.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            VBox root = loader.load();
+            Scene scene = new Scene(root);
+            scene.setFill(Color.TRANSPARENT);
+            StyleSheets.apply(scene, "/css/dialog-styles.css");
+
+            Stage dialog = new Stage();
+            dialog.initOwner(primaryStage);
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.initStyle(StageStyle.UNDECORATED);
+            dialog.setScene(scene);
+            dialog.centerOnScreen();
+
+            FirstRunSetupController controller = loader.getController();
+            controller.setDialogStage(dialog);
+            controller.setFirstRunService(firstRunService);
+            dialog.showAndWait();
+
+            return controller.isSaved();
+        } catch (IOException e) {
+            logger.error("Failed to show first-run setup assistant", e);
+            throw new IllegalStateException("First-run setup assistant could not be shown", e);
+        }
     }
 
     /**

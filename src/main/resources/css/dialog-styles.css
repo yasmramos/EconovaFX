@@ -331,3 +331,13 @@
     -fx-text-fill: -foreground;
     -fx-font-size: 12px;
 }
+/* First-run assistant: the scroll pane is only a viewport for the dialog body. */
+.first-run-scroll,
+.first-run-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.first-run-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}

@@ -60,6 +60,19 @@ class ManagementUiFxmlTest {
     }
 
     @Test
+    void firstRunSetupExposesTheCompanyAndAdministratorControls() throws IOException {
+        assertContains("first-run-setup.fxml",
+                "fx:controller=\"com.econovafx.modules.core.ui.controller.FirstRunSetupController\"",
+                "fx:id=\"companyNameField\"", "fx:id=\"companyCodeField\"",
+                "fx:id=\"nifField\"", "fx:id=\"addressField\"", "fx:id=\"phoneField\"",
+                "fx:id=\"companyEmailField\"", "fx:id=\"existingCompanyCombo\"",
+                "fx:id=\"usernameField\"", "fx:id=\"fullNameField\"",
+                "fx:id=\"adminEmailField\"", "fx:id=\"passwordField\"",
+                "fx:id=\"confirmPasswordField\"", "fx:id=\"errorLabel\"",
+                "onAction=\"#save\"", "onAction=\"#cancel\"");
+    }
+
+    @Test
     void shellAndSelectionExposeTheManagementEntryPoints() throws IOException {
         assertContains("main-view.fxml",
                 "fx:id=\"btnCompanies\"", "onAction=\"#showCompanies\"",
