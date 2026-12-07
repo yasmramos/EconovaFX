@@ -7,12 +7,9 @@ import com.econovafx.modules.accounting.repository.FinancialStatementRowReposito
 import com.econovafx.modules.core.model.BusinessUnit;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.model.Currency;
-import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.repository.BusinessUnitRepository;
 import com.econovafx.modules.core.repository.CompanyRepository;
 import com.econovafx.modules.core.repository.CurrencyRepository;
-import com.econovafx.modules.core.repository.UserRepository;
-import com.econovafx.modules.core.security.PasswordService;
 import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,11 +23,9 @@ public class DatabaseSeeder {
 
     private static final Logger logger = LoggerFactory.getLogger(DatabaseSeeder.class);
 
-    private final UserRepository userRepository;
     private final CompanyRepository companyRepository;
     private final CurrencyRepository currencyRepository;
     private final BusinessUnitRepository businessUnitRepository;
-    private final PasswordService passwordService;
     private final FinancialStatementModelRepository financialStatementModelRepository;
     private final FinancialStatementRowRepository financialStatementRowRepository;
 
@@ -40,11 +35,9 @@ public class DatabaseSeeder {
     
     @jakarta.inject.Inject
     public DatabaseSeeder(io.ebean.Database database) {
-        this.userRepository = new UserRepository(database);
         this.companyRepository = new CompanyRepository(database);
         this.currencyRepository = new CurrencyRepository(database);
         this.businessUnitRepository = new BusinessUnitRepository(database);
-        this.passwordService = new PasswordService();
         this.financialStatementModelRepository = new FinancialStatementModelRepository(database);
         this.financialStatementRowRepository = new FinancialStatementRowRepository(database);
     }
@@ -54,26 +47,33 @@ public class DatabaseSeeder {
      */
     public void seed() {
         logger.info("Checking if database seeding is required...");
-        
-        // First, seed default company in master database
-        seedDefaultCompany();
-        
-        // Switch to tenant context for the DEMO company before seeding tenant-specific data
-        Company demoCompany = companyRepository.findByCode("DEMO").orElse(null);
-        if (demoCompany != null) {
-            DatabaseConfig.switchToTenant(demoCompany);
-            logger.info("Switched to tenant: {} for seeding tenant-specific data", demoCompany.getCode());
-            
-            // Now seed currencies, admin user, and financial statement rows in the tenant database
-            seedCurrencies();
-            seedAdminUser();
-            seedBusinessUnits(demoCompany);
-            seedFinancialStatementRows();
-        } else {
-            logger.warn("Demo company not found, skipping tenant-specific seeding");
+
+        java.util.List<Company> companies = companyRepository.findAll();
+        if (companies.isEmpty()) {
+            logger.info("No companies found; first-run setup is required");
+            return;
         }
-        
+
+        for (Company company : companies) {
+            seedTenantData(company);
+        }
+
         logger.info("Database seeding completed successfully");
+    }
+
+    /**
+     * Seeds the reference data for one company. Safe to call after the
+     * first-run setup creates a company.
+     */
+    public void seedTenantData(Company company) {
+        if (company == null) {
+            return;
+        }
+        DatabaseConfig.switchToTenant(company);
+        logger.info("Seeding reference data for tenant: {}", company.getCode());
+        seedCurrencies();
+        seedBusinessUnits(company);
+        seedFinancialStatementRows();
     }
 
     /**
@@ -96,55 +96,6 @@ public class DatabaseSeeder {
             logger.info("Created {} base currencies", 4);
         } else {
             logger.debug("Currencies already exist, skipping seeding");
-        }
-    }
-
-    /**
-     * Seeds default company if it doesn't exist.
-     */
-    private void seedDefaultCompany() {
-        if (companyRepository.findAll().isEmpty()) {
-            logger.info("Seeding default company...");
-            
-            Company defaultCompany = new Company(
-                "Demo Company",
-                "DEMO",
-                "000000000"
-            );
-            defaultCompany.setAddress("123 Demo Street, Demo City");
-            defaultCompany.setPhone("+1 555-123-4567");
-            defaultCompany.setEmail("demo@econovafx.com");
-            defaultCompany.setDatabaseUrl("jdbc:h2:./db/tenants/econova_demo");
-            defaultCompany.setStatus("ACTIVE");
-            
-            companyRepository.save(defaultCompany);
-            logger.info("Created default company: DEMO");
-        } else {
-            logger.debug("Companies already exist, skipping seeding");
-        }
-    }
-
-    /**
-     * Seeds admin user if no users exist.
-     */
-    private void seedAdminUser() {
-        if (userRepository.findAll().isEmpty()) {
-            logger.info("Seeding admin user...");
-            
-            User adminUser = new User("admin", "admin@econovafx.com", "Administrator");
-            adminUser.setPassword(passwordService.hashPassword("admin123"));
-            adminUser.setRole(User.UserRole.ADMIN);
-            adminUser.setStatus("ACTIVE");
-            adminUser.setIsActive(true);
-            
-            // Associate with default company if it exists
-            companyRepository.findByCode("DEMO").ifPresent(adminUser::setCompany);
-            
-            userRepository.save(adminUser);
-            logger.info("Created default admin user: admin (email: admin@econovafx.com). "
-                + "Please change the default password immediately after first login.");
-        } else {
-            logger.debug("Users already exist, skipping seeding");
         }
     }
 

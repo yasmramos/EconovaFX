@@ -356,6 +356,7 @@
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
+                        <exclude>**/FirstRunSetupFxmlSmokeTest.java</exclude>
                         <exclude>**/AccountClassFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobantesFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobanteFormFxmlSmokeTest.java</exclude>
@@ -772,6 +773,7 @@
                                 built reflectively: leaving it out killed the app
                                 before the first window. -->
                                 <list>com.econovafx.modules.core.ui.controller.DatabaseSetupController</list>
+                                <list>com.econovafx.modules.core.ui.controller.FirstRunSetupController</list>
                                 <!-- FXML Controllers - Security -->
                                 <list>com.econovafx.modules.security.ui.controller.LoginController</list>
                                 <!-- FXML Controllers - Accounting -->
