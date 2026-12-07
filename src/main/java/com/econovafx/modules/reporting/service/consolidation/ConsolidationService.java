@@ -271,9 +271,9 @@ public class ConsolidationService {
      * @return A unique identifier for this row concept
      */
     private Integer calculateRowNumber(StatementRowResult row) {
-        // In a real implementation, FinancialStatementRow would have a proper rowNumber
-        // For now, we use label-based identification as fallback
-        // TODO: Enhance when FinancialStatementRow includes explicit rowNumber
+        if (row.getRowNumber() != null) {
+            return row.getRowNumber();
+        }
         if (row.getLabel() != null) {
             return row.getLabel().hashCode();
         }
