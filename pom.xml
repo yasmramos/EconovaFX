@@ -637,14 +637,27 @@
             </build>
         </profile>
 
-        <!-- Profile for native image compilation with GraalVM -->
+        <!-- Profile for native image compilation with GraalVM.
+        GluonFX 1.0.29 is built against Gluon GraalVM 23+25.1 and the static
+        JavaFX 21 SDK; GraalVM 25 rejects the JNI version of that glass.dll
+        with "Unsupported JNI version 0x10002". Keep the native profile on the
+        supported JDK/JavaFX pair instead of the JDK 25 / JavaFX 27 default. -->
         <profile>
             <id>native</id>
             <properties>
-                <java.version>25</java.version>
+                <java.version>23</java.version>
+                <maven.compiler.release>23</maven.compiler.release>
+                <javafx.version>21.0.12</javafx.version>
             </properties>
             <build>
                 <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <release>23</release>
+                        </configuration>
+                    </plugin>
                     <!-- GluonFX Maven Plugin for JavaFX native image -->
                     <plugin>
                         <groupId>com.gluonhq</groupId>

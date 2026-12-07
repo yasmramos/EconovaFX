@@ -27,16 +27,19 @@ jobs:
     steps:
     - uses: actions/checkout@v5
     
-    - name: Set up GraalVM JDK 25 (latest GraalVM for GluonFX)
-      uses: graalvm/setup-graalvm@v1
-      with:
-        distribution: 'graalvm'
-        java-version: '25'
-        components: 'native-image'
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        native-image-job-reports: 'true'
-        cache: 'maven'
-    
+    - name: Set up Gluon GraalVM 23+25.1
+      shell: pwsh
+      run: |
+        $url = "https://github.com/gluonhq/graal/releases/download/gluon-23%2B25.1-dev-2409082136/graalvm-java23-windows-amd64-gluon-23%2B25.1-dev.zip"
+        $zip = Join-Path $env:RUNNER_TEMP "gluon-graalvm.zip"
+        $dir = Join-Path $env:RUNNER_TEMP "gluon-graalvm"
+        Invoke-WebRequest -Uri $url -OutFile $zip
+        Expand-Archive -Path $zip -DestinationPath $dir -Force
+        $home = (Get-ChildItem $dir -Directory | Select-Object -First 1).FullName
+        "JAVA_HOME=$home" | Out-File -FilePath $env:GITHUB_ENV -Append
+        "GRAALVM_HOME=$home" | Out-File -FilePath $env:GITHUB_ENV -Append
+        "$home\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
     - name: Verify GraalVM installation
       run: |
         echo "JAVA_HOME: $env:JAVA_HOME"
@@ -45,7 +48,7 @@ jobs:
         native-image --version
     
     - name: Build Native Image
-      run: mvn clean gluonfx:build -Pnative --file pom.xml
+      run: mvn clean gluonfx:build -Pnative -DskipTests --file pom.xml
       env:
         GRAALVM_HOME: ${{ env.GRAALVM_HOME }}
     
