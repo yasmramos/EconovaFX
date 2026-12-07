@@ -40,6 +40,9 @@ public class FirstRunSetupController {
     private VBox companyFields;
 
     @FXML
+    private VBox existingCompanyBox;
+
+    @FXML
     private ComboBox<Company> existingCompanyCombo;
 
     @FXML
@@ -129,20 +132,22 @@ public class FirstRunSetupController {
             titleLabel.setText("Cree la primera empresa");
             introLabel.setText("No hay empresas ni usuarios registrados. "
                     + "Cree la empresa y el administrador que usará para entrar por primera vez.");
-            existingCompanyCombo.setVisible(false);
-            existingCompanyCombo.setManaged(false);
+            existingCompanyBox.setVisible(false);
+            existingCompanyBox.setManaged(false);
             companyFields.setVisible(true);
             companyFields.setManaged(true);
+            saveButton.setText("Crear empresa y administrador");
         } else {
             titleLabel.setText("Cree el administrador");
             introLabel.setText("No hay usuarios registrados. Seleccione la empresa existente "
                     + "y cree su administrador.");
             existingCompanyCombo.setItems(FXCollections.observableArrayList(companies));
             existingCompanyCombo.getSelectionModel().selectFirst();
-            existingCompanyCombo.setVisible(true);
-            existingCompanyCombo.setManaged(true);
+            existingCompanyBox.setVisible(true);
+            existingCompanyBox.setManaged(true);
             companyFields.setVisible(false);
             companyFields.setManaged(false);
+            saveButton.setText("Crear administrador");
         }
     }
 
@@ -154,11 +159,11 @@ public class FirstRunSetupController {
             return;
         }
 
-        Company company = existingCompanyCombo.isVisible()
+        Company company = existingCompanyBox.isVisible()
                 ? existingCompanyCombo.getValue()
                 : buildCompany();
         if (company == null) {
-            showError(existingCompanyCombo.isVisible()
+            showError(existingCompanyBox.isVisible()
                     ? "Seleccione una empresa."
                     : "Complete los datos de la empresa.");
             return;

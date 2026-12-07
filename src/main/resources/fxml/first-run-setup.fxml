@@ -61,10 +61,11 @@
                 </GridPane>
             </VBox>
 
-            <VBox spacing="6">
+            <VBox fx:id="existingCompanyBox" spacing="6"
+                  visible="false" managed="false">
                 <Label text="Empresa existente:" styleClass="text-sm, font-medium, text-gray-700"/>
                 <ComboBox fx:id="existingCompanyCombo" maxWidth="Infinity"
-                          visible="false" managed="false" styleClass="form-input"/>
+                          styleClass="form-input"/>
             </VBox>
 
             <Separator/>
