@@ -6,7 +6,7 @@
 
 <!-- Main dialog container. The stylesheet is applied to this root by ViewFactory
      because ModernDialog hosts it inside the main scene. -->
-<VBox styleClass="dialog-container" prefWidth="860" prefHeight="600"
+<VBox styleClass="dialog-container" prefWidth="860" prefHeight="730"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.econovafx.modules.accounting.controller.ComprobanteFormController">
 
@@ -68,7 +68,7 @@
             </HBox>
 
             <!-- Entries Table -->
-            <TableView fx:id="entriesTable" styleClass="dialog-table" VBox.vgrow="ALWAYS">
+            <TableView fx:id="entriesTable" styleClass="dialog-table" minHeight="270" prefHeight="270" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colCta" prefWidth="100" text="CTA"/>
                     <TableColumn fx:id="colSbcta" prefWidth="100" text="SBCTA"/>

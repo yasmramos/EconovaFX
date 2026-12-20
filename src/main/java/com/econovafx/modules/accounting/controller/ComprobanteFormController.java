@@ -17,7 +17,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.slf4j.Logger;
@@ -186,16 +187,14 @@ public class ComprobanteFormController implements Initializable {
                 row -> row.getAnalAccount()
         ));
 
-        // Debit column
+        // Debit column: zero amounts stay blank in the grid.
         colDebit.setCellValueFactory(cellData -> cellData.getValue().debitProperty());
-        colDebit.setCellFactory(TextFieldTableCell.forTableColumn());
+        colDebit.setCellFactory(column -> createAmountCell(false));
         colDebit.setOnEditCommit(event -> {
             EntryRow row = event.getRowValue();
             try {
-                String newValue = event.getNewValue().replace(",", "");
-                BigDecimal debit = new BigDecimal(newValue);
-                row.setDebit(newValue);
-                row.setCredit("0.00");
+                row.setDebit(normalizeAmount(event.getNewValue()));
+                row.setCredit("");
                 updateTotals();
             } catch (NumberFormatException e) {
                 showAlert(Alert.AlertType.ERROR, "Error", "Formato de monto inválido");
@@ -203,16 +202,14 @@ public class ComprobanteFormController implements Initializable {
             }
         });
 
-        // Credit column
+        // Credit column: Enter on the last row appends a fresh line.
         colCredit.setCellValueFactory(cellData -> cellData.getValue().creditProperty());
-        colCredit.setCellFactory(TextFieldTableCell.forTableColumn());
+        colCredit.setCellFactory(column -> createAmountCell(true));
         colCredit.setOnEditCommit(event -> {
             EntryRow row = event.getRowValue();
             try {
-                String newValue = event.getNewValue().replace(",", "");
-                BigDecimal credit = new BigDecimal(newValue);
-                row.setCredit(newValue);
-                row.setDebit("0.00");
+                row.setCredit(normalizeAmount(event.getNewValue()));
+                row.setDebit("");
                 updateTotals();
             } catch (NumberFormatException e) {
                 showAlert(Alert.AlertType.ERROR, "Error", "Formato de monto inválido");
@@ -222,6 +219,129 @@ public class ComprobanteFormController implements Initializable {
 
         entriesTable.setItems(entriesData);
         entriesTable.setEditable(true);
+    }
+
+    /**
+     * Amount cell used by the Débito/Crédito columns. It hides zero amounts and,
+     * when {@code addRowOnEnter} is set, appends a new line after Enter is
+     * pressed on the last row (the grid-style quick entry flow).
+     */
+    private TableCell<EntryRow, String> createAmountCell(boolean addRowOnEnter) {
+        return new TableCell<>() {
+            private TextField editor;
+
+            private TextField editor() {
+                if (editor == null) {
+                    editor = new TextField();
+                    editor.setOnAction(e -> {
+                        String text = editor.getText();
+                        boolean wasLastRow = getIndex() == getTableView().getItems().size() - 1;
+                        commitEdit(text);
+                        if (addRowOnEnter && wasLastRow && canParseAmount(text)) {
+                            entriesData.add(new EntryRow("", ""));
+                            entriesTable.scrollTo(entriesData.size() - 1);
+                            updateTotals();
+                        }
+                    });
+                    editor.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                        if (e.getCode() == KeyCode.ESCAPE) {
+                            cancelEdit();
+                            e.consume();
+                        }
+                    });
+                    editor.focusedProperty().addListener((obs, wasFocused, isFocused) -> {
+                        if (wasFocused && !isFocused && isEditing()) {
+                            commitEdit(editor.getText());
+                        }
+                    });
+                }
+                return editor;
+            }
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setText(null);
+                    setGraphic(null);
+                } else if (isEditing()) {
+                    TextField field = editor();
+                    field.setText(visibleAmount(item));
+                    setText(null);
+                    setGraphic(field);
+                } else {
+                    setText(visibleAmount(item));
+                    setGraphic(null);
+                }
+            }
+
+            @Override
+            public void startEdit() {
+                if (!isEditable() || !getTableColumn().isEditable() || !getTableView().isEditable()) {
+                    return;
+                }
+                super.startEdit();
+                TextField field = editor();
+                field.setText(visibleAmount(getItem()));
+                setText(null);
+                setGraphic(field);
+                field.requestFocus();
+                field.selectAll();
+            }
+
+            @Override
+            public void cancelEdit() {
+                super.cancelEdit();
+                setText(visibleAmount(getItem()));
+                setGraphic(null);
+            }
+
+            @Override
+            public void commitEdit(String newValue) {
+                super.commitEdit(newValue);
+                setText(visibleAmount(getItem()));
+                setGraphic(null);
+            }
+        };
+    }
+
+    /** Text shown in an amount cell: zero amounts render as an empty cell. */
+    static String visibleAmount(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        try {
+            BigDecimal amount = new BigDecimal(raw.trim().replace(",", ""));
+            return amount.compareTo(BigDecimal.ZERO) == 0 ? "" : raw;
+        } catch (NumberFormatException e) {
+            return raw;
+        }
+    }
+
+    /** Cleans user input; zero amounts collapse to an empty cell. */
+    static String normalizeAmount(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String value = raw.trim().replace(",", "");
+        BigDecimal amount = new BigDecimal(value);
+        return amount.compareTo(BigDecimal.ZERO) == 0 ? "" : value;
+    }
+
+    private static boolean canParseAmount(String raw) {
+        try {
+            normalizeAmount(raw);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private static BigDecimal parseAmount(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return BigDecimal.ZERO;
+        }
+        return new BigDecimal(raw.trim().replace(",", ""));
     }
 
     /**
@@ -357,8 +477,8 @@ public class ComprobanteFormController implements Initializable {
             entriesData.clear();
             for (TransactionEntry entry : transaction.getEntries()) {
                 EntryRow row = new EntryRow(
-                        entry.getDebitAmount().toPlainString(),
-                        entry.getCreditAmount().toPlainString()
+                        normalizeAmount(entry.getDebitAmount().toPlainString()),
+                        normalizeAmount(entry.getCreditAmount().toPlainString())
                 );
                 applyAccountHierarchy(row, entry.getAccount());
                 entriesData.add(row);
@@ -402,7 +522,7 @@ public class ComprobanteFormController implements Initializable {
 
     @FXML
     private void addEntry() {
-        entriesData.add(new EntryRow("0.00", "0.00"));
+        entriesData.add(new EntryRow("", ""));
         updateTotals();
     }
 
@@ -463,8 +583,8 @@ public class ComprobanteFormController implements Initializable {
             List<TransactionService.TransactionEntryData> entryDataList = new ArrayList<>();
 
             for (EntryRow row : entriesData) {
-                BigDecimal debit = new BigDecimal(row.getDebit().replace(",", ""));
-                BigDecimal credit = new BigDecimal(row.getCredit().replace(",", ""));
+                BigDecimal debit = parseAmount(row.getDebit());
+                BigDecimal credit = parseAmount(row.getCredit());
 
                 if (debit.compareTo(BigDecimal.ZERO) > 0 && credit.compareTo(BigDecimal.ZERO) > 0) {
                     showAlert(Alert.AlertType.ERROR, "Validación", 
@@ -540,12 +660,12 @@ public class ComprobanteFormController implements Initializable {
 
         for (EntryRow row : entriesData) {
             try {
-                if (!row.getDebit().isEmpty() && !row.getDebit().equals("0.00")) {
-                    totalDebit = totalDebit.add(new BigDecimal(row.getDebit().replace(",", "")));
-                }
-                if (!row.getCredit().isEmpty() && !row.getCredit().equals("0.00")) {
-                    totalCredit = totalCredit.add(new BigDecimal(row.getCredit().replace(",", "")));
-                }
+                totalDebit = totalDebit.add(parseAmount(row.getDebit()));
+            } catch (NumberFormatException e) {
+                // Ignore invalid numbers during editing
+            }
+            try {
+                totalCredit = totalCredit.add(parseAmount(row.getCredit()));
             } catch (NumberFormatException e) {
                 // Ignore invalid numbers during editing
             }

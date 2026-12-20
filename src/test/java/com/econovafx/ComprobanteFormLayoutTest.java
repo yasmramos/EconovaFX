@@ -32,10 +32,38 @@ class ComprobanteFormLayoutTest {
             double height = Double.parseDouble(root.getAttribute("prefHeight"));
 
             assertTrue(width <= 880, "voucher dialog width " + width + " exceeds 880");
-            assertTrue(height <= 620, "voucher dialog height " + height + " exceeds 620");
+            assertTrue(height <= 760, "voucher dialog height " + height + " exceeds 760");
             assertTrue(root.getAttribute("styleClass").contains("dialog-container"),
                     "the voucher root must keep the dialog-container surface");
         }
+    }
+
+    @Test
+    void voucherFormFitsTenRowsOfEntries() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/fxml/comprobante-form.fxml")) {
+            assertNotNull(in, "comprobante-form.fxml");
+            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in);
+            Element table = findById(doc.getDocumentElement(), "entriesTable");
+            assertNotNull(table, "entriesTable must exist in comprobante-form.fxml");
+            double minHeight = Double.parseDouble(table.getAttribute("minHeight"));
+            // 26px header + 10 rows of 24px + 2px border = 268px.
+            assertTrue(minHeight >= 268, "entries table must reserve room for 10 rows, was " + minHeight);
+        }
+    }
+
+    private static Element findById(Element parent, String id) {
+        for (org.w3c.dom.Node n = parent.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n instanceof Element e) {
+                if (id.equals(e.getAttribute("fx:id"))) {
+                    return e;
+                }
+                Element found = findById(e, id);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     @Test
@@ -51,8 +79,10 @@ class ComprobanteFormLayoutTest {
         String css = Files.readString(Path.of("src", "main", "resources", "css", "dialog-styles.css"));
         assertTrue(css.contains("-fx-background-color: -popover;"),
                 "the dialog surface must be opaque");
-        assertTrue(css.contains("-fx-cell-size: 30;"),
-                "voucher rows should use the compact 30px height");
+        assertTrue(css.contains("-fx-fixed-cell-size: 24;"),
+                "voucher rows must have an exact 24px height so ten fit in the viewport");
+        assertTrue(css.contains("-fx-cell-size: 24;"),
+                "voucher rows should use the compact 24px height");
         assertTrue(css.contains("-fx-font-size: 10px;"),
                 "table headers should use the 10px step");
     }

@@ -84,13 +84,19 @@ class VoucherSaveFlowTest {
                 Button save = (Button) root.lookup(".btn-primary");
                 assertNotNull(add, "the add-line button should exist");
                 assertNotNull(save, "the save button should exist");
-                add.fire();
-                add.fire();
-
                 @SuppressWarnings("unchecked")
                 TableView<ComprobanteFormController.EntryRow> table =
                         (TableView<ComprobanteFormController.EntryRow>) root.lookup("#entriesTable");
+                assertTrue(table.getItems().isEmpty(),
+                        "the form must not pre-populate blank rows; it only reserves their space");
+                add.fire();
+                add.fire();
+
                 assertEquals(2, table.getItems().size(), "two lines should have been added");
+                assertEquals("", table.getItems().get(0).getCredit(),
+                        "an untouched credit next to a debit must stay blank");
+                assertEquals("", table.getItems().get(1).getDebit(),
+                        "an untouched debit next to a credit must stay blank");
                 assertTrue(table.getColumns().stream().allMatch(column -> column.isVisible()),
                         "SBCTA/SCTRO/ANAL/EPIG must stay visible even without child accounts");
                 table.getItems().get(0).setCtaAccount(debit);

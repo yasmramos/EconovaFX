@@ -295,7 +295,8 @@
     -fx-background-radius: 8;
     -fx-border-radius: 8;
     -fx-background-insets: 0;
-    -fx-cell-size: 30;
+    -fx-fixed-cell-size: 24;
+    -fx-cell-size: 24;
     -fx-table-cell-border-color: transparent;
     -fx-font-size: 12px;
 }
@@ -307,7 +308,7 @@
 .dialog-table .column-header {
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -border transparent;
-    -fx-size: 30;
+    -fx-size: 26;
 }
 .dialog-table .column-header .label {
     -fx-text-fill: -muted-foreground;
@@ -318,7 +319,8 @@
 .dialog-table .table-row-cell {
     -fx-background-color: -background;
     -fx-border-color: transparent transparent -border transparent;
-    -fx-cell-size: 30;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 24;
 }
 .dialog-table .table-row-cell:odd,
 .dialog-table .table-row-cell:even { -fx-background-color: -background; }
@@ -339,8 +341,8 @@
    selected account code stays readable instead of being clipped to one glyph. */
 .dialog-table .table-cell .combo-box {
     -fx-padding: 0 2;
-    -fx-min-height: 26;
-    -fx-pref-height: 26;
+    -fx-min-height: 22;
+    -fx-pref-height: 22;
     -fx-font-size: 12px;
 }
 .dialog-table .table-cell .combo-box > .list-cell {
@@ -354,6 +356,13 @@
     -fx-background-color: -muted-foreground;
     -fx-pref-width: 7;
     -fx-pref-height: 7;
+}
+/* Keep the inline debit/credit editor on the same 22px line as the combos. */
+.dialog-table .table-cell .text-field {
+    -fx-min-height: 22;
+    -fx-pref-height: 22;
+    -fx-padding: 0 4;
+    -fx-font-size: 12px;
 }
 /* First-run assistant: the scroll pane is only a viewport for the dialog body. */
 .first-run-scroll,

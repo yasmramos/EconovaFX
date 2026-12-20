@@ -4,8 +4,10 @@ import com.econovafx.modules.accounting.model.Account;
 import com.econovafx.modules.accounting.model.AccountType;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.econovafx.TestDatabaseExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -68,5 +70,20 @@ class ComprobanteFormControllerTest {
         assertNull(row.getSctroAccount());
         assertNull(row.getAnalAccount());
         assertNull(row.getEpigAccount());
+    }
+
+    @Test
+    void zeroAmountsAreHiddenAndCollapseToBlank() {
+        assertEquals("", ComprobanteFormController.visibleAmount(null));
+        assertEquals("", ComprobanteFormController.visibleAmount(""));
+        assertEquals("", ComprobanteFormController.visibleAmount("0"));
+        assertEquals("", ComprobanteFormController.visibleAmount("0.00"));
+        assertEquals("", ComprobanteFormController.visibleAmount("0.0000"));
+        assertEquals("100.00", ComprobanteFormController.visibleAmount("100.00"));
+
+        assertEquals("", ComprobanteFormController.normalizeAmount("0.00"));
+        assertEquals("100.00", ComprobanteFormController.normalizeAmount("100.00"));
+        assertThrows(NumberFormatException.class,
+                () -> ComprobanteFormController.normalizeAmount("not-a-number"));
     }
 }

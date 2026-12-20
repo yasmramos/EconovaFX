@@ -149,7 +149,7 @@ class VoucherDialogFlowTest {
                             assertNotNull(card, "the dialog card should exist");
                             assertTrue(card.getLayoutBounds().getWidth() <= 880.5,
                                     "the card must keep its preferred width, not cover the window");
-                            assertTrue(card.getLayoutBounds().getHeight() <= 620.5,
+                            assertTrue(card.getLayoutBounds().getHeight() <= 760.5,
                                     "the card must keep its preferred height, not cover the window");
                             assertNull(mainRoot.lookup(".modern-modal-title"),
                                     "the form paints its own header; ModernDialog must not add a second title");
