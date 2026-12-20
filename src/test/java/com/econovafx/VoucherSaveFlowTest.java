@@ -94,6 +94,8 @@ class VoucherSaveFlowTest {
                 TableView<ComprobanteFormController.EntryRow> table =
                         (TableView<ComprobanteFormController.EntryRow>) root.lookup("#entriesTable");
                 assertEquals(2, table.getItems().size(), "two lines should have been added");
+                assertTrue(table.getColumns().stream().allMatch(column -> column.isVisible()),
+                        "SBCTA/SCTRO/ANAL/EPIG must stay visible even without child accounts");
                 table.getItems().get(0).setCtaAccount(debit);
                 table.getItems().get(0).setDebit("100.00");
                 table.getItems().get(1).setCtaAccount(credit);
