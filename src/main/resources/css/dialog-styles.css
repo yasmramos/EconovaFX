@@ -334,6 +334,27 @@
     -fx-text-fill: -foreground;
     -fx-font-size: 12px;
 }
+/* The hierarchy columns hold an editable account ComboBox in a 30px row.
+   Strip the base control's vertical padding and the wide arrow gutter so the
+   selected account code stays readable instead of being clipped to one glyph. */
+.dialog-table .table-cell .combo-box {
+    -fx-padding: 0 2;
+    -fx-min-height: 26;
+    -fx-pref-height: 26;
+    -fx-font-size: 12px;
+}
+.dialog-table .table-cell .combo-box > .list-cell {
+    -fx-padding: 0 4;
+    -fx-font-size: 12px;
+}
+.dialog-table .table-cell .combo-box > .arrow-button {
+    -fx-padding: 0 4 0 0;
+}
+.dialog-table .table-cell .combo-box > .arrow-button > .arrow {
+    -fx-background-color: -muted-foreground;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+}
 /* First-run assistant: the scroll pane is only a viewport for the dialog body. */
 .first-run-scroll,
 .first-run-scroll > .viewport {

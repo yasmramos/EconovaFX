@@ -6,7 +6,6 @@ import com.econovafx.modules.accounting.model.AccountType;
 import com.econovafx.modules.accounting.model.Transaction;
 import com.econovafx.modules.accounting.service.AccountService;
 import com.econovafx.modules.accounting.service.TransactionService;
-import com.econovafx.modules.billing.service.ThirdPartyService;
 import com.econovafx.modules.core.ui.util.StyleSheets;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -65,15 +64,13 @@ class VoucherSaveFlowTest {
 
                 AccountService accounts = mock(AccountService.class);
                 TransactionService transactions = mock(TransactionService.class);
-                ThirdPartyService thirdParties = mock(ThirdPartyService.class);
                 when(accounts.getAllAccounts()).thenReturn(List.of(debit, credit));
-                when(thirdParties.getAllThirdParties()).thenReturn(List.of());
                 when(transactions.createTransaction(any(Transaction.class), anyList()))
                         .thenReturn(new Transaction());
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/comprobante-form.fxml"));
                 loader.setControllerFactory(cls ->
-                        new ComprobanteFormController(accounts, transactions, thirdParties));
+                        new ComprobanteFormController(accounts, transactions));
                 Parent root = loader.load();
                 StyleSheets.apply(root, "/css/dialog-styles.css");
 

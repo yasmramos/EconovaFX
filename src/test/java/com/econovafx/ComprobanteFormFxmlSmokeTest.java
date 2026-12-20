@@ -5,7 +5,6 @@ import com.econovafx.modules.accounting.model.Account;
 import com.econovafx.modules.accounting.model.AccountType;
 import com.econovafx.modules.accounting.service.AccountService;
 import com.econovafx.modules.accounting.service.TransactionService;
-import com.econovafx.modules.billing.service.ThirdPartyService;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -42,12 +41,10 @@ class ComprobanteFormFxmlSmokeTest {
 
         AccountService accountService = mock(AccountService.class);
         TransactionService transactionService = mock(TransactionService.class);
-        ThirdPartyService thirdPartyService = mock(ThirdPartyService.class);
 
         Account account = new Account("1", "Cash", AccountType.ASSET);
         account.setId(1L);
         when(accountService.getAllAccounts()).thenReturn(List.of(account));
-        when(thirdPartyService.getAllThirdParties()).thenReturn(List.of());
 
         Runnable body = () -> {
             try {
@@ -56,7 +53,7 @@ class ComprobanteFormFxmlSmokeTest {
                 FXMLLoader loader = new FXMLLoader(
                         ComprobanteFormFxmlSmokeTest.class.getResource("/fxml/comprobante-form.fxml"));
                 loader.setControllerFactory(cls ->
-                        new ComprobanteFormController(accountService, transactionService, thirdPartyService));
+                        new ComprobanteFormController(accountService, transactionService));
                 Parent root = loader.load();
 
                 assertNotNull(root, "FXML root should not be null");

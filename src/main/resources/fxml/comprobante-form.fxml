@@ -41,11 +41,7 @@
 
                 <Label styleClass="form-label" text="Descripción:*" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="4"/>
                 <TextField fx:id="descriptionField" promptText="Descripción del comprobante" styleClass="form-input" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="4"/>
-
-                <Label styleClass="form-label" text="Tercero:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                <ComboBox fx:id="thirdPartyComboBox" promptText="Seleccione tercero (opcional)" styleClass="form-combo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.columnSpan="3"/>
                 <rowConstraints>
-                    <RowConstraints/>
                     <RowConstraints/>
                     <RowConstraints/>
                     <RowConstraints/>
@@ -74,13 +70,13 @@
             <!-- Entries Table -->
             <TableView fx:id="entriesTable" styleClass="dialog-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colCta" prefWidth="60" text="CTA"/>
-                    <TableColumn fx:id="colSbcta" prefWidth="60" text="SBCTA"/>
-                    <TableColumn fx:id="colSctro" prefWidth="60" text="SCTRO"/>
-                    <TableColumn fx:id="colAnal" prefWidth="60" text="ANAL"/>
-                    <TableColumn fx:id="colEpig" prefWidth="60" text="EPIG"/>
-                    <TableColumn fx:id="colDebit" prefWidth="100" text="Débito"/>
-                    <TableColumn fx:id="colCredit" prefWidth="100" text="Crédito"/>
+                    <TableColumn fx:id="colCta" prefWidth="100" text="CTA"/>
+                    <TableColumn fx:id="colSbcta" prefWidth="100" text="SBCTA"/>
+                    <TableColumn fx:id="colSctro" prefWidth="100" text="SCTRO"/>
+                    <TableColumn fx:id="colAnal" prefWidth="100" text="ANAL"/>
+                    <TableColumn fx:id="colEpig" prefWidth="100" text="EPIG"/>
+                    <TableColumn fx:id="colDebit" prefWidth="90" text="Débito"/>
+                    <TableColumn fx:id="colCredit" prefWidth="90" text="Crédito"/>
                 </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>

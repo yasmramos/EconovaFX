@@ -1,11 +1,9 @@
 package com.econovafx.modules.accounting.controller;
 
 import com.econovafx.modules.accounting.model.Account;
-import com.econovafx.modules.billing.model.ThirdParty;
 import com.econovafx.modules.accounting.model.Transaction;
 import com.econovafx.modules.accounting.model.TransactionEntry;
 import com.econovafx.modules.accounting.service.AccountService;
-import com.econovafx.modules.billing.service.ThirdPartyService;
 import com.econovafx.modules.accounting.service.TransactionService;
 import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.ui.util.ErrorState;
@@ -44,7 +42,6 @@ public class ComprobanteFormController implements Initializable {
 
     private final AccountService accountService;
     private final TransactionService transactionService;
-    private final ThirdPartyService thirdPartyService;
 
     // Reference to dialog handle for proper closure
     private ModernDialog.DialogHandle dialogHandle;
@@ -67,8 +64,6 @@ public class ComprobanteFormController implements Initializable {
     private DatePicker datePicker;
     @FXML
     private TextField descriptionField;
-    @FXML
-    private ComboBox<ThirdParty> thirdPartyComboBox;
 
     // Entries table
     @FXML
@@ -105,11 +100,9 @@ public class ComprobanteFormController implements Initializable {
     private boolean saved = false;
 
     public ComprobanteFormController(AccountService accountService, 
-                                     TransactionService transactionService,
-                                     ThirdPartyService thirdPartyService) {
+                                     TransactionService transactionService) {
         this.accountService = accountService;
         this.transactionService = transactionService;
-        this.thirdPartyService = thirdPartyService;
     }
 
     @Override
@@ -120,7 +113,6 @@ public class ComprobanteFormController implements Initializable {
         emptyTable.getStyleClass().add("text-muted-foreground");
         entriesTable.setPlaceholder(emptyTable);
         loadAccounts();
-        loadThirdParties();
         
         // Set default date to today
         datePicker.setValue(LocalDate.now());
@@ -243,8 +235,21 @@ public class ComprobanteFormController implements Initializable {
         return new TableCell<>() {
             private final ComboBox<Account> comboBox = new ComboBox<>();
             private final javafx.scene.layout.StackPane emptyCell = new javafx.scene.layout.StackPane();
+            private final Tooltip accountTooltip = new Tooltip();
+            /** True while the cell feeds the row value into the combo; those
+             *  programmatic value changes must not fire the row setters. */
+            private boolean syncingValue;
             
             {
+                // The cell (button area) shows only the account number; the popup
+                // list keeps "code - name" so the account can still be identified.
+                comboBox.setButtonCell(new ListCell<>() {
+                    @Override
+                    protected void updateItem(Account account, boolean empty) {
+                        super.updateItem(account, empty);
+                        setText(empty || account == null ? null : account.getCode());
+                    }
+                });
                 comboBox.setConverter(new StringConverter<>() {
                     @Override
                     public String toString(Account account) {
@@ -256,13 +261,27 @@ public class ComprobanteFormController implements Initializable {
                         return null;
                     }
                 });
+                // The hierarchy columns are narrow; show the full code and name on hover.
+                comboBox.setTooltip(accountTooltip);
+                comboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
+                    if (newValue == null) {
+                        accountTooltip.setText("");
+                    } else {
+                        accountTooltip.setText(newValue.getCode() + " - " + newValue.getName());
+                    }
+                });
                 
                 comboBox.setOnAction(e -> {
-                    if (!isEmpty()) {
-                        EntryRow row = getTableView().getItems().get(getIndex());
-                        java.util.function.Consumer<Account> setter = setterFactory.apply(row);
-                        setter.accept(comboBox.getValue());
+                    if (syncingValue || isEmpty()) {
+                        return;
                     }
+                    EntryRow row = getTableView().getItems().get(getIndex());
+                    Account selected = comboBox.getValue();
+                    if (java.util.Objects.equals(selected, getter.apply(row))) {
+                        return;
+                    }
+                    java.util.function.Consumer<Account> setter = setterFactory.apply(row);
+                    setter.accept(selected);
                 });
                 
                 emptyCell.getStyleClass().add("table-empty-cell");
@@ -273,43 +292,46 @@ public class ComprobanteFormController implements Initializable {
                 super.updateItem(item, empty);
                 if (empty) {
                     setGraphic(null);
-                } else {
-                    EntryRow row = getTableView().getItems().get(getIndex());
-                    
-                    // If this column requires a parent and parent is not selected, show empty cell
-                    if (parentGetter != null) {
-                        Account parent = parentGetter.apply(row);
-                        if (parent == null) {
-                            // Parent not selected, show empty gray cell
-                            setGraphic(emptyCell);
-                            return;
-                        }
-                        
-                        // Filter accounts based on parent
-                        List<Account> filteredAccounts = allAccounts.stream()
-                                .filter(a -> a.getParentAccount() != null && 
-                                             a.getParentAccount().getId().equals(parent.getId()))
-                                .toList();
-                        
-                        if (filteredAccounts.isEmpty()) {
-                            // No children available, show empty cell
-                            setGraphic(emptyCell);
-                            return;
-                        }
-                        
-                        comboBox.setItems(FXCollections.observableArrayList(filteredAccounts));
-                    } else {
-                        // Root level - show all accounts with no parent
-                        List<Account> filteredAccounts = allAccounts.stream()
-                                .filter(a -> a.getParentAccount() == null)
-                                .toList();
-                        
-                        comboBox.setItems(FXCollections.observableArrayList(filteredAccounts));
-                    }
-                    
-                    comboBox.setValue(item);
-                    setGraphic(comboBox);
+                    return;
                 }
+                EntryRow row = getTableView().getItems().get(getIndex());
+                List<Account> options;
+
+                // If this column requires a parent and parent is not selected, show empty cell
+                if (parentGetter != null) {
+                    Account parent = parentGetter.apply(row);
+                    if (parent == null) {
+                        // Parent not selected, show empty gray cell
+                        setGraphic(emptyCell);
+                        return;
+                    }
+
+                    // Filter accounts based on parent
+                    options = allAccounts.stream()
+                            .filter(a -> a.getParentAccount() != null &&
+                                         a.getParentAccount().getId().equals(parent.getId()))
+                            .toList();
+                } else {
+                    // Root level - show all accounts with no parent
+                    options = allAccounts.stream()
+                            .filter(a -> a.getParentAccount() == null)
+                            .toList();
+                }
+
+                if (options.isEmpty()) {
+                    // No child accounts available, show empty cell
+                    setGraphic(emptyCell);
+                    return;
+                }
+
+                syncingValue = true;
+                try {
+                    comboBox.setItems(FXCollections.observableArrayList(options));
+                    comboBox.setValue(item);
+                } finally {
+                    syncingValue = false;
+                }
+                setGraphic(comboBox);
             }
         };
     }
@@ -322,35 +344,6 @@ public class ComprobanteFormController implements Initializable {
         }
     }
     
-    private void loadThirdParties() {
-        List<ThirdParty> thirdParties = thirdPartyService.getAllThirdParties();
-        ObservableList<ThirdParty> observableList = FXCollections.observableArrayList(thirdParties);
-        thirdPartyComboBox.setItems(observableList);
-        
-        // Add "None" option at the beginning
-        ThirdParty noneOption = new ThirdParty();
-        noneOption.setName("-- Seleccione tercero --");
-        observableList.add(0, noneOption);
-        
-        thirdPartyComboBox.setValue(noneOption);
-        
-        // Custom converter to display third party name
-        thirdPartyComboBox.setConverter(new StringConverter<ThirdParty>() {
-            @Override
-            public String toString(ThirdParty tp) {
-                if (tp == null || tp.getId() == null) {
-                    return "-- Seleccione tercero --";
-                }
-                return tp.getName() + " (" + tp.getIdentificationNumber() + ")";
-            }
-
-            @Override
-            public ThirdParty fromString(String string) {
-                return null;
-            }
-        });
-    }
-
     public void setEditingTransaction(Transaction transaction) {
         this.editingTransaction = transaction;
         if (transaction != null) {
@@ -359,18 +352,6 @@ public class ComprobanteFormController implements Initializable {
             numberLabel.setText(transaction.getNumber());
             datePicker.setValue(transaction.getDate());
             descriptionField.setText(transaction.getDescription());
-            
-            // Load third party if exists
-            if (transaction.getThirdParty() != null) {
-                thirdPartyComboBox.setValue(transaction.getThirdParty());
-            } else {
-                // Find and set the "None" option
-                ThirdParty noneOption = thirdPartyComboBox.getItems().stream()
-                        .filter(tp -> tp.getId() == null)
-                        .findFirst()
-                        .orElse(null);
-                thirdPartyComboBox.setValue(noneOption);
-            }
             
             // Load entries
             entriesData.clear();
@@ -514,14 +495,8 @@ public class ComprobanteFormController implements Initializable {
             validationLabel.setVisible(false);
             validationLabel.setManaged(false);
 
-            // Create or update transaction
-            ThirdParty selectedThirdParty = thirdPartyComboBox.getValue();
-            ThirdParty effectiveThirdParty =
-                    (selectedThirdParty != null && selectedThirdParty.getId() != null) ? selectedThirdParty : null;
-
-            // Keep the field untouched until the service succeeds: a failed
-            // create must not turn the next attempt into an update of an
-            // unpersisted (id-less) transaction.
+            // Create or update transaction. The voucher form no longer edits a
+            // third party; an existing one on the transaction is preserved.
             Transaction result;
             if (editingTransaction == null) {
                 Transaction transaction = new Transaction();
@@ -530,17 +505,13 @@ public class ComprobanteFormController implements Initializable {
                 transaction.setDescription(description);
                 transaction.setIsPosted(false);
 
-                if (effectiveThirdParty != null) {
-                    transaction.setThirdParty(effectiveThirdParty);
-                }
-
                 result = transactionService.createTransaction(transaction, entryDataList);
             } else {
                 result = transactionService.updateTransaction(
                         editingTransaction.getId(),
                         date,
                         description,
-                        effectiveThirdParty,
+                        editingTransaction.getThirdParty(),
                         entryDataList,
                         SecurityUtil.currentUsername());
             }

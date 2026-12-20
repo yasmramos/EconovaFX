@@ -456,7 +456,7 @@ public class ViewFactory {
 
     public Optional<Transaction> showComprobanteFormDialog(Transaction transaction) {
         try {
-            ComprobanteFormController controller = new ComprobanteFormController(accountService, transactionService, thirdPartyService);
+            ComprobanteFormController controller = new ComprobanteFormController(accountService, transactionService);
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/comprobante-form.fxml"));
             loader.setResources(I18nManager.getBundle());
             loader.setControllerFactory(cls -> controller);
