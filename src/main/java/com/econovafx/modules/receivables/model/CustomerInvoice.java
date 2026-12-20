@@ -295,16 +295,46 @@ public class CustomerInvoice extends BaseEntity {
      * @param paymentAmount the amount being paid
      */
     public void applyPayment(BigDecimal paymentAmount) {
-        if (paymentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+        if (paymentAmount == null || paymentAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Payment amount must be greater than zero");
+        }
+        if (status == InvoiceStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot apply a payment to a cancelled invoice");
+        }
+        if (paymentAmount.compareTo(this.pendingAmount) > 0) {
+            throw new IllegalArgumentException("Payment amount exceeds the invoice pending balance");
         }
         this.paidAmount = this.paidAmount.add(paymentAmount);
         updatePendingAmount();
-        
+        updatePaymentStatus();
+    }
+
+    /**
+     * Reverse a payment previously applied to this invoice.
+     * @param paymentAmount the amount being reversed
+     */
+    public void reversePayment(BigDecimal paymentAmount) {
+        if (paymentAmount == null || paymentAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Reversal amount must be greater than zero");
+        }
+        if (status == InvoiceStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot reverse a payment on a cancelled invoice");
+        }
+        if (paymentAmount.compareTo(this.paidAmount) > 0) {
+            throw new IllegalArgumentException("Reversal amount exceeds the paid amount");
+        }
+        this.paidAmount = this.paidAmount.subtract(paymentAmount);
+        updatePendingAmount();
+        updatePaymentStatus();
+    }
+
+    private void updatePaymentStatus() {
         if (this.pendingAmount.compareTo(BigDecimal.ZERO) == 0) {
             this.status = InvoiceStatus.PAID;
-        } else if (this.pendingAmount.compareTo(this.totalAmount) < 0) {
+        } else if (this.paidAmount.compareTo(BigDecimal.ZERO) > 0) {
             this.status = InvoiceStatus.PARTIALLY_PAID;
+        } else {
+            this.status = InvoiceStatus.PENDING;
         }
     }
 

@@ -130,7 +130,7 @@ public class ComprobanteFormController implements Initializable {
     }
 
     private void setupTableColumns() {
-        // CTA column - Always visible, root accounts only
+        // CTA column - root accounts only
         colCta.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getCtaAccount()));
         colCta.setCellFactory(column -> createAccountComboBoxCell(
                 row -> row.getCtaAccount(),
@@ -141,13 +141,15 @@ public class ComprobanteFormController implements Initializable {
                     row.setSctroAccount(null);
                     row.setAnalAccount(null);
                     row.setEpigAccount(null);
-                    // Refresh table to show/hide next column
+                    // Refresh table to re-render the child columns
                     entriesTable.refresh();
                 },
                 null
         ));
 
-        // SBCTA column - Only shows if CTA has children
+        // SBCTA/SCTRO/ANAL/EPIG columns stay visible even when there are no
+        // child accounts; the cell itself renders read-only (no combo box) in
+        // that case.
         colSbcta.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getSbctaAccount()));
         colSbcta.setCellFactory(column -> createAccountComboBoxCell(
                 row -> row.getSbctaAccount(),
@@ -162,7 +164,6 @@ public class ComprobanteFormController implements Initializable {
                 row -> row.getCtaAccount()
         ));
 
-        // SCTRO column - Only shows if SBCTA has children
         colSctro.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getSctroAccount()));
         colSctro.setCellFactory(column -> createAccountComboBoxCell(
                 row -> row.getSctroAccount(),
@@ -175,7 +176,6 @@ public class ComprobanteFormController implements Initializable {
                 row -> row.getSbctaAccount()
         ));
 
-        // ANAL column - Only shows if SCTRO has children
         colAnal.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getAnalAccount()));
         colAnal.setCellFactory(column -> createAccountComboBoxCell(
                 row -> row.getAnalAccount(),
@@ -187,16 +187,12 @@ public class ComprobanteFormController implements Initializable {
                 row -> row.getSctroAccount()
         ));
 
-        // EPIG column - Only shows if ANAL has children
         colEpig.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getEpigAccount()));
         colEpig.setCellFactory(column -> createAccountComboBoxCell(
                 row -> row.getEpigAccount(),
                 row -> account -> row.setEpigAccount(account),
                 row -> row.getAnalAccount()
         ));
-
-        // Update column visibility based on row data
-        updateColumnVisibility();
 
         // Debit column
         colDebit.setCellValueFactory(cellData -> cellData.getValue().debitProperty());
@@ -237,32 +233,6 @@ public class ComprobanteFormController implements Initializable {
     }
 
     /**
-     * Update column visibility based on selected accounts in all rows
-     */
-    private void updateColumnVisibility() {
-        // Check if any row has accounts at each level
-        boolean showSbcta = entriesData.stream().anyMatch(r -> r.getCtaAccount() != null && hasChildren(r.getCtaAccount()));
-        boolean showSctro = entriesData.stream().anyMatch(r -> r.getSbctaAccount() != null && hasChildren(r.getSbctaAccount()));
-        boolean showAnal = entriesData.stream().anyMatch(r -> r.getSctroAccount() != null && hasChildren(r.getSctroAccount()));
-        boolean showEpig = entriesData.stream().anyMatch(r -> r.getAnalAccount() != null && hasChildren(r.getAnalAccount()));
-
-        colSbcta.setVisible(showSbcta);
-        colSctro.setVisible(showSctro);
-        colAnal.setVisible(showAnal);
-        colEpig.setVisible(showEpig);
-    }
-
-    /**
-     * Check if an account has child accounts
-     */
-    private boolean hasChildren(Account account) {
-        if (account == null) return false;
-        return allAccounts.stream()
-                .anyMatch(a -> a.getParentAccount() != null && 
-                               a.getParentAccount().getId().equals(account.getId()));
-    }
-
-    /**
      * Create ComboBox cell factory for accounts with parent filtering
      */
     private TableCell<EntryRow, Account> createAccountComboBoxCell(
@@ -292,7 +262,6 @@ public class ComprobanteFormController implements Initializable {
                         EntryRow row = getTableView().getItems().get(getIndex());
                         java.util.function.Consumer<Account> setter = setterFactory.apply(row);
                         setter.accept(comboBox.getValue());
-                        updateColumnVisibility();
                     }
                 });
                 
@@ -413,7 +382,6 @@ public class ComprobanteFormController implements Initializable {
                 applyAccountHierarchy(row, entry.getAccount());
                 entriesData.add(row);
             }
-            updateColumnVisibility();
             entriesTable.refresh();
             updateTotals();
         } else {

@@ -14,8 +14,11 @@ import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -50,7 +53,7 @@ public class FinancialStatementService {
         FinancialStatementModel model = modelRepository.findById(modelId)
                 .orElseThrow(() -> new IllegalArgumentException("Model not found: " + modelId));
 
-        List<FinancialStatementRow> rows = rowRepository.findByModelId(modelId);
+        List<FinancialStatementRow> rows = new ArrayList<>(rowRepository.findByModelId(modelId));
         rows.sort((r1, r2) -> r1.getRowNumber().compareTo(r2.getRowNumber()));
 
         List<Account> allAccounts = accountRepository.findAll();
@@ -139,9 +142,10 @@ public class FinancialStatementService {
     /**
      * Calculate the value for a specific row based on account patterns
      */
-    private StatementRowResult calculateRowValue(FinancialStatementRow row, 
+    private StatementRowResult calculateRowValue(FinancialStatementRow row,
                                                   Map<String, BigDecimal> accountBalances) {
         StatementRowResult result = new StatementRowResult();
+        result.setRowNumber(row.getRowNumber());
         result.setLabel(row.getLabel());
         result.setRowType(row.getRowType());
         result.setIndentLevel(row.getIndentLevel());
@@ -150,13 +154,14 @@ public class FinancialStatementService {
 
         if (row.getAccountCodesPattern() != null && !row.getAccountCodesPattern().isEmpty()) {
             BigDecimal total = BigDecimal.ZERO;
+            Set<String> matchedCodes = new HashSet<>();
             String[] patterns = row.getAccountCodesPattern().split(",");
 
             for (String pattern : patterns) {
                 String cleanPattern = pattern.trim();
-                
+
                 for (Map.Entry<String, BigDecimal> entry : accountBalances.entrySet()) {
-                    if (matchesPattern(entry.getKey(), cleanPattern)) {
+                    if (matchesPattern(entry.getKey(), cleanPattern) && matchedCodes.add(entry.getKey())) {
                         BigDecimal value = entry.getValue().multiply(
                                 BigDecimal.valueOf(row.getSignMultiplier()));
                         total = total.add(value);
@@ -173,14 +178,23 @@ public class FinancialStatementService {
     }
 
     /**
-     * Check if an account code matches a pattern (supports wildcards)
+     * Check if an account code matches a pattern. Only {@code *} is a wildcard;
+     * every other character is literal, so a dot in a code such as {@code 1.01.*}
+     * does not accidentally match a different segment.
      */
     private boolean matchesPattern(String accountCode, String pattern) {
-        if (pattern.contains("*")) {
-            String regex = pattern.replace("*", ".*");
-            return accountCode.matches(regex);
+        if (accountCode == null || pattern == null || pattern.isEmpty()) {
+            return false;
         }
-        return accountCode.equals(pattern);
+        String[] parts = pattern.split("\\*", -1);
+        StringBuilder regex = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                regex.append(".*");
+            }
+            regex.append(Pattern.quote(parts[i]));
+        }
+        return accountCode.matches(regex.toString());
     }
 
     /**
@@ -214,6 +228,7 @@ public class FinancialStatementService {
      * Result class for individual row calculation
      */
     public static class StatementRowResult {
+        private Integer rowNumber;
         private String label;
         private FinancialStatementRow.RowType rowType;
         private BigDecimal value;
@@ -222,6 +237,9 @@ public class FinancialStatementService {
         private Boolean isItalic;
 
         // Getters and Setters
+        public Integer getRowNumber() { return rowNumber; }
+        public void setRowNumber(Integer rowNumber) { this.rowNumber = rowNumber; }
+
         public String getLabel() { return label; }
         public void setLabel(String label) { this.label = label; }
 
