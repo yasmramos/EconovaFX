@@ -72,6 +72,12 @@ public class ExportService {
     private static final float TRIAL_ACCUMULATED_CREDIT_RIGHT = 575;
     private static final float TRIAL_BOTTOM = 80;
     private static final float TRIAL_FOOTER_Y = 45;
+    private static final float INCOME_CODE_X = 20;
+    private static final float INCOME_DESCRIPTION_X = 150;
+    private static final float INCOME_PERIOD_RIGHT = 420;
+    private static final float INCOME_ACCUMULATED_RIGHT = 575;
+    private static final float INCOME_SUBTOTAL_LABEL_RIGHT = 360;
+    private static final float INCOME_RULE_LEFT = 330;
 
     private final TransactionRepository transactionRepository;
 
@@ -1036,6 +1042,199 @@ public class ExportService {
                     report.periodStart(), report.periodEnd());
             return baos.toByteArray();
         }
+    }
+
+    /**
+     * Exports the official Estado de Rendimiento Financiero to PDF.
+     *
+     * <p>The layout follows the Resolution 340/2004 printout: company and
+     * period metadata in the header, a Conceptos column with the account code
+     * and description, Período and Acumulado amount columns, revenue and
+     * expense subtotals, the period result and the accountant/director
+     * signature lines.
+     *
+     * @param report         report data
+     * @param company        company printed in the header (may be {@code null})
+     * @param periodLabel    period label, for example {@code 2024-Enero}
+     * @param currencyLabel  currency label, for example {@code MONEDA NACIONAL}
+     * @param userName       user that generated the report
+     * @param accountantName accountant name, or blank for a signature line
+     * @param directorName   director name, or blank for a signature line
+     * @return PDF bytes
+     * @throws IOException if PDF generation fails
+     */
+    public byte[] exportIncomeStatementReportToPdf(AccountingReportService.IncomeStatementReport report,
+                                                   Company company, String periodLabel,
+                                                   String currencyLabel, String userName,
+                                                   String accountantName, String directorName)
+            throws IOException {
+        try (PDDocument document = new PDDocument()) {
+            int pageNumber = 1;
+            PDPage page = new PDPage(PDRectangle.A4);
+            document.addPage(page);
+            PDPageContentStream content = new PDPageContentStream(document, page);
+            float y = drawIncomeStatementHeader(content, company, periodLabel, currencyLabel,
+                    userName, pageNumber);
+
+            y = drawIncomeStatementSection(content, y, "INGRESOS");
+            for (AccountingReportService.IncomeStatementLine line : report.revenueLines()) {
+                if (y - 20 < TRIAL_BOTTOM) {
+                    drawTrialBalanceFooter(content, accountantName, directorName);
+                    content.close();
+                    pageNumber++;
+                    page = new PDPage(PDRectangle.A4);
+                    document.addPage(page);
+                    content = new PDPageContentStream(document, page);
+                    y = drawIncomeStatementHeader(content, company, periodLabel, currencyLabel,
+                            userName, pageNumber);
+                }
+                y = drawIncomeStatementAccount(content, y, line);
+            }
+            if (y - 30 < TRIAL_BOTTOM) {
+                drawTrialBalanceFooter(content, accountantName, directorName);
+                content.close();
+                pageNumber++;
+                page = new PDPage(PDRectangle.A4);
+                document.addPage(page);
+                content = new PDPageContentStream(document, page);
+                y = drawIncomeStatementHeader(content, company, periodLabel, currencyLabel,
+                        userName, pageNumber);
+            }
+            y = drawIncomeStatementSubtotal(content, y, "SubTotal",
+                    report.totalRevenuePeriod(), report.totalRevenueAccumulated());
+
+            y = drawIncomeStatementSection(content, y, "EGRESOS");
+            for (AccountingReportService.IncomeStatementLine line : report.expenseLines()) {
+                if (y - 20 < TRIAL_BOTTOM) {
+                    drawTrialBalanceFooter(content, accountantName, directorName);
+                    content.close();
+                    pageNumber++;
+                    page = new PDPage(PDRectangle.A4);
+                    document.addPage(page);
+                    content = new PDPageContentStream(document, page);
+                    y = drawIncomeStatementHeader(content, company, periodLabel, currencyLabel,
+                            userName, pageNumber);
+                }
+                y = drawIncomeStatementAccount(content, y, line);
+            }
+            if (y - 50 < TRIAL_BOTTOM) {
+                drawTrialBalanceFooter(content, accountantName, directorName);
+                content.close();
+                pageNumber++;
+                page = new PDPage(PDRectangle.A4);
+                document.addPage(page);
+                content = new PDPageContentStream(document, page);
+                y = drawIncomeStatementHeader(content, company, periodLabel, currencyLabel,
+                        userName, pageNumber);
+            }
+            y = drawIncomeStatementSubtotal(content, y, "SubTotal",
+                    report.totalExpensePeriod(), report.totalExpenseAccumulated());
+            drawIncomeStatementResult(content, y, report.resultPeriod(), report.resultAccumulated());
+
+            drawTrialBalanceFooter(content, accountantName, directorName);
+            content.close();
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            document.save(baos);
+            logger.info("Exported Income Statement to PDF for period {} to {}",
+                    report.periodStart(), report.periodEnd());
+            return baos.toByteArray();
+        }
+    }
+
+    private float drawIncomeStatementHeader(PDPageContentStream content, Company company,
+                                            String periodLabel, String currencyLabel,
+                                            String userName, int pageNumber) throws IOException {
+        float y = 800;
+        String nif = company != null ? trialText(company.getNif()) : "";
+        String name = company != null ? trialText(company.getName()) : "";
+        String code = company != null ? trialText(company.getCode()) : "";
+
+        writeTrialText(content, HELVETICA_BOLD, 9, TRIAL_LEFT, y, "EconovaFX");
+        writeTrialRightText(content, HELVETICA, 9, TRIAL_RIGHT, y,
+                "Fecha : " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yy")));
+        y -= 14;
+        writeTrialText(content, HELVETICA, 9, TRIAL_LEFT, y, (nif + " " + name).trim());
+        writeTrialRightText(content, HELVETICA, 9, TRIAL_RIGHT, y, "Página : " + pageNumber);
+        y -= 14;
+        writeTrialText(content, HELVETICA, 9, TRIAL_LEFT, y, (code + "-" + name).trim());
+        writeTrialRightText(content, HELVETICA, 9, TRIAL_RIGHT, y,
+                "Período : " + trialText(periodLabel));
+        y -= 14;
+        writeTrialText(content, HELVETICA, 9, TRIAL_LEFT, y, "Moneda: " + trialText(currencyLabel));
+        writeTrialRightText(content, HELVETICA, 9, TRIAL_RIGHT, y,
+                "Usuario : " + trialText(userName));
+        y -= 24;
+        writeTrialCenteredText(content, HELVETICA_BOLD, 13, (TRIAL_LEFT + TRIAL_RIGHT) / 2, y,
+                "Estado de Rendimiento Financiero");
+        y -= 14;
+        drawIncomeStatementRule(content, TRIAL_LEFT, TRIAL_RIGHT, y);
+        y -= 14;
+        writeTrialText(content, HELVETICA_BOLD, 8, TRIAL_LEFT + 30, y, "Conceptos");
+        writeTrialRightText(content, HELVETICA_BOLD, 8, INCOME_PERIOD_RIGHT, y, "Período");
+        writeTrialRightText(content, HELVETICA_BOLD, 8, INCOME_ACCUMULATED_RIGHT, y, "Acumulado");
+        y -= 6;
+        drawIncomeStatementRule(content, TRIAL_LEFT, TRIAL_RIGHT, y);
+        return y - 14;
+    }
+
+    private float drawIncomeStatementSection(PDPageContentStream content, float y, String title)
+            throws IOException {
+        y -= 4;
+        writeTrialText(content, HELVETICA_BOLD, 9, TRIAL_LEFT + 25, y, title);
+        return y - 14;
+    }
+
+    private float drawIncomeStatementAccount(PDPageContentStream content, float y,
+                                             AccountingReportService.IncomeStatementLine line)
+            throws IOException {
+        List<String> description = wrapTrialText(line.accountName(), 38);
+        writeTrialText(content, HELVETICA, 8, INCOME_CODE_X, y, trialText(line.accountCode()));
+        for (int i = 0; i < description.size(); i++) {
+            writeTrialText(content, HELVETICA, 8, INCOME_DESCRIPTION_X, y - i * 10,
+                    description.get(i));
+        }
+        writeTrialRightText(content, HELVETICA, 8, INCOME_PERIOD_RIGHT, y,
+                formatTrialAmount(line.periodAmount()));
+        writeTrialRightText(content, HELVETICA, 8, INCOME_ACCUMULATED_RIGHT, y,
+                formatTrialAmount(line.accumulatedAmount()));
+        return y - (14 + Math.max(0, description.size() - 1) * 10);
+    }
+
+    private float drawIncomeStatementSubtotal(PDPageContentStream content, float y, String label,
+                                              BigDecimal period, BigDecimal accumulated)
+            throws IOException {
+        y -= 2;
+        drawIncomeStatementRule(content, INCOME_RULE_LEFT, TRIAL_RIGHT, y + 2);
+        y -= 10;
+        writeTrialRightText(content, HELVETICA_BOLD, 8, INCOME_SUBTOTAL_LABEL_RIGHT, y, label);
+        writeTrialRightText(content, HELVETICA_BOLD, 8, INCOME_PERIOD_RIGHT, y,
+                formatTrialAmount(period));
+        writeTrialRightText(content, HELVETICA_BOLD, 8, INCOME_ACCUMULATED_RIGHT, y,
+                formatTrialAmount(accumulated));
+        return y - 16;
+    }
+
+    private float drawIncomeStatementResult(PDPageContentStream content, float y,
+                                            BigDecimal period, BigDecimal accumulated)
+            throws IOException {
+        drawIncomeStatementRule(content, INCOME_RULE_LEFT, TRIAL_RIGHT, y + 2);
+        y -= 12;
+        writeTrialRightText(content, HELVETICA_BOLD, 9, INCOME_SUBTOTAL_LABEL_RIGHT, y,
+                "Resultado");
+        writeTrialRightText(content, HELVETICA_BOLD, 9, INCOME_PERIOD_RIGHT, y,
+                formatTrialAmount(period));
+        writeTrialRightText(content, HELVETICA_BOLD, 9, INCOME_ACCUMULATED_RIGHT, y,
+                formatTrialAmount(accumulated));
+        return y - 16;
+    }
+
+    private static void drawIncomeStatementRule(PDPageContentStream content, float x1, float x2,
+                                                float y) throws IOException {
+        content.setLineWidth(0.8f);
+        content.moveTo(x1, y);
+        content.lineTo(x2, y);
+        content.stroke();
     }
 
     private float drawTrialBalanceHeader(PDPageContentStream content, Company company,

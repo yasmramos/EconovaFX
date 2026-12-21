@@ -242,6 +242,55 @@ class AccountingReportServiceTest {
     }
 
     @Test
+    @DisplayName("Official income statement separates period from accumulated and excludes opening vouchers")
+    void officialIncomeStatementPeriodAndAccumulated() {
+        Account expense = saveAccount("5000", "Gastos", AccountType.EXPENSE, null);
+
+        post("TXN-2026-000030", LocalDate.of(2026, 1, 10),
+                cash, BigDecimal.valueOf(1000), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(1000));
+        post("TXN-2026-000031", LocalDate.of(2026, 1, 12),
+                expense, BigDecimal.valueOf(400), BigDecimal.ZERO,
+                cash, BigDecimal.ZERO, BigDecimal.valueOf(400));
+        post("TXN-2026-000032", LocalDate.of(2026, 2, 10),
+                cash, BigDecimal.valueOf(500), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(500));
+        post("TXN-2026-000033", LocalDate.of(2026, 2, 12),
+                expense, BigDecimal.valueOf(100), BigDecimal.ZERO,
+                cash, BigDecimal.ZERO, BigDecimal.valueOf(100));
+        post("TXN-2026-000034", LocalDate.of(2026, 3, 10),
+                cash, BigDecimal.valueOf(200), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(200));
+        postOpening("OPEN-2026-000001", LocalDate.of(2026, 1, 1), "OPENING-2026",
+                cash, BigDecimal.valueOf(9999), revenue, BigDecimal.valueOf(9999));
+
+        AccountingReportService.IncomeStatementReport report =
+                service.generateIncomeStatementReport(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31));
+
+        AccountingReportService.IncomeStatementLine revenueLine = report.revenueLines().stream()
+                .filter(line -> line.accountCode().equals("4000"))
+                .findFirst().orElseThrow();
+        assertEquals(0, revenueLine.periodAmount().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, revenueLine.accumulatedAmount().compareTo(BigDecimal.valueOf(1700)));
+
+        AccountingReportService.IncomeStatementLine expenseLine = report.expenseLines().stream()
+                .filter(line -> line.accountCode().equals("5000"))
+                .findFirst().orElseThrow();
+        assertEquals(0, expenseLine.periodAmount().compareTo(BigDecimal.ZERO));
+        assertEquals(0, expenseLine.accumulatedAmount().compareTo(BigDecimal.valueOf(500)));
+
+        assertEquals(0, report.totalRevenuePeriod().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalRevenueAccumulated().compareTo(BigDecimal.valueOf(1700)));
+        assertEquals(0, report.totalExpensePeriod().compareTo(BigDecimal.ZERO));
+        assertEquals(0, report.totalExpenseAccumulated().compareTo(BigDecimal.valueOf(500)));
+        assertEquals(0, report.resultPeriod().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.resultAccumulated().compareTo(BigDecimal.valueOf(1200)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.generateIncomeStatementReport(
+                LocalDate.of(2026, 4, 1), LocalDate.of(2026, 3, 31)));
+    }
+
+    @Test
     @DisplayName("General ledger carries opening balance and running balance")
     void generalLedgerOpeningAndRunningBalance() {
         post("TXN-2026-000006", LocalDate.of(2026, 1, 15), cash, BigDecimal.valueOf(300), BigDecimal.ZERO,

@@ -200,6 +200,94 @@ public class AccountingReportService {
     }
 
     /**
+     * Official Estado de Rendimiento Financiero (income statement).
+     *
+     * <p>The period column covers {@code startDate..endDate}; the accumulated
+     * column covers January 1 of the period's fiscal year through
+     * {@code endDate}. Revenue accounts are shown at their credit net and
+     * expense accounts at their debit net, so both sections read as positive
+     * amounts. Opening vouchers are balance-sheet entries and are excluded.
+     *
+     * @param startDate period start date
+     * @param endDate   period end date
+     * @return revenue and expense lines with subtotals and the period result
+     */
+    public IncomeStatementReport generateIncomeStatementReport(LocalDate startDate, LocalDate endDate) {
+        Objects.requireNonNull(startDate, "startDate");
+        Objects.requireNonNull(endDate, "endDate");
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("startDate must not be after endDate");
+        }
+        LocalDate fiscalYearStart = LocalDate.of(endDate.getYear(), 1, 1);
+        Map<Long, Movement> period = new HashMap<>();
+        Map<Long, Movement> accumulated = new HashMap<>();
+
+        for (Transaction transaction : transactionRepository.findPostedByDateRange(fiscalYearStart, endDate)) {
+            if ("OPENING".equalsIgnoreCase(transaction.getType())) {
+                continue;
+            }
+            LocalDate date = transaction.getDate();
+            for (TransactionEntry entry : transaction.getEntries()) {
+                Account account = entry.getAccount();
+                if (account == null || account.getType() == null) {
+                    continue;
+                }
+                AccountType type = account.getType();
+                if (type != AccountType.REVENUE && type != AccountType.EXPENSE) {
+                    continue;
+                }
+                BigDecimal debit = amount(entry.getDebitAmount());
+                BigDecimal credit = amount(entry.getCreditAmount());
+                accumulated.computeIfAbsent(account.getId(), k -> new Movement()).add(debit, credit);
+                if (!date.isBefore(startDate) && !date.isAfter(endDate)) {
+                    period.computeIfAbsent(account.getId(), k -> new Movement()).add(debit, credit);
+                }
+            }
+        }
+
+        List<IncomeStatementLine> revenues = new ArrayList<>();
+        List<IncomeStatementLine> expenses = new ArrayList<>();
+        for (Account account : accountRepository.findAll()) {
+            AccountType type = account.getType();
+            if (type != AccountType.REVENUE && type != AccountType.EXPENSE) {
+                continue;
+            }
+            Movement periodMovement = period.get(account.getId());
+            Movement accumulatedMovement = accumulated.get(account.getId());
+            BigDecimal periodAmount = periodMovement == null ? ZERO
+                    : signedAmount(type, periodMovement.debit, periodMovement.credit);
+            BigDecimal accumulatedAmount = accumulatedMovement == null ? ZERO
+                    : signedAmount(type, accumulatedMovement.debit, accumulatedMovement.credit);
+            if (periodAmount.signum() == 0 && accumulatedAmount.signum() == 0) {
+                continue;
+            }
+            IncomeStatementLine line = new IncomeStatementLine(account.getCode(), account.getName(),
+                    type, periodAmount, accumulatedAmount);
+            if (type == AccountType.REVENUE) {
+                revenues.add(line);
+            } else {
+                expenses.add(line);
+            }
+        }
+        Comparator<IncomeStatementLine> byCode = Comparator.comparing(
+                IncomeStatementLine::accountCode, Comparator.nullsLast(String::compareTo));
+        revenues.sort(byCode);
+        expenses.sort(byCode);
+
+        BigDecimal totalRevenuePeriod = total(revenues, IncomeStatementLine::periodAmount);
+        BigDecimal totalRevenueAccumulated = total(revenues, IncomeStatementLine::accumulatedAmount);
+        BigDecimal totalExpensePeriod = total(expenses, IncomeStatementLine::periodAmount);
+        BigDecimal totalExpenseAccumulated = total(expenses, IncomeStatementLine::accumulatedAmount);
+
+        return new IncomeStatementReport(startDate, endDate, fiscalYearStart,
+                revenues, expenses,
+                totalRevenuePeriod, totalRevenueAccumulated,
+                totalExpensePeriod, totalExpenseAccumulated,
+                totalRevenuePeriod.subtract(totalExpensePeriod),
+                totalRevenueAccumulated.subtract(totalExpenseAccumulated));
+    }
+
+    /**
      * General Ledger of one account: opening balance (movements before the
      * period), period movements with a running balance, and closing balance.
      *
@@ -439,6 +527,15 @@ public class AccountingReportService {
         return value != null ? value : ZERO;
     }
 
+    private static BigDecimal total(List<IncomeStatementLine> lines,
+                                    java.util.function.Function<IncomeStatementLine, BigDecimal> getter) {
+        BigDecimal total = ZERO;
+        for (IncomeStatementLine line : lines) {
+            total = total.add(getter.apply(line));
+        }
+        return total;
+    }
+
     private BigDecimal positive(BigDecimal value) {
         return value.signum() > 0 ? value : ZERO;
     }
@@ -530,6 +627,42 @@ public class AccountingReportService {
                                    BigDecimal periodDebit, BigDecimal periodCredit,
                                    BigDecimal accumulatedDebit, BigDecimal accumulatedCredit,
                                    BigDecimal periodNet, BigDecimal accumulatedNet) {
+    }
+
+    /** One account of the official Estado de Rendimiento Financiero. */
+    public record IncomeStatementLine(String accountCode, String accountName, AccountType accountType,
+                                      BigDecimal periodAmount, BigDecimal accumulatedAmount) {
+    }
+
+    /**
+     * Official Estado de Rendimiento Financiero.
+     *
+     * @param periodStart                 first day of the period column
+     * @param periodEnd                   last day of the period column
+     * @param fiscalYearStart             first day of the accumulated column
+     * @param revenueLines                revenue accounts with movements
+     * @param expenseLines                expense accounts with movements
+     * @param totalRevenuePeriod          revenue subtotal for the period
+     * @param totalRevenueAccumulated     revenue subtotal for the fiscal year
+     * @param totalExpensePeriod          expense subtotal for the period
+     * @param totalExpenseAccumulated     expense subtotal for the fiscal year
+     * @param resultPeriod                revenue minus expense for the period
+     * @param resultAccumulated           revenue minus expense for the fiscal year
+     */
+    public record IncomeStatementReport(LocalDate periodStart, LocalDate periodEnd,
+                                        LocalDate fiscalYearStart,
+                                        List<IncomeStatementLine> revenueLines,
+                                        List<IncomeStatementLine> expenseLines,
+                                        BigDecimal totalRevenuePeriod,
+                                        BigDecimal totalRevenueAccumulated,
+                                        BigDecimal totalExpensePeriod,
+                                        BigDecimal totalExpenseAccumulated,
+                                        BigDecimal resultPeriod,
+                                        BigDecimal resultAccumulated) {
+        public IncomeStatementReport {
+            revenueLines = List.copyOf(revenueLines);
+            expenseLines = List.copyOf(expenseLines);
+        }
     }
 
     /** General Ledger line. */

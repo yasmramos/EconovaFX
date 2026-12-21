@@ -265,6 +265,78 @@ public class ExportServicePdfTest {
     }
 
     @Test
+    public void testExportIncomeStatementReportToPdf_MatchesOfficialLayout() throws IOException {
+        AccountingReportService.IncomeStatementReport report =
+                new AccountingReportService.IncomeStatementReport(
+                        LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31),
+                        LocalDate.of(2024, 1, 1),
+                        List.of(
+                                new AccountingReportService.IncomeStatementLine(
+                                        "903", "Ventas de Mercancias p/ Elaborar MN",
+                                        AccountType.REVENUE,
+                                        new BigDecimal("9422.00"), new BigDecimal("9422.00")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "905", "Venta Minorista  Merc. Listo  p/ Venta OEE MN",
+                                        AccountType.REVENUE,
+                                        new BigDecimal("1086067.00"), new BigDecimal("1086067.00"))),
+                        List.of(
+                                new AccountingReportService.IncomeStatementLine(
+                                        "805", "Impuesto de la mercancia para la venta",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("95929.40"), new BigDecimal("95929.40")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "814", "Costo Venta Comercio Alimimento MN",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("4500.00"), new BigDecimal("4500.00")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "816", "Costo de Venta Gastronomia",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("817670.67"), new BigDecimal("817670.67")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "826", "Gasto de operaciones MN",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("34528.26"), new BigDecimal("34528.26")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "835", "Gastos financiero MN",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("110.00"), new BigDecimal("110.00")),
+                                new AccountingReportService.IncomeStatementLine(
+                                        "836", "Gastos Financieros",
+                                        AccountType.EXPENSE,
+                                        new BigDecimal("9592.94"), new BigDecimal("9592.94"))),
+                        new BigDecimal("1095489.00"), new BigDecimal("1095489.00"),
+                        new BigDecimal("962331.27"), new BigDecimal("962331.27"),
+                        new BigDecimal("133157.73"), new BigDecimal("133157.73"));
+
+        Company company = new Company("CNA CIRCULO SOCIAL EL ASIENTO", "01", "318570275");
+
+        byte[] pdf = exportService.exportIncomeStatementReportToPdf(report, company, "2024-Enero",
+                "MONEDA NACIONAL", "Emilio", "DALGYS ZURITA JAIME", "DANY LOPEZ JAIME");
+
+        assertNotNull(pdf);
+        assertTrue(pdf.length > 0, "Income statement PDF should have content");
+
+        String text = extractText(pdf);
+        assertTrue(text.contains("Estado de Rendimiento Financiero"), text);
+        assertTrue(text.contains("318570275"), text);
+        assertTrue(text.contains("2024-Enero"), text);
+        assertTrue(text.contains("MONEDA NACIONAL"), text);
+        assertTrue(text.contains("INGRESOS"), text);
+        assertTrue(text.contains("EGRESOS"), text);
+        assertTrue(text.contains("SubTotal"), text);
+        assertTrue(text.contains("Resultado"), text);
+        assertTrue(text.contains("$1,095,489.00"), text);
+        assertTrue(text.contains("$962,331.27"), text);
+        assertTrue(text.contains("$133,157.73"), text);
+        assertTrue(text.contains("Contador:"), text);
+        assertTrue(text.contains("Director:"), text);
+
+        savePdfToFile(pdf, EXPORT_DIR + "/income_statement_official.pdf");
+        File pdfFile = new File(EXPORT_DIR + "/income_statement_official.pdf");
+        assertTrue(pdfFile.exists(), "Income statement PDF should be written to " + EXPORT_DIR);
+    }
+
+    @Test
     public void testExportTrialBalanceToPdf_PaginatesLongReports() throws IOException {
         List<AccountingReportService.TrialBalanceLine> lines = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;

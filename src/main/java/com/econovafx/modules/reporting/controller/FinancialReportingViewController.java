@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URL;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -85,6 +86,21 @@ public class FinancialReportingViewController implements Initializable {
     @FXML private TableColumn<AccountingReportService.TrialBalanceLine, String> colTbAccumulatedDebit;
     @FXML private TableColumn<AccountingReportService.TrialBalanceLine, String> colTbAccumulatedCredit;
 
+    @FXML private DatePicker incomeStartDate;
+    @FXML private DatePicker incomeEndDate;
+    @FXML private Button btnGenerateIncomeStatement;
+    @FXML private Button btnFinalizeIncomeStatement;
+    @FXML private Button btnExportIncomeStatement;
+    @FXML private Label incomeCompanyLabel;
+    @FXML private Label incomePeriodLabel;
+    @FXML private Label incomeStatusLabel;
+    @FXML private Label incomeTotalsLabel;
+    @FXML private TableView<IncomeStatementRow> incomeStatementTable;
+    @FXML private TableColumn<IncomeStatementRow, String> colIsCode;
+    @FXML private TableColumn<IncomeStatementRow, String> colIsConcept;
+    @FXML private TableColumn<IncomeStatementRow, String> colIsPeriod;
+    @FXML private TableColumn<IncomeStatementRow, String> colIsAccumulated;
+
     @FXML private ComboBox<Account> ledgerAccountCombo;
     @FXML private DatePicker ledgerStartDate;
     @FXML private DatePicker ledgerEndDate;
@@ -132,6 +148,8 @@ public class FinancialReportingViewController implements Initializable {
 
     private Long lastStatementReportId;
     private AccountingReportService.TrialBalanceReport lastTrialBalanceReport;
+    private AccountingReportService.IncomeStatementReport lastIncomeStatementReport;
+    private Long lastIncomeStatementReportId;
 
     public FinancialReportingViewController(FinancialReportingController reportingController,
                                             AccountingReportService accountingReportService,
@@ -153,6 +171,7 @@ public class FinancialReportingViewController implements Initializable {
         setupDefaults();
         setupStatementTable();
         setupTrialBalanceTable();
+        setupIncomeStatementTable();
         setupLedgerTable();
         setupHistoryTable();
         setupConsolidationTables();
@@ -161,12 +180,12 @@ public class FinancialReportingViewController implements Initializable {
     }
 
     private void setupDefaults() {
-        // The official trial balance has its own tab with the period/accumulated
-        // columns and the printable PDF; keep the statement combo for the four
-        // financial statements only.
+        // The official trial balance and income statement have their own tabs
+        // with the period/accumulated columns and the printable PDF; keep the
+        // statement combo for the remaining financial statements only.
         reportTypeCombo.setItems(FXCollections.observableArrayList(
-                ReportKind.BALANCE_SHEET, ReportKind.INCOME_STATEMENT,
-                ReportKind.CASH_FLOW, ReportKind.CHANGES_IN_EQUITY));
+                ReportKind.BALANCE_SHEET, ReportKind.CASH_FLOW,
+                ReportKind.CHANGES_IN_EQUITY));
         reportTypeCombo.getSelectionModel().selectFirst();
 
         LocalDate firstOfYear = LocalDate.now().withDayOfMonth(1).withMonth(1);
@@ -178,6 +197,12 @@ public class FinancialReportingViewController implements Initializable {
         trialEndDate.valueProperty().addListener((obs, old, value) -> invalidateTrialBalance());
         includeSubAccountsCheck.selectedProperty().addListener((obs, old, value) -> invalidateTrialBalance());
         btnExportTrialBalance.setDisable(true);
+        incomeStartDate.setValue(firstOfYear);
+        incomeEndDate.setValue(LocalDate.now());
+        incomeStartDate.valueProperty().addListener((obs, old, value) -> invalidateIncomeStatement());
+        incomeEndDate.valueProperty().addListener((obs, old, value) -> invalidateIncomeStatement());
+        btnExportIncomeStatement.setDisable(true);
+        btnFinalizeIncomeStatement.setDisable(true);
         ledgerStartDate.setValue(firstOfYear);
         ledgerEndDate.setValue(LocalDate.now());
         historyStartDate.setValue(firstOfYear);
@@ -214,6 +239,41 @@ public class FinancialReportingViewController implements Initializable {
         alignRight(colTbPeriodCredit);
         alignRight(colTbAccumulatedDebit);
         alignRight(colTbAccumulatedCredit);
+    }
+
+    private void setupIncomeStatementTable() {
+        colIsCode.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().code()));
+        colIsConcept.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().concept()));
+        colIsPeriod.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().period()));
+        colIsAccumulated.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().accumulated()));
+
+        colIsConcept.setCellFactory(col -> incomeCell(true));
+        colIsPeriod.setCellFactory(col -> incomeCell(false));
+        colIsAccumulated.setCellFactory(col -> incomeCell(false));
+    }
+
+    private static TableCell<IncomeStatementRow, String> incomeCell(boolean concept) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().removeAll("font-bold", "text-slate-500", "text-slate-700");
+                setText(empty ? null : item);
+                if (!concept) {
+                    setAlignment(Pos.CENTER_RIGHT);
+                }
+                IncomeStatementRow row = getTableRow() == null ? null : getTableRow().getItem();
+                if (empty || row == null) {
+                    return;
+                }
+                if (row.kind() == IncomeStatementRow.RowKind.SECTION) {
+                    getStyleClass().addAll("font-bold", "text-slate-500");
+                } else if (row.kind() == IncomeStatementRow.RowKind.SUBTOTAL
+                        || row.kind() == IncomeStatementRow.RowKind.RESULT) {
+                    getStyleClass().addAll("font-bold", "text-slate-700");
+                }
+            }
+        };
     }
 
     private void setupLedgerTable() {
@@ -313,8 +373,7 @@ public class FinancialReportingViewController implements Initializable {
             long movementLines = report.getLines().stream()
                     .filter(line -> line.getAccountCode() != null && !line.getAccountCode().isBlank())
                     .count();
-            boolean accountBased = kind == ReportKind.BALANCE_SHEET
-                    || kind == ReportKind.INCOME_STATEMENT;
+            boolean accountBased = kind == ReportKind.BALANCE_SHEET;
             if (accountBased && movementLines == 0) {
                 setStatus(statementStatusLabel,
                         kind.label + " sin movimientos. Publique los comprobantes y verifique que las fechas incluyan sus transacciones.",
@@ -347,8 +406,10 @@ public class FinancialReportingViewController implements Initializable {
     @FXML
     private void onExportStatement() {
         ReportKind kind = reportTypeCombo.getValue();
-        if (kind != ReportKind.BALANCE_SHEET && kind != ReportKind.INCOME_STATEMENT) {
-            setStatus(statementStatusLabel, "Solo el Balance de Situación y el Estado de Resultados se exportan a PDF.", true);
+        if (kind != ReportKind.BALANCE_SHEET) {
+            setStatus(statementStatusLabel,
+                    "Solo el Balance de Situación se exporta desde esta pestaña. "
+                            + "El Estado de Rendimiento Financiero tiene su propia pestaña.", true);
             return;
         }
         LocalDate start = statementStartDate.getValue();
@@ -359,9 +420,7 @@ public class FinancialReportingViewController implements Initializable {
         }
         try {
             List<Account> accounts = accountService.getAllAccounts();
-            byte[] pdf = kind == ReportKind.BALANCE_SHEET
-                    ? exportService.exportBalanceSheetToPdf(accounts, start, end)
-                    : exportService.exportIncomeStatementToPdf(accounts, start, end);
+            byte[] pdf = exportService.exportBalanceSheetToPdf(accounts, start, end);
 
             File dir = new File(System.getProperty("user.home"), "Downloads");
             dir.mkdirs();
@@ -473,6 +532,148 @@ public class FinancialReportingViewController implements Initializable {
                 + " / " + currencyAmount(report.totalPeriodCredit())
                 + "      Total Acumulado: " + currencyAmount(report.totalAccumulatedDebit())
                 + " / " + currencyAmount(report.totalAccumulatedCredit()));
+    }
+
+    @FXML
+    private void onGenerateIncomeStatement() {
+        LocalDate start = incomeStartDate.getValue();
+        LocalDate end = incomeEndDate.getValue();
+        if (start == null || end == null) {
+            setStatus(incomeStatusLabel, "Complete el rango de fechas.", true);
+            return;
+        }
+        if (start.isAfter(end)) {
+            setStatus(incomeStatusLabel,
+                    "La fecha inicial no puede ser posterior a la fecha final.", true);
+            return;
+        }
+        try {
+            AccountingReportService.IncomeStatementReport report =
+                    accountingReportService.generateIncomeStatementReport(start, end);
+            lastIncomeStatementReport = report;
+            incomeStatementTable.setItems(FXCollections.observableArrayList(toIncomeStatementRows(report)));
+            updateIncomeStatementHeader(report);
+            updateIncomeStatementTotals(report);
+
+            boolean hasMovements = !report.revenueLines().isEmpty() || !report.expenseLines().isEmpty();
+            btnExportIncomeStatement.setDisable(!hasMovements);
+
+            // The official printout and the formal report used by period
+            // finalization share the same period, so create the latter here.
+            FinancialReport formal = reportingController.generateIncomeStatement(start, end, end.getYear());
+            lastIncomeStatementReportId = formal.getId();
+            btnFinalizeIncomeStatement.setDisable(false);
+
+            if (hasMovements) {
+                setStatus(incomeStatusLabel,
+                        report.revenueLines().size() + " cuentas de ingresos y "
+                                + report.expenseLines().size() + " de egresos.", false);
+            } else {
+                setStatus(incomeStatusLabel,
+                        "Sin movimientos. Publique los comprobantes y verifique el rango de fechas.", true);
+            }
+        } catch (RuntimeException e) {
+            logger.error("Error generating income statement", e);
+            lastIncomeStatementReport = null;
+            lastIncomeStatementReportId = null;
+            btnExportIncomeStatement.setDisable(true);
+            btnFinalizeIncomeStatement.setDisable(true);
+            setStatus(incomeStatusLabel, "Error al generar: " + e.getMessage(), true);
+        }
+    }
+
+    @FXML
+    private void onFinalizeIncomeStatement() {
+        if (lastIncomeStatementReportId == null) {
+            setStatus(incomeStatusLabel, "Genere el estado antes de finalizarlo.", true);
+            return;
+        }
+        try {
+            reportingController.finalizeReport(lastIncomeStatementReportId);
+            btnFinalizeIncomeStatement.setDisable(true);
+            setStatus(incomeStatusLabel, "Informe #" + lastIncomeStatementReportId + " finalizado.", false);
+        } catch (RuntimeException e) {
+            logger.error("Error finalizing income statement", e);
+            setStatus(incomeStatusLabel, "Error al finalizar: " + e.getMessage(), true);
+        }
+    }
+
+    @FXML
+    private void onExportIncomeStatement() {
+        if (lastIncomeStatementReport == null) {
+            setStatus(incomeStatusLabel, "Genere el estado antes de exportarlo.", true);
+            return;
+        }
+        try {
+            Company company = currentCompany();
+            String period = periodLabel(lastIncomeStatementReport.periodStart(),
+                    lastIncomeStatementReport.periodEnd());
+            byte[] pdf = exportService.exportIncomeStatementReportToPdf(lastIncomeStatementReport,
+                    company, period, CURRENCY_LABEL, currentUserName(), "", "");
+
+            File dir = new File(System.getProperty("user.home"), "Downloads");
+            dir.mkdirs();
+            File file = new File(dir, "estado_rendimiento_"
+                    + lastIncomeStatementReport.periodEnd() + ".pdf");
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(pdf);
+            }
+            logger.info("Exported income statement to {}", file.getAbsolutePath());
+            setStatus(incomeStatusLabel, "Exportado a " + file.getAbsolutePath(), false);
+        } catch (IOException e) {
+            logger.error("Error exporting income statement to PDF", e);
+            setStatus(incomeStatusLabel, "Error al exportar: " + e.getMessage(), true);
+        }
+    }
+
+    private void invalidateIncomeStatement() {
+        lastIncomeStatementReport = null;
+        lastIncomeStatementReportId = null;
+        btnExportIncomeStatement.setDisable(true);
+        btnFinalizeIncomeStatement.setDisable(true);
+    }
+
+    private void updateIncomeStatementHeader(AccountingReportService.IncomeStatementReport report) {
+        Company company = currentCompany();
+        if (company == null) {
+            incomeCompanyLabel.setText("—");
+        } else {
+            String nif = company.getNif() != null ? company.getNif() : "";
+            String code = company.getCode() != null ? company.getCode() : "";
+            String name = company.getName() != null ? company.getName() : "";
+            incomeCompanyLabel.setText((nif + " " + name).trim() + "\n" + (code + "-" + name).trim());
+        }
+        incomePeriodLabel.setText("Período: " + periodLabel(report.periodStart(), report.periodEnd())
+                + "   |   Moneda: " + CURRENCY_LABEL
+                + "   |   Usuario: " + currentUserName());
+    }
+
+    private void updateIncomeStatementTotals(AccountingReportService.IncomeStatementReport report) {
+        incomeTotalsLabel.setText("Ingresos: " + currencyAmount(report.totalRevenuePeriod())
+                + " / " + currencyAmount(report.totalRevenueAccumulated())
+                + "      Egresos: " + currencyAmount(report.totalExpensePeriod())
+                + " / " + currencyAmount(report.totalExpenseAccumulated())
+                + "      Resultado: " + currencyAmount(report.resultPeriod())
+                + " / " + currencyAmount(report.resultAccumulated()));
+    }
+
+    private static List<IncomeStatementRow> toIncomeStatementRows(
+            AccountingReportService.IncomeStatementReport report) {
+        List<IncomeStatementRow> rows = new ArrayList<>();
+        rows.add(IncomeStatementRow.section("INGRESOS"));
+        for (AccountingReportService.IncomeStatementLine line : report.revenueLines()) {
+            rows.add(IncomeStatementRow.account(line));
+        }
+        rows.add(IncomeStatementRow.subtotal(report.totalRevenuePeriod(),
+                report.totalRevenueAccumulated()));
+        rows.add(IncomeStatementRow.section("EGRESOS"));
+        for (AccountingReportService.IncomeStatementLine line : report.expenseLines()) {
+            rows.add(IncomeStatementRow.account(line));
+        }
+        rows.add(IncomeStatementRow.subtotal(report.totalExpensePeriod(),
+                report.totalExpenseAccumulated()));
+        rows.add(IncomeStatementRow.result(report.resultPeriod(), report.resultAccumulated()));
+        return rows;
     }
 
     private Company currentCompany() {
@@ -701,6 +902,30 @@ public class FinancialReportingViewController implements Initializable {
 
 
     private record StatementRequest(LocalDate start, LocalDate end, Integer year) {
+    }
+
+    private record IncomeStatementRow(RowKind kind, String code, String concept,
+                                      String period, String accumulated) {
+        private enum RowKind { SECTION, ACCOUNT, SUBTOTAL, RESULT }
+
+        private static IncomeStatementRow section(String title) {
+            return new IncomeStatementRow(RowKind.SECTION, "", "\u00A0\u00A0" + title, "", "");
+        }
+
+        private static IncomeStatementRow account(AccountingReportService.IncomeStatementLine line) {
+            return new IncomeStatementRow(RowKind.ACCOUNT, line.accountCode(), line.accountName(),
+                    currencyAmount(line.periodAmount()), currencyAmount(line.accumulatedAmount()));
+        }
+
+        private static IncomeStatementRow subtotal(BigDecimal period, BigDecimal accumulated) {
+            return new IncomeStatementRow(RowKind.SUBTOTAL, "", "SubTotal",
+                    currencyAmount(period), currencyAmount(accumulated));
+        }
+
+        private static IncomeStatementRow result(BigDecimal period, BigDecimal accumulated) {
+            return new IncomeStatementRow(RowKind.RESULT, "", "Resultado",
+                    currencyAmount(period), currencyAmount(accumulated));
+        }
     }
 
     /**
