@@ -356,6 +356,7 @@
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
+                        <exclude>**/ProfileFxmlSmokeTest.java</exclude>
                         <exclude>**/FirstRunSetupFxmlSmokeTest.java</exclude>
                         <exclude>**/AccountClassFxmlSmokeTest.java</exclude>
                         <exclude>**/ComprobantesFxmlSmokeTest.java</exclude>

@@ -4,6 +4,7 @@ import com.econovafx.modules.accounting.model.Account;
 import com.econovafx.modules.accounting.model.AccountType;
 import com.econovafx.modules.accounting.model.Transaction;
 import com.econovafx.modules.accounting.model.TransactionEntry;
+import com.econovafx.modules.accounting.model.TransactionStatus;
 import com.econovafx.modules.accounting.repository.AccountRepository;
 import com.econovafx.modules.accounting.repository.TransactionRepository;
 import io.avaje.inject.Component;
@@ -38,6 +39,10 @@ public class AccountingReportService {
 
     /**
      * Trial Balance at major-account level.
+     *
+     * <p>This is the legacy gross-movement view used by the simple table. The
+     * official printed report required by Resolution 340/2004 uses
+     * {@link #generateTrialBalanceReport(LocalDate, LocalDate, boolean)}.
      *
      * @param startDate          period start date
      * @param endDate            period end date
@@ -77,6 +82,121 @@ public class AccountingReportService {
         }
 
         return rows;
+    }
+
+    /**
+     * Official Balance de Comprobación de Saldos layout required by Resolution
+     * 340/2004: net period movement and accumulated balance per account, with
+     * parent accounts aggregating their descendants.
+     *
+     * <p>The period columns cover {@code startDate..endDate}. The accumulated
+     * columns cover the fiscal year of {@code endDate}: opening balances from
+     * earlier years plus movements from January 1 to {@code endDate}. Profit
+     * and loss accounts start each fiscal year at zero, so their prior-year
+     * movements are not carried into the accumulated column.
+     *
+     * @param startDate          period start date
+     * @param endDate            period end date
+     * @param includeSubAccounts when {@code false} only root accounts are
+     *                           listed, each with its subtree totals; when
+     *                           {@code true} every account is listed with its
+     *                           own movements, which is the official detail
+     *                           layout
+     * @return the report lines and its balanced totals
+     */
+    public TrialBalanceReport generateTrialBalanceReport(LocalDate startDate, LocalDate endDate,
+                                                         boolean includeSubAccounts) {
+        Objects.requireNonNull(startDate, "startDate");
+        Objects.requireNonNull(endDate, "endDate");
+        LocalDate fiscalYearStart = LocalDate.of(endDate.getYear(), 1, 1);
+        Map<Long, Movement> opening = new HashMap<>();
+        Map<Long, Movement> yearToDate = new HashMap<>();
+        Map<Long, Movement> period = new HashMap<>();
+
+        List<Transaction> transactions = new ArrayList<>();
+        for (Transaction transaction : transactionRepository.findPostedByDateRange(EPOCH, endDate)) {
+            if (!"OPENING".equalsIgnoreCase(transaction.getType())) {
+                transactions.add(transaction);
+            }
+        }
+        Transaction openingTransaction = latestOpeningTransaction(endDate.getYear());
+        if (openingTransaction != null) {
+            transactions.add(openingTransaction);
+        }
+
+        for (Transaction transaction : transactions) {
+            LocalDate date = transaction.getDate();
+            boolean isOpening = "OPENING".equalsIgnoreCase(transaction.getType());
+            for (TransactionEntry entry : transaction.getEntries()) {
+                Long accountId = entry.getAccount().getId();
+                BigDecimal debit = amount(entry.getDebitAmount());
+                BigDecimal credit = amount(entry.getCreditAmount());
+
+                if (isOpening) {
+                    if (openingFiscalYear(transaction) <= endDate.getYear()) {
+                        opening.computeIfAbsent(accountId, k -> new Movement()).add(debit, credit);
+                    }
+                    continue;
+                }
+                if (date.isBefore(fiscalYearStart)) {
+                    opening.computeIfAbsent(accountId, k -> new Movement()).add(debit, credit);
+                } else {
+                    yearToDate.computeIfAbsent(accountId, k -> new Movement()).add(debit, credit);
+                }
+                if (!date.isBefore(startDate) && !date.isAfter(endDate)) {
+                    period.computeIfAbsent(accountId, k -> new Movement()).add(debit, credit);
+                }
+            }
+        }
+
+        List<Account> accounts = accountRepository.findAll();
+        Map<Long, List<Account>> childrenByParent = childrenByParent(accounts);
+        Set<Long> accountIds = new HashSet<>();
+        for (Account account : accounts) {
+            accountIds.add(account.getId());
+        }
+
+        boolean rollUp = !includeSubAccounts;
+        Map<Long, Totals> totalsByAccount = new HashMap<>();
+        for (Account account : accounts) {
+            subtreeTotals(account, opening, yearToDate, period, childrenByParent, rollUp, totalsByAccount);
+        }
+
+        List<TrialBalanceLine> lines = new ArrayList<>();
+        for (Account account : accounts) {
+            Totals totals = totalsByAccount.get(account.getId());
+            if (totals == null || !totals.hasMovements()) {
+                continue;
+            }
+            if (!includeSubAccounts && !isRoot(account, accountIds)) {
+                continue;
+            }
+            lines.add(toTrialBalanceLine(account, totals));
+        }
+
+        BigDecimal totalPeriodDebit = ZERO;
+        BigDecimal totalPeriodCredit = ZERO;
+        BigDecimal totalAccumulatedDebit = ZERO;
+        BigDecimal totalAccumulatedCredit = ZERO;
+        for (Account account : accounts) {
+            if (!includeSubAccounts && !isRoot(account, accountIds)) {
+                continue;
+            }
+            Totals totals = totalsByAccount.get(account.getId());
+            if (totals == null) {
+                continue;
+            }
+            BigDecimal periodNet = totals.period.net();
+            BigDecimal accumulatedNet = totals.accumulated().net();
+            totalPeriodDebit = totalPeriodDebit.add(positive(periodNet));
+            totalPeriodCredit = totalPeriodCredit.add(negative(periodNet));
+            totalAccumulatedDebit = totalAccumulatedDebit.add(positive(accumulatedNet));
+            totalAccumulatedCredit = totalAccumulatedCredit.add(negative(accumulatedNet));
+        }
+
+        return new TrialBalanceReport(startDate, endDate, fiscalYearStart, lines,
+                totalPeriodDebit, totalPeriodCredit,
+                totalAccumulatedDebit, totalAccumulatedCredit);
     }
 
     /**
@@ -233,9 +353,183 @@ public class AccountingReportService {
         return move[0].compareTo(ZERO) == 0 && move[1].compareTo(ZERO) == 0;
     }
 
+    private Totals subtreeTotals(Account account,
+                                 Map<Long, Movement> opening,
+                                 Map<Long, Movement> yearToDate,
+                                 Map<Long, Movement> period,
+                                 Map<Long, List<Account>> childrenByParent,
+                                 boolean includeChildren,
+                                 Map<Long, Totals> memo) {
+        Totals cached = memo.get(account.getId());
+        if (cached != null) {
+            return cached;
+        }
+
+        Totals totals = new Totals();
+        Movement ownPeriod = period.get(account.getId());
+        Movement ownYearToDate = yearToDate.get(account.getId());
+        Movement ownOpening = opening.get(account.getId());
+        if (ownPeriod != null) {
+            totals.period.add(ownPeriod);
+        }
+        if (ownYearToDate != null) {
+            totals.yearToDate.add(ownYearToDate);
+        }
+        if (ownOpening != null && isBalanceSheet(account.getType())) {
+            totals.opening.add(ownOpening);
+        }
+        if (includeChildren) {
+            for (Account child : childrenByParent.getOrDefault(account.getId(), List.of())) {
+                totals.add(subtreeTotals(child, opening, yearToDate, period, childrenByParent,
+                        true, memo));
+            }
+        }
+
+        memo.put(account.getId(), totals);
+        return totals;
+    }
+
+    private TrialBalanceLine toTrialBalanceLine(Account account, Totals totals) {
+        BigDecimal periodNet = totals.period.net();
+        BigDecimal accumulatedNet = totals.accumulated().net();
+        return new TrialBalanceLine(account.getCode(), account.getName(), account.getType(),
+                positive(periodNet), negative(periodNet),
+                positive(accumulatedNet), negative(accumulatedNet),
+                periodNet, accumulatedNet);
+    }
+
+    private boolean isRoot(Account account, Set<Long> accountIds) {
+        return account.getParentAccount() == null
+                || !accountIds.contains(account.getParentAccount().getId());
+    }
+
+    private boolean isBalanceSheet(AccountType type) {
+        return type == AccountType.ASSET || type == AccountType.LIABILITY || type == AccountType.EQUITY;
+    }
+
+    private Transaction latestOpeningTransaction(int fiscalYear) {
+        Transaction latest = null;
+        int latestYear = Integer.MIN_VALUE;
+        for (Transaction transaction : transactionRepository.findByType("OPENING")) {
+            if (transaction.getStatus() != TransactionStatus.POSTED) {
+                continue;
+            }
+            int year = openingFiscalYear(transaction);
+            if (year <= fiscalYear && year > latestYear) {
+                latest = transaction;
+                latestYear = year;
+            }
+        }
+        return latest;
+    }
+
+    private int openingFiscalYear(Transaction transaction) {
+        String reference = transaction.getReference();
+        if (reference != null && reference.startsWith("OPENING-")) {
+            try {
+                return Integer.parseInt(reference.substring("OPENING-".length()));
+            } catch (NumberFormatException ignored) {
+                // Fall through to the transaction year.
+            }
+        }
+        return transaction.getDate() != null ? transaction.getDate().getYear() : Integer.MAX_VALUE;
+    }
+
+    private BigDecimal amount(BigDecimal value) {
+        return value != null ? value : ZERO;
+    }
+
+    private BigDecimal positive(BigDecimal value) {
+        return value.signum() > 0 ? value : ZERO;
+    }
+
+    private BigDecimal negative(BigDecimal value) {
+        return value.signum() < 0 ? value.negate() : ZERO;
+    }
+
+    /** Debit/credit accumulator for one account or a subtree. */
+    private static final class Movement {
+        private BigDecimal debit = ZERO;
+        private BigDecimal credit = ZERO;
+
+        private void add(BigDecimal debit, BigDecimal credit) {
+            this.debit = this.debit.add(debit);
+            this.credit = this.credit.add(credit);
+        }
+
+        private void add(Movement other) {
+            add(other.debit, other.credit);
+        }
+
+        private BigDecimal net() {
+            return debit.subtract(credit);
+        }
+
+        private boolean isZero() {
+            return debit.signum() == 0 && credit.signum() == 0;
+        }
+    }
+
+    /** Period, year-to-date and opening accumulators for an account subtree. */
+    private static final class Totals {
+        private final Movement period = new Movement();
+        private final Movement yearToDate = new Movement();
+        private final Movement opening = new Movement();
+
+        private void add(Totals other) {
+            period.add(other.period);
+            yearToDate.add(other.yearToDate);
+            opening.add(other.opening);
+        }
+
+        private Movement accumulated() {
+            Movement accumulated = new Movement();
+            accumulated.add(opening);
+            accumulated.add(yearToDate);
+            return accumulated;
+        }
+
+        private boolean hasMovements() {
+            return !period.isZero() || !yearToDate.isZero() || !opening.isZero();
+        }
+    }
+
     /** Trial Balance row. */
     public record TrialBalanceRow(String accountCode, String accountName, AccountType accountType,
                                   BigDecimal totalDebit, BigDecimal totalCredit, BigDecimal netBalance) {
+    }
+
+    /**
+     * Official Balance de Comprobación de Saldos.
+     *
+     * @param periodStart             first day of the period column
+     * @param periodEnd               last day of the period column
+     * @param fiscalYearStart         first day of the accumulated column
+     * @param lines                   accounts with period or accumulated movements
+     * @param totalPeriodDebit        period debit total
+     * @param totalPeriodCredit       period credit total
+     * @param totalAccumulatedDebit   accumulated debit total
+     * @param totalAccumulatedCredit  accumulated credit total
+     */
+    public record TrialBalanceReport(LocalDate periodStart, LocalDate periodEnd,
+                                     LocalDate fiscalYearStart, List<TrialBalanceLine> lines,
+                                     BigDecimal totalPeriodDebit, BigDecimal totalPeriodCredit,
+                                     BigDecimal totalAccumulatedDebit,
+                                     BigDecimal totalAccumulatedCredit) {
+        public TrialBalanceReport {
+            lines = List.copyOf(lines);
+        }
+    }
+
+    /**
+     * One account of the official trial balance. Amounts are already split by
+     * side: a positive net movement fills the debit component and a negative
+     * one fills the credit component.
+     */
+    public record TrialBalanceLine(String accountCode, String accountName, AccountType accountType,
+                                   BigDecimal periodDebit, BigDecimal periodCredit,
+                                   BigDecimal accumulatedDebit, BigDecimal accumulatedCredit,
+                                   BigDecimal periodNet, BigDecimal accumulatedNet) {
     }
 
     /** General Ledger line. */
