@@ -19,6 +19,7 @@ import com.econovafx.modules.core.ui.controller.CompaniesController;
 import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.DashboardController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
+import com.econovafx.modules.core.ui.controller.ProfileController;
 import com.econovafx.modules.core.ui.controller.SystemSettingsController;
 import com.econovafx.modules.core.ui.controller.UserFormController;
 import com.econovafx.modules.core.ui.controller.UsersController;
@@ -69,6 +70,7 @@ public class ViewFactoryNavigationTest {
                 mock(UsersController.class),
                 mock(CompanyFormController.class),
                 mock(UserFormController.class),
+                mock(ProfileController.class),
                 mock(AccountService.class),
                 mock(ThirdPartyService.class),
                 mock(TransactionService.class),

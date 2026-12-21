@@ -494,9 +494,10 @@ public class App extends Application {
             
             primaryStage.show(); // Explicitly show the primary stage
 
-            // The dashboard's "view all" action navigates through the shell. The
-            // shell controller only exists now, so wire the navigator here.
+            // The shell controller only exists now, so wire the callbacks that
+            // need it: dashboard navigation and the profile-edit header refresh.
             viewFactory.setTransactionsNavigator(mainController::navigateToTransactions);
+            viewFactory.setProfileUpdatedHandler(mainController::refreshCurrentUserHeader);
 
             // Ahora sí: cierra el login ya con la app principal en pantalla
             if (loginStage != null) {
