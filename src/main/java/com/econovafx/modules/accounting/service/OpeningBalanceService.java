@@ -147,7 +147,12 @@ public class OpeningBalanceService {
                             validation.getTotalDebits(), validation.getTotalCredits(), validation.getDifference()));
         }
 
-        // Create opening transaction
+        if (fiscalYear == null) {
+            throw new ValidationException("Fiscal year is required for opening balances");
+        }
+
+        // Posted in the current open period; the trial balance treats the
+        // OPENING type as an opening balance regardless of the posting date.
         Transaction openingTransaction = new Transaction();
         openingTransaction.setDate(LocalDate.now());
         openingTransaction.setType("OPENING");

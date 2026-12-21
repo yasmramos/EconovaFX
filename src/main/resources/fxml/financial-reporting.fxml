@@ -60,8 +60,8 @@
             </VBox>
         </Tab>
 
-        <!-- ================= Balance de Comprobación ================= -->
-        <Tab text="Balance de Comprobación">
+        <!-- ================= Balance de Comprobación de Saldos ================= -->
+        <Tab text="Balance de Comprobación de Saldos">
             <VBox spacing="12" styleClass="p-4">
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <Label text="Desde:" styleClass="text-slate-700"/>
@@ -74,20 +74,31 @@
                         <text>Generar</text>
                         <graphic><FontIcon iconLiteral="mdi2p-play" iconSize="18"/></graphic>
                     </Button>
+                    <Button fx:id="btnExportTrialBalance" onAction="#onExportTrialBalance" disable="true" styleClass="btn, btn-secondary" graphicTextGap="8" contentDisplay="LEFT">
+                        <text>Exportar PDF</text>
+                        <graphic><FontIcon iconLiteral="mdi2f-file-pdf-box" iconSize="18"/></graphic>
+                    </Button>
                 </HBox>
+
+                <VBox spacing="2">
+                    <Label fx:id="trialCompanyLabel" styleClass="text-sm, font-semibold, text-slate-700"/>
+                    <Label fx:id="trialPeriodLabel" styleClass="text-xs, text-slate-500"/>
+                </VBox>
 
                 <Label fx:id="trialStatusLabel" styleClass="text-slate-500" wrapText="true"/>
 
                 <TableView fx:id="trialBalanceTable" prefHeight="360" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colTbCode" text="Código" prefWidth="120"/>
-                        <TableColumn fx:id="colTbName" text="Cuenta" prefWidth="300"/>
-                        <TableColumn fx:id="colTbType" text="Tipo" prefWidth="120"/>
-                        <TableColumn fx:id="colTbDebit" text="Débito" prefWidth="130"/>
-                        <TableColumn fx:id="colTbCredit" text="Crédito" prefWidth="130"/>
-                        <TableColumn fx:id="colTbBalance" text="Saldo" prefWidth="130"/>
+                        <TableColumn fx:id="colTbCode" text="Código" prefWidth="110"/>
+                        <TableColumn fx:id="colTbName" text="Descripción" prefWidth="280"/>
+                        <TableColumn fx:id="colTbPeriodDebit" text="Período Débitos" prefWidth="130"/>
+                        <TableColumn fx:id="colTbPeriodCredit" text="Período Créditos" prefWidth="130"/>
+                        <TableColumn fx:id="colTbAccumulatedDebit" text="Acumulado Débitos" prefWidth="140"/>
+                        <TableColumn fx:id="colTbAccumulatedCredit" text="Acumulado Créditos" prefWidth="140"/>
                     </columns>
                 </TableView>
+
+                <Label fx:id="trialTotalsLabel" styleClass="text-sm, font-semibold, text-slate-700" wrapText="true"/>
             </VBox>
         </Tab>
 

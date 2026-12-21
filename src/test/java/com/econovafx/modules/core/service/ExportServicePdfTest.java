@@ -7,7 +7,9 @@ import com.econovafx.modules.accounting.model.TransactionEntry;
 import com.econovafx.modules.accounting.model.TransactionStatus;
 import com.econovafx.modules.accounting.repository.AccountRepository;
 import com.econovafx.modules.accounting.repository.TransactionRepository;
+import com.econovafx.modules.accounting.service.AccountingReportService;
 import com.econovafx.modules.bank.model.BankReconciliation;
+import com.econovafx.modules.core.model.Company;
 import io.ebean.Database;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -207,6 +209,86 @@ public class ExportServicePdfTest {
 
         assertTrue(text.contains("987.65"),
                 "Income Statement PDF must show the posted balance, not zeros. Got:\n" + text);
+    }
+
+    @Test
+    public void testExportTrialBalanceToPdf_MatchesOfficialLayout() throws IOException {
+        AccountingReportService.TrialBalanceReport report =
+                new AccountingReportService.TrialBalanceReport(
+                        LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31),
+                        LocalDate.of(2024, 1, 1),
+                        List.of(
+                                new AccountingReportService.TrialBalanceLine(
+                                        "101", "Efectivo en caja MN", AccountType.ASSET,
+                                        new BigDecimal("6625.00"), BigDecimal.ZERO,
+                                        new BigDecimal("82735.68"), BigDecimal.ZERO,
+                                        new BigDecimal("6625.00"), new BigDecimal("82735.68")),
+                                new AccountingReportService.TrialBalanceLine(
+                                        "101.20", "Efectivo para cambios", AccountType.ASSET,
+                                        BigDecimal.ZERO, BigDecimal.ZERO,
+                                        new BigDecimal("2200.00"), BigDecimal.ZERO,
+                                        BigDecimal.ZERO, new BigDecimal("2200.00")),
+                                new AccountingReportService.TrialBalanceLine(
+                                        "409", "Cuentas por Pagar a Corto Plazo Otros Suministradores",
+                                        AccountType.LIABILITY,
+                                        BigDecimal.ZERO, new BigDecimal("6625.00"),
+                                        BigDecimal.ZERO, new BigDecimal("84935.68"),
+                                        new BigDecimal("-6625.00"), new BigDecimal("-84935.68"))),
+                        new BigDecimal("6625.00"), new BigDecimal("6625.00"),
+                        new BigDecimal("84935.68"), new BigDecimal("84935.68"));
+
+        Company company = new Company("CNA CIRCULO SOCIAL EL ASIENTO", "01", "318570275");
+
+        byte[] pdf = exportService.exportTrialBalanceToPdf(report, company, "2024-Enero",
+                "MONEDA NACIONAL", "Emilio", "DALGYS ZURITA JAIME", "DANY LOPEZ JAIME");
+
+        assertNotNull(pdf);
+        assertTrue(pdf.length > 0, "Trial balance PDF should have content");
+
+        String text = extractText(pdf);
+        assertTrue(text.contains("Balance de Comprobación de Saldos"), text);
+        assertTrue(text.contains("318570275"), text);
+        assertTrue(text.contains("2024-Enero"), text);
+        assertTrue(text.contains("MONEDA NACIONAL"), text);
+        assertTrue(text.contains("101.20"), text);
+        assertTrue(text.contains("$82,735.68"), text);
+        assertTrue(text.contains("$6,625.00"), text);
+        assertTrue(text.contains("$0.00"), text);
+        assertTrue(text.contains("Total Período"), text);
+        assertTrue(text.contains("Total Acumulado"), text);
+        assertTrue(text.contains("Contador:"), text);
+        assertTrue(text.contains("Director:"), text);
+
+        savePdfToFile(pdf, EXPORT_DIR + "/trial_balance.pdf");
+        File pdfFile = new File(EXPORT_DIR + "/trial_balance.pdf");
+        assertTrue(pdfFile.exists(), "Trial balance PDF should be written to " + EXPORT_DIR);
+    }
+
+    @Test
+    public void testExportTrialBalanceToPdf_PaginatesLongReports() throws IOException {
+        List<AccountingReportService.TrialBalanceLine> lines = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (int i = 1; i <= 60; i++) {
+            BigDecimal amount = BigDecimal.valueOf(i);
+            total = total.add(amount);
+            lines.add(new AccountingReportService.TrialBalanceLine(
+                    String.valueOf(i), "Cuenta de prueba " + i, AccountType.ASSET,
+                    amount, BigDecimal.ZERO, amount, BigDecimal.ZERO, amount, amount));
+        }
+        AccountingReportService.TrialBalanceReport report =
+                new AccountingReportService.TrialBalanceReport(
+                        LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31),
+                        LocalDate.of(2024, 1, 1), lines,
+                        total, BigDecimal.ZERO, total, BigDecimal.ZERO);
+
+        byte[] pdf = exportService.exportTrialBalanceToPdf(report,
+                new Company("Empresa de prueba", "01", "123456789"),
+                "2024-Enero", "MONEDA NACIONAL", "Emilio", "", "");
+
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            assertTrue(document.getNumberOfPages() > 1,
+                    "A 60-line trial balance must continue on a second page");
+        }
     }
 
     private Account persistAccount(AccountRepository repository, String code, String name, AccountType type) {
