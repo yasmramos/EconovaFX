@@ -65,11 +65,16 @@ public class ExportService {
     private static final float TRIAL_LEFT = 20;
     private static final float TRIAL_RIGHT = 575;
     private static final float TRIAL_CODE_X = 20;
-    private static final float TRIAL_DESCRIPTION_X = 115;
+    private static final float TRIAL_DESCRIPTION_X = 130;
     private static final float TRIAL_PERIOD_DEBIT_RIGHT = 330;
     private static final float TRIAL_PERIOD_CREDIT_RIGHT = 405;
     private static final float TRIAL_ACCUMULATED_DEBIT_RIGHT = 480;
     private static final float TRIAL_ACCUMULATED_CREDIT_RIGHT = 575;
+    private static final float TRIAL_CODE_BOUNDARY = 125;
+    private static final float TRIAL_DESCRIPTION_BOUNDARY = 275;
+    private static final float TRIAL_PERIOD_BOUNDARY = 350;
+    private static final float TRIAL_ACCUMULATED_BOUNDARY = 430;
+    private static final float TRIAL_ACCUMULATED_CREDIT_BOUNDARY = 505;
     private static final float TRIAL_BOTTOM = 80;
     private static final float TRIAL_FOOTER_Y = 45;
     private static final float INCOME_CODE_X = 20;
@@ -1007,7 +1012,7 @@ public class ExportService {
                     userName, pageNumber);
 
             for (AccountingReportService.TrialBalanceLine line : report.lines()) {
-                List<String> description = wrapTrialText(line.accountName(), 38);
+                List<String> description = wrapTrialText(line.accountName(), 33);
                 float rowHeight = 14 + Math.max(0, description.size() - 1) * 10;
                 if (y - rowHeight < TRIAL_BOTTOM) {
                     drawTrialBalanceFooter(content, accountantName, directorName);
@@ -1263,19 +1268,34 @@ public class ExportService {
         writeTrialCenteredText(content, HELVETICA_BOLD, 13, (TRIAL_LEFT + TRIAL_RIGHT) / 2, y,
                 "Balance de Comprobación de Saldos");
         y -= 20;
+        float groupY = y;
         writeTrialCenteredText(content, HELVETICA_BOLD, 8,
-                (TRIAL_PERIOD_DEBIT_RIGHT + TRIAL_PERIOD_CREDIT_RIGHT) / 2, y, "Período");
+                (TRIAL_DESCRIPTION_BOUNDARY + TRIAL_ACCUMULATED_BOUNDARY) / 2, y, "Período");
         writeTrialCenteredText(content, HELVETICA_BOLD, 8,
-                (TRIAL_ACCUMULATED_DEBIT_RIGHT + TRIAL_ACCUMULATED_CREDIT_RIGHT) / 2, y,
-                "Acumulado");
+                (TRIAL_ACCUMULATED_BOUNDARY + TRIAL_RIGHT) / 2, y, "Acumulado");
         y -= 13;
+        float columnY = y;
         writeTrialText(content, HELVETICA_BOLD, 7, TRIAL_CODE_X, y, "CTA.SCTA.ANA.Ana.CT");
         writeTrialText(content, HELVETICA_BOLD, 7, TRIAL_DESCRIPTION_X, y, "Descripción");
         writeTrialRightText(content, HELVETICA_BOLD, 7, TRIAL_PERIOD_DEBIT_RIGHT, y, "Débitos");
         writeTrialRightText(content, HELVETICA_BOLD, 7, TRIAL_PERIOD_CREDIT_RIGHT, y, "Créditos");
         writeTrialRightText(content, HELVETICA_BOLD, 7, TRIAL_ACCUMULATED_DEBIT_RIGHT, y, "Débitos");
         writeTrialRightText(content, HELVETICA_BOLD, 7, TRIAL_ACCUMULATED_CREDIT_RIGHT, y, "Créditos");
-        return y - 14;
+
+        float top = groupY + 10;
+        float middle = groupY - 4;
+        float bottom = columnY - 4;
+        drawTrialBalanceRule(content, TRIAL_LEFT, TRIAL_RIGHT, top);
+        drawTrialBalanceRule(content, TRIAL_DESCRIPTION_BOUNDARY, TRIAL_RIGHT, middle);
+        drawTrialBalanceRule(content, TRIAL_LEFT, TRIAL_RIGHT, bottom);
+        for (float x : new float[]{TRIAL_LEFT, TRIAL_CODE_BOUNDARY, TRIAL_DESCRIPTION_BOUNDARY,
+                TRIAL_ACCUMULATED_BOUNDARY, TRIAL_RIGHT}) {
+            drawTrialBalanceVerticalRule(content, x, top, bottom);
+        }
+        for (float x : new float[]{TRIAL_PERIOD_BOUNDARY, TRIAL_ACCUMULATED_CREDIT_BOUNDARY}) {
+            drawTrialBalanceVerticalRule(content, x, middle, bottom);
+        }
+        return bottom - 10;
     }
 
     private float drawTrialBalanceRow(PDPageContentStream content, float y,
@@ -1317,17 +1337,62 @@ public class ExportService {
                                         AccountingReportService.TrialBalanceReport report)
             throws IOException {
         y -= 4;
-        writeTrialText(content, HELVETICA_BOLD, 8, 200, y, "Total Período :");
-        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_DEBIT_RIGHT, y,
-                formatTrialAmount(report.totalPeriodDebit()));
-        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_CREDIT_RIGHT, y,
-                formatTrialAmount(report.totalPeriodCredit()));
+        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_DESCRIPTION_BOUNDARY - 5, y,
+                "Total Período :");
+        String periodDebit = formatTrialAmount(report.totalPeriodDebit());
+        String periodCredit = formatTrialAmount(report.totalPeriodCredit());
+        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_DEBIT_RIGHT, y, periodDebit);
+        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_CREDIT_RIGHT, y, periodCredit);
+        drawTrialBalanceAmountUnderline(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_DEBIT_RIGHT, y, periodDebit);
+        drawTrialBalanceAmountUnderline(content, HELVETICA_BOLD, 8, TRIAL_PERIOD_CREDIT_RIGHT, y, periodCredit);
         y -= 16;
-        writeTrialText(content, HELVETICA_BOLD, 8, 200, y, "Total Acumulado :");
+        writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_DESCRIPTION_BOUNDARY - 5, y,
+                "Total Acumulado :");
+        String accumulatedDebit = formatTrialAmount(report.totalAccumulatedDebit());
+        String accumulatedCredit = formatTrialAmount(report.totalAccumulatedCredit());
         writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_ACCUMULATED_DEBIT_RIGHT, y,
-                formatTrialAmount(report.totalAccumulatedDebit()));
+                accumulatedDebit);
         writeTrialRightText(content, HELVETICA_BOLD, 8, TRIAL_ACCUMULATED_CREDIT_RIGHT, y,
-                formatTrialAmount(report.totalAccumulatedCredit()));
+                accumulatedCredit);
+        drawTrialBalanceAmountUnderline(content, HELVETICA_BOLD, 8, TRIAL_ACCUMULATED_DEBIT_RIGHT, y,
+                accumulatedDebit);
+        drawTrialBalanceAmountUnderline(content, HELVETICA_BOLD, 8, TRIAL_ACCUMULATED_CREDIT_RIGHT, y,
+                accumulatedCredit);
+    }
+
+    private static void drawTrialBalanceRule(PDPageContentStream content, float x1, float x2,
+                                             float y) throws IOException {
+        content.setLineWidth(0.6f);
+        content.moveTo(x1, y);
+        content.lineTo(x2, y);
+        content.stroke();
+    }
+
+    private static void drawTrialBalanceVerticalRule(PDPageContentStream content, float x,
+                                                     float top, float bottom) throws IOException {
+        content.setLineWidth(0.6f);
+        content.moveTo(x, top);
+        content.lineTo(x, bottom);
+        content.stroke();
+    }
+
+    private static void drawTrialBalanceAmountUnderline(PDPageContentStream content,
+                                                        PDType1Font font, float size,
+                                                        float rightX, float y, String text)
+            throws IOException {
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        float width = font.getStringWidth(text) / 1000f * size;
+        float left = rightX - width - 2;
+        float right = rightX + 2;
+        content.setLineWidth(0.6f);
+        content.moveTo(left, y - 2);
+        content.lineTo(right, y - 2);
+        content.stroke();
+        content.moveTo(left, y - 5);
+        content.lineTo(right, y - 5);
+        content.stroke();
     }
 
     private void drawTrialBalanceFooter(PDPageContentStream content, String accountantName,
