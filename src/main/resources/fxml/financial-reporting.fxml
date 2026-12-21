@@ -102,6 +102,49 @@
             </VBox>
         </Tab>
 
+        <!-- ================= Estado de Rendimiento Financiero ================= -->
+        <Tab text="Estado de Rendimiento Financiero">
+            <VBox spacing="12" styleClass="p-4">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="Desde:" styleClass="text-slate-700"/>
+                    <DatePicker fx:id="incomeStartDate"/>
+                    <Label text="Hasta:" styleClass="text-slate-700"/>
+                    <DatePicker fx:id="incomeEndDate"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnGenerateIncomeStatement" onAction="#onGenerateIncomeStatement" styleClass="btn, btn-primary" graphicTextGap="8" contentDisplay="LEFT">
+                        <text>Generar</text>
+                        <graphic><FontIcon iconLiteral="mdi2p-play" iconSize="18"/></graphic>
+                    </Button>
+                    <Button fx:id="btnFinalizeIncomeStatement" onAction="#onFinalizeIncomeStatement" disable="true" styleClass="btn, btn-secondary" graphicTextGap="8" contentDisplay="LEFT">
+                        <text>Finalizar</text>
+                        <graphic><FontIcon iconLiteral="mdi2c-check-decagram" iconSize="18"/></graphic>
+                    </Button>
+                    <Button fx:id="btnExportIncomeStatement" onAction="#onExportIncomeStatement" disable="true" styleClass="btn, btn-secondary" graphicTextGap="8" contentDisplay="LEFT">
+                        <text>Exportar PDF</text>
+                        <graphic><FontIcon iconLiteral="mdi2f-file-pdf-box" iconSize="18"/></graphic>
+                    </Button>
+                </HBox>
+
+                <VBox spacing="2">
+                    <Label fx:id="incomeCompanyLabel" styleClass="text-sm, font-semibold, text-slate-700"/>
+                    <Label fx:id="incomePeriodLabel" styleClass="text-xs, text-slate-500"/>
+                </VBox>
+
+                <Label fx:id="incomeStatusLabel" styleClass="text-slate-500" wrapText="true"/>
+
+                <TableView fx:id="incomeStatementTable" prefHeight="360" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colIsCode" text="Código" prefWidth="100"/>
+                        <TableColumn fx:id="colIsConcept" text="Conceptos" prefWidth="380"/>
+                        <TableColumn fx:id="colIsPeriod" text="Período" prefWidth="140"/>
+                        <TableColumn fx:id="colIsAccumulated" text="Acumulado" prefWidth="140"/>
+                    </columns>
+                </TableView>
+
+                <Label fx:id="incomeTotalsLabel" styleClass="text-sm, font-semibold, text-slate-700" wrapText="true"/>
+            </VBox>
+        </Tab>
+
         <!-- ================= Libro Mayor ================= -->
         <Tab text="Libro Mayor">
             <VBox spacing="12" styleClass="p-4">
