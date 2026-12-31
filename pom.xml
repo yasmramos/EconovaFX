@@ -26,7 +26,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.release>27</maven.compiler.release>
         <!-- Native executable name, no extension. GluonFX names the binary after the
         Maven project <name> and exposes no parameter to override it, so <name>
         references this property. Override per-run with -Dapp.executable.name=<other>. -->
