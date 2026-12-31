@@ -84,6 +84,7 @@ public final class AppContext {
     private UsersController usersController;
     private final CompanyFormController companyFormController;
     private final UserFormController userFormController;
+    private final ProfileController profileController;
 
     // View Factory
     private ViewFactory viewFactory;
@@ -162,6 +163,7 @@ public final class AppContext {
         userFormController = new UserFormController(userService, companyService, passwordService);
         companiesController = new CompaniesController(companyService);
         usersController = new UsersController(userService);
+        profileController = new ProfileController(userService);
 
         // Build the single ViewFactory over the finished controllers.
         viewFactory = new ViewFactory(
@@ -185,6 +187,7 @@ public final class AppContext {
                 usersController,
                 companyFormController,
                 userFormController,
+                profileController,
                 accountService,
                 thirdPartyService,
                 transactionService,

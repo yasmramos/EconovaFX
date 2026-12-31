@@ -177,14 +177,20 @@ public class MainViewController implements Initializable {
         this.viewFactory = viewFactory;
     }
 
-
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        logger.info("MainViewController initialized");
+    /**
+     * Repaints the header with the current session's user name.
+     */
+    public void refreshCurrentUserHeader() {
         User currentUser = SecurityUtil.getCurrentUser();
         currentUserLabel.setText(currentUser != null
                 ? "Usuario: " + currentUser.getFullName()
                 : "Usuario: Administrador");
+    }
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        logger.info("MainViewController initialized");
+        refreshCurrentUserHeader();
 
         boolean admin = SecurityUtil.isAdmin();
         btnCompanies.setVisible(admin);
@@ -544,7 +550,9 @@ public class MainViewController implements Initializable {
     private void showPerfil() {
         logger.debug("Showing perfil");
         setActiveButton(btnPerfil);
-        updateStatus("Mi Perfil - Próximamente");
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createProfileView());
+        updateStatus("Mi Perfil");
     }
 
     @FXML

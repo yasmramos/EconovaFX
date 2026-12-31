@@ -20,6 +20,7 @@ import com.econovafx.modules.core.ui.controller.DashboardController;
 import com.econovafx.modules.core.ui.controller.CompaniesController;
 import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
+import com.econovafx.modules.core.ui.controller.ProfileController;
 import com.econovafx.modules.core.ui.controller.SystemSettingsController;
 import com.econovafx.modules.core.ui.controller.UserFormController;
 import com.econovafx.modules.core.ui.controller.UsersController;
@@ -54,6 +55,7 @@ import java.util.Optional;
 public class ViewFactory {
     
     private static final Logger logger = LoggerFactory.getLogger(ViewFactory.class);
+    private static final Runnable NO_OP = () -> { };
     
     private final DashboardController dashboardController;
     private final AccountsController accountsController;
@@ -75,6 +77,7 @@ public class ViewFactory {
     private final UsersController usersController;
     private final CompanyFormController companyFormController;
     private final UserFormController userFormController;
+    private final ProfileController profileController;
     private final AccountService accountService;
     private final ThirdPartyService thirdPartyService;
     private final TransactionService transactionService;
@@ -88,6 +91,12 @@ public class ViewFactory {
      * factory. Null until then.
      */
     private Runnable transactionsNavigator;
+
+    /**
+     * Refreshes the shell header after the signed-in user edits their profile.
+     * Wired by {@code App} once the main window exists.
+     */
+    private Runnable profileUpdatedHandler = NO_OP;
 
     public ViewFactory(DashboardController dashboardController,
                       AccountsController accountsController,
@@ -109,6 +118,7 @@ public class ViewFactory {
                       UsersController usersController,
                       CompanyFormController companyFormController,
                       UserFormController userFormController,
+                      ProfileController profileController,
                       AccountService accountService,
                       ThirdPartyService thirdPartyService,
                       TransactionService transactionService,
@@ -135,6 +145,7 @@ public class ViewFactory {
         this.usersController = usersController;
         this.companyFormController = companyFormController;
         this.userFormController = userFormController;
+        this.profileController = profileController;
         this.accountService = accountService;
         this.thirdPartyService = thirdPartyService;
         this.transactionService = transactionService;
@@ -321,6 +332,19 @@ public class ViewFactory {
         } catch (IOException e) {
             logger.error("Error loading users view", e);
             throw new RuntimeException("Failed to load users view", e);
+        }
+    }
+
+    public Node createProfileView() {
+        try {
+            profileController.setProfileUpdatedHandler(this::notifyProfileUpdated);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/profile.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> profileController);
+            return loader.load();
+        } catch (IOException e) {
+            logger.error("Error loading profile view", e);
+            throw new RuntimeException("Failed to load profile view", e);
         }
     }
 
@@ -616,6 +640,18 @@ public class ViewFactory {
      */
     public void setTransactionsNavigator(Runnable transactionsNavigator) {
         this.transactionsNavigator = transactionsNavigator;
+    }
+
+    /**
+     * Registers the shell action that refreshes the header after a profile edit.
+     * Called by {@code App} after the main window is built.
+     */
+    public void setProfileUpdatedHandler(Runnable profileUpdatedHandler) {
+        this.profileUpdatedHandler = profileUpdatedHandler != null ? profileUpdatedHandler : NO_OP;
+    }
+
+    private void notifyProfileUpdated() {
+        profileUpdatedHandler.run();
     }
 
     /**

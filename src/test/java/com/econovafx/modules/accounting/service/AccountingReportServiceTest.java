@@ -138,6 +138,159 @@ class AccountingReportServiceTest {
     }
 
     @Test
+    @DisplayName("Official trial balance shows net period movement and accumulated balance")
+    void officialTrialBalanceShowsPeriodAndAccumulated() {
+        Account equity = saveAccount("3000", "Patrimonio", AccountType.EQUITY, null);
+        Account expense = saveAccount("5000", "Gastos", AccountType.EXPENSE, null);
+
+        post("OPEN-2025-000001", LocalDate.of(2025, 12, 31),
+                cash, BigDecimal.valueOf(1000), BigDecimal.ZERO,
+                equity, BigDecimal.ZERO, BigDecimal.valueOf(1000));
+        post("TXN-2026-000020", LocalDate.of(2026, 1, 15),
+                cash, BigDecimal.valueOf(200), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(200));
+        post("TXN-2026-000021", LocalDate.of(2026, 1, 20),
+                expense, BigDecimal.valueOf(50), BigDecimal.ZERO,
+                cash, BigDecimal.ZERO, BigDecimal.valueOf(50));
+
+        AccountingReportService.TrialBalanceReport report = service.generateTrialBalanceReport(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), false);
+
+        AccountingReportService.TrialBalanceLine cashLine = trialLine(report, "1100");
+        assertEquals(0, cashLine.periodDebit().compareTo(BigDecimal.valueOf(150)));
+        assertEquals(0, cashLine.periodCredit().compareTo(BigDecimal.ZERO));
+        assertEquals(0, cashLine.accumulatedDebit().compareTo(BigDecimal.valueOf(1150)));
+        assertEquals(0, cashLine.accumulatedCredit().compareTo(BigDecimal.ZERO));
+
+        AccountingReportService.TrialBalanceLine equityLine = trialLine(report, "3000");
+        assertEquals(0, equityLine.periodDebit().compareTo(BigDecimal.ZERO));
+        assertEquals(0, equityLine.periodCredit().compareTo(BigDecimal.ZERO));
+        assertEquals(0, equityLine.accumulatedDebit().compareTo(BigDecimal.ZERO));
+        assertEquals(0, equityLine.accumulatedCredit().compareTo(BigDecimal.valueOf(1000)));
+
+        AccountingReportService.TrialBalanceLine revenueLine = trialLine(report, "4000");
+        assertEquals(0, revenueLine.periodCredit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, revenueLine.accumulatedCredit().compareTo(BigDecimal.valueOf(200)));
+
+        AccountingReportService.TrialBalanceLine expenseLine = trialLine(report, "5000");
+        assertEquals(0, expenseLine.periodDebit().compareTo(BigDecimal.valueOf(50)));
+        assertEquals(0, expenseLine.accumulatedDebit().compareTo(BigDecimal.valueOf(50)));
+
+        assertEquals(0, report.totalPeriodDebit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalPeriodCredit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalAccumulatedDebit().compareTo(BigDecimal.valueOf(1200)));
+        assertEquals(0, report.totalAccumulatedCredit().compareTo(BigDecimal.valueOf(1200)));
+    }
+
+    @Test
+    @DisplayName("Official trial balance includes a future-dated OPENING voucher as opening balance")
+    void officialTrialBalanceTreatsOpeningVoucherAsOpeningBalance() {
+        Account equity = saveAccount("3000", "Patrimonio", AccountType.EQUITY, null);
+
+        postOpening("OPEN-2026-000001", LocalDate.of(2026, 12, 20), "OPENING-2026",
+                cash, BigDecimal.valueOf(1000), equity, BigDecimal.valueOf(1000));
+        post("TXN-2026-000030", LocalDate.of(2026, 1, 15),
+                cash, BigDecimal.valueOf(200), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(200));
+
+        AccountingReportService.TrialBalanceReport report = service.generateTrialBalanceReport(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), false);
+
+        AccountingReportService.TrialBalanceLine cashLine = trialLine(report, "1100");
+        assertEquals(0, cashLine.periodDebit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, cashLine.accumulatedDebit().compareTo(BigDecimal.valueOf(1200)));
+
+        AccountingReportService.TrialBalanceLine equityLine = trialLine(report, "3000");
+        assertEquals(0, equityLine.periodCredit().compareTo(BigDecimal.ZERO));
+        assertEquals(0, equityLine.accumulatedCredit().compareTo(BigDecimal.valueOf(1000)));
+
+        assertEquals(0, report.totalPeriodDebit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalPeriodCredit().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalAccumulatedDebit().compareTo(BigDecimal.valueOf(1200)));
+        assertEquals(0, report.totalAccumulatedCredit().compareTo(BigDecimal.valueOf(1200)));
+    }
+
+    @Test
+    @DisplayName("Official detail lists each account's own movements; summary rolls children into roots")
+    void officialTrialBalanceDetailAndSummary() {
+        Account assets = saveAccount("1000", "Activos", AccountType.ASSET, null);
+        Account cashChild = saveAccount("1101", "Caja Chica", AccountType.ASSET, assets);
+        Account bankChild = saveAccount("1102", "Banco", AccountType.ASSET, assets);
+        Account equity = saveAccount("3000", "Patrimonio", AccountType.EQUITY, null);
+
+        post("TXN-2026-000022", LocalDate.of(2026, 1, 10),
+                cashChild, BigDecimal.valueOf(100), BigDecimal.ZERO,
+                equity, BigDecimal.ZERO, BigDecimal.valueOf(100));
+        post("TXN-2026-000023", LocalDate.of(2026, 1, 11),
+                bankChild, BigDecimal.valueOf(50), BigDecimal.ZERO,
+                equity, BigDecimal.ZERO, BigDecimal.valueOf(50));
+
+        AccountingReportService.TrialBalanceReport detailed = service.generateTrialBalanceReport(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), true);
+
+        assertTrue(detailed.lines().stream().noneMatch(l -> l.accountCode().equals("1000")));
+        assertEquals(0, trialLine(detailed, "1101").periodDebit().compareTo(BigDecimal.valueOf(100)));
+        assertEquals(0, trialLine(detailed, "1102").periodDebit().compareTo(BigDecimal.valueOf(50)));
+        assertEquals(0, detailed.totalPeriodDebit().compareTo(BigDecimal.valueOf(150)));
+        assertEquals(0, detailed.totalPeriodCredit().compareTo(BigDecimal.valueOf(150)));
+
+        AccountingReportService.TrialBalanceReport rolledUp = service.generateTrialBalanceReport(
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), false);
+        assertTrue(rolledUp.lines().stream().noneMatch(l -> l.accountCode().equals("1101")));
+        assertEquals(0, trialLine(rolledUp, "1000").periodDebit().compareTo(BigDecimal.valueOf(150)));
+        assertEquals(0, rolledUp.totalPeriodDebit().compareTo(BigDecimal.valueOf(150)));
+    }
+
+    @Test
+    @DisplayName("Official income statement separates period from accumulated and excludes opening vouchers")
+    void officialIncomeStatementPeriodAndAccumulated() {
+        Account expense = saveAccount("5000", "Gastos", AccountType.EXPENSE, null);
+
+        post("TXN-2026-000030", LocalDate.of(2026, 1, 10),
+                cash, BigDecimal.valueOf(1000), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(1000));
+        post("TXN-2026-000031", LocalDate.of(2026, 1, 12),
+                expense, BigDecimal.valueOf(400), BigDecimal.ZERO,
+                cash, BigDecimal.ZERO, BigDecimal.valueOf(400));
+        post("TXN-2026-000032", LocalDate.of(2026, 2, 10),
+                cash, BigDecimal.valueOf(500), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(500));
+        post("TXN-2026-000033", LocalDate.of(2026, 2, 12),
+                expense, BigDecimal.valueOf(100), BigDecimal.ZERO,
+                cash, BigDecimal.ZERO, BigDecimal.valueOf(100));
+        post("TXN-2026-000034", LocalDate.of(2026, 3, 10),
+                cash, BigDecimal.valueOf(200), BigDecimal.ZERO,
+                revenue, BigDecimal.ZERO, BigDecimal.valueOf(200));
+        postOpening("OPEN-2026-000001", LocalDate.of(2026, 1, 1), "OPENING-2026",
+                cash, BigDecimal.valueOf(9999), revenue, BigDecimal.valueOf(9999));
+
+        AccountingReportService.IncomeStatementReport report =
+                service.generateIncomeStatementReport(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31));
+
+        AccountingReportService.IncomeStatementLine revenueLine = report.revenueLines().stream()
+                .filter(line -> line.accountCode().equals("4000"))
+                .findFirst().orElseThrow();
+        assertEquals(0, revenueLine.periodAmount().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, revenueLine.accumulatedAmount().compareTo(BigDecimal.valueOf(1700)));
+
+        AccountingReportService.IncomeStatementLine expenseLine = report.expenseLines().stream()
+                .filter(line -> line.accountCode().equals("5000"))
+                .findFirst().orElseThrow();
+        assertEquals(0, expenseLine.periodAmount().compareTo(BigDecimal.ZERO));
+        assertEquals(0, expenseLine.accumulatedAmount().compareTo(BigDecimal.valueOf(500)));
+
+        assertEquals(0, report.totalRevenuePeriod().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.totalRevenueAccumulated().compareTo(BigDecimal.valueOf(1700)));
+        assertEquals(0, report.totalExpensePeriod().compareTo(BigDecimal.ZERO));
+        assertEquals(0, report.totalExpenseAccumulated().compareTo(BigDecimal.valueOf(500)));
+        assertEquals(0, report.resultPeriod().compareTo(BigDecimal.valueOf(200)));
+        assertEquals(0, report.resultAccumulated().compareTo(BigDecimal.valueOf(1200)));
+
+        assertThrows(IllegalArgumentException.class, () -> service.generateIncomeStatementReport(
+                LocalDate.of(2026, 4, 1), LocalDate.of(2026, 3, 31)));
+    }
+
+    @Test
     @DisplayName("General ledger carries opening balance and running balance")
     void generalLedgerOpeningAndRunningBalance() {
         post("TXN-2026-000006", LocalDate.of(2026, 1, 15), cash, BigDecimal.valueOf(300), BigDecimal.ZERO,
@@ -193,6 +346,14 @@ class AccountingReportServiceTest {
         assertFalse(service.validateVoucherBalance(unbalanced.getId()));
     }
 
+    private AccountingReportService.TrialBalanceLine trialLine(
+            AccountingReportService.TrialBalanceReport report, String code) {
+        return report.lines().stream()
+                .filter(line -> line.accountCode().equals(code))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Missing trial balance line for " + code));
+    }
+
     private Account saveAccount(String code, String name, AccountType type, Account parent) {
         Account account = new Account(code, name, type);
         account.setBalance(BigDecimal.ZERO);
@@ -206,6 +367,26 @@ class AccountingReportServiceTest {
                              Account creditAccount, BigDecimal creditDebit, BigDecimal creditAmount) {
         Transaction transaction = saveDraft(number, date, debitAccount, debitAmount, debitCredit,
                 creditAccount, creditDebit, creditAmount);
+        transaction.setStatus(TransactionStatus.POSTED);
+        transactionRepository.update(transaction);
+        return transaction;
+    }
+
+    private Transaction postOpening(String number, LocalDate date, String reference,
+                                    Account debitAccount, BigDecimal debitAmount,
+                                    Account creditAccount, BigDecimal creditAmount) {
+        Transaction transaction = new Transaction();
+        transaction.setNumber(number);
+        transaction.setDate(date);
+        transaction.setType("OPENING");
+        transaction.setDescription("Opening balances");
+        transaction.setReference(reference);
+        transaction.setStatus(TransactionStatus.DRAFT);
+        transaction.setTotalDebit(debitAmount);
+        transaction.setTotalCredit(creditAmount);
+        transaction.addEntry(new TransactionEntry(transaction, debitAccount, debitAmount, BigDecimal.ZERO));
+        transaction.addEntry(new TransactionEntry(transaction, creditAccount, BigDecimal.ZERO, creditAmount));
+        transactionRepository.save(transaction);
         transaction.setStatus(TransactionStatus.POSTED);
         transactionRepository.update(transaction);
         return transaction;
