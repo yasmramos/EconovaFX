@@ -37,6 +37,18 @@ public class FinancialReport extends BaseEntity {
     @Column(nullable = false)
     private boolean isFinal;
 
+    public FinancialReport() {
+    }
+
+    public FinancialReport(ReportType reportType, LocalDate startDate, LocalDate endDate, Integer fiscalYear, String generatedData, boolean isFinal) {
+        this.reportType = reportType;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.fiscalYear = fiscalYear;
+        this.generatedData = generatedData;
+        this.isFinal = isFinal;
+    }
+
     // Getters y Setters
     public ReportType getReportType() { return reportType; }
     public void setReportType(ReportType reportType) { this.reportType = reportType; }
