@@ -4,8 +4,10 @@ import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.repository.BusinessUnitRepository;
 import com.econovafx.modules.core.repository.CompanyRepository;
+import com.econovafx.modules.core.repository.DemoDataCleanupRepository;
 import com.econovafx.modules.core.repository.UserRepository;
 import com.econovafx.modules.core.security.PasswordService;
+import io.ebean.annotation.Transactional;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.slf4j.Logger;
@@ -33,20 +35,24 @@ public class DemoDataCleanupService {
     private final BusinessUnitRepository businessUnitRepository;
     private final CompanyService companyService;
     private final PasswordService passwordService;
+    private final DemoDataCleanupRepository cleanupRepository;
 
     @Inject
     public DemoDataCleanupService(CompanyRepository companyRepository,
                                   UserRepository userRepository,
                                   BusinessUnitRepository businessUnitRepository,
                                   CompanyService companyService,
-                                  PasswordService passwordService) {
+                                  PasswordService passwordService,
+                                  DemoDataCleanupRepository cleanupRepository) {
         this.companyRepository = companyRepository;
         this.userRepository = userRepository;
         this.businessUnitRepository = businessUnitRepository;
         this.companyService = companyService;
         this.passwordService = passwordService;
+        this.cleanupRepository = cleanupRepository;
     }
 
+    @Transactional
     public void cleanupIfNeeded() {
         Optional<Company> demoCompany = findDemoCompany();
         if (demoCompany.isEmpty()) {
@@ -78,6 +84,9 @@ public class DemoDataCleanupService {
 
         businessUnitRepository.findAllByCompanyId(company.getId())
                 .forEach(unit -> businessUnitRepository.delete(unit.getId()));
+        cleanupRepository.detachExchangeRatesCreatedBy(admin.getId());
+        cleanupRepository.detachWarehousesManagedBy(admin.getId());
+        cleanupRepository.deleteCompanyAccessLinks(admin.getId(), company.getId());
         userRepository.delete(admin);
         companyService.delete(company.getId());
         logger.info("Removed demo company {} and demo user {}", company.getCode(), admin.getUsername());

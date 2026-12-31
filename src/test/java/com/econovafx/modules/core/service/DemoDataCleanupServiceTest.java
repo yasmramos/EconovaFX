@@ -4,6 +4,7 @@ import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.repository.BusinessUnitRepository;
 import com.econovafx.modules.core.repository.CompanyRepository;
+import com.econovafx.modules.core.repository.DemoDataCleanupRepository;
 import com.econovafx.modules.core.repository.UserRepository;
 import com.econovafx.modules.core.security.PasswordService;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,13 +33,15 @@ class DemoDataCleanupServiceTest {
     private CompanyService companyService;
     @Mock
     private PasswordService passwordService;
+    @Mock
+    private DemoDataCleanupRepository cleanupRepository;
 
     private DemoDataCleanupService service;
 
     @BeforeEach
     void setUp() {
         service = new DemoDataCleanupService(companyRepository, userRepository,
-                businessUnitRepository, companyService, passwordService);
+                businessUnitRepository, companyService, passwordService, cleanupRepository);
     }
 
     @Test
@@ -51,6 +54,9 @@ class DemoDataCleanupServiceTest {
 
         service.cleanupIfNeeded();
 
+        verify(cleanupRepository).detachExchangeRatesCreatedBy(admin.getId());
+        verify(cleanupRepository).detachWarehousesManagedBy(admin.getId());
+        verify(cleanupRepository).deleteCompanyAccessLinks(admin.getId(), 1L);
         verify(userRepository).delete(admin);
         verify(companyService).delete(1L);
     }
@@ -66,6 +72,7 @@ class DemoDataCleanupServiceTest {
 
         service.cleanupIfNeeded();
 
+        verify(cleanupRepository, never()).deleteCompanyAccessLinks(admin.getId(), 1L);
         verify(userRepository, never()).delete(admin);
         verify(companyService, never()).delete(1L);
     }
@@ -80,6 +87,7 @@ class DemoDataCleanupServiceTest {
 
         service.cleanupIfNeeded();
 
+        verify(cleanupRepository, never()).deleteCompanyAccessLinks(admin.getId(), 1L);
         verify(userRepository, never()).delete(admin);
         verify(companyService, never()).delete(1L);
     }
@@ -94,6 +102,7 @@ class DemoDataCleanupServiceTest {
 
     private static User admin(Company company, String username, String email) {
         User user = new User(username, email, "Administrator");
+        user.setId(10L);
         user.setCompany(company);
         user.setPassword("hash");
         return user;
