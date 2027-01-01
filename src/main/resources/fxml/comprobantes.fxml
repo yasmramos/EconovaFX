@@ -74,7 +74,7 @@
     </VBox>
 
     <!-- Summary Cards -->
-    <GridPane hgap="16" vgap="16">
+    <GridPane styleClass="gap-4">
         <columnConstraints>
             <ColumnConstraints percentWidth="25" />
             <ColumnConstraints percentWidth="25" />

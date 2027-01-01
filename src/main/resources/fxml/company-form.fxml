@@ -16,7 +16,7 @@
     </HBox>
 
     <VBox styleClass="dialog-body" spacing="16">
-        <GridPane hgap="12" vgap="12">
+        <GridPane styleClass="gap-3">
             <columnConstraints>
                 <ColumnConstraints percentWidth="30"/>
                 <ColumnConstraints percentWidth="70"/>

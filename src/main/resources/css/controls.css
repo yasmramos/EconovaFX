@@ -78,6 +78,22 @@
 }
 
 /* ---------------------------------------------------------------- variants */
+
+/* The base class every screen shares: styleClass="btn, btn-primary" in FXML and
+   addAll("btn", "btn-primary") in code. It was referenced in 26 files and never
+   defined, so it did nothing. It now carries the geometry the variants used to
+   repeat; the variants below still win for whatever they declare. */
+.btn {
+    -fx-background-insets: 0;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 5 10;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
 .btn-primary,
 .button-primary,
 .button.button-primary {

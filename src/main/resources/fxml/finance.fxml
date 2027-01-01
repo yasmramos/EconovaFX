@@ -16,7 +16,7 @@
     <Separator/>
 
     <!-- Summary Cards -->
-    <GridPane hgap="20" vgap="20">
+    <GridPane styleClass="gap-5">
         <columnConstraints>
             <ColumnConstraints percentWidth="33" />
             <ColumnConstraints percentWidth="33" />

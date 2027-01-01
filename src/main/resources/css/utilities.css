@@ -68,6 +68,7 @@
 .text-warning    { -fx-text-fill: -warning; }
 .text-danger     { -fx-text-fill: -destructive; }
 .text-muted      { -fx-text-fill: -muted-foreground; }
+.text-muted-foreground { -fx-text-fill: -muted-foreground; }
 
 /* =============================================================================
  * 13. UTILITIES - type scale
@@ -89,6 +90,7 @@
 .font-normal   { -fx-font-weight: 400; }
 .font-medium   { -fx-font-weight: 500; }
 .font-semibold { -fx-font-weight: 600; }
+.font-mono     { -fx-font-family: "JetBrains Mono", "Consolas", "Menlo", monospace; }
 .font-bold     { -fx-font-weight: 700; }
 
 /* =============================================================================
