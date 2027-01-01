@@ -15,7 +15,10 @@ import com.econovafx.modules.billing.controller.ThirdPartiesController;
 import com.econovafx.modules.billing.controller.ThirdPartyFormController;
 import com.econovafx.modules.billing.service.ThirdPartyService;
 import com.econovafx.TestDatabaseExtension;
+import com.econovafx.modules.core.config.UserContext;
+import com.econovafx.modules.core.repository.AuditLogRepository;
 import com.econovafx.modules.core.repository.SystemConfigRepository;
+import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.ExportService;
 import com.econovafx.modules.core.service.NotificationService;
 import com.econovafx.modules.core.service.SystemConfigService;
@@ -71,8 +74,10 @@ class SystemSettingsDialogTest {
             Stage stage = null;
             try {
                 SystemSettingsController settings = new SystemSettingsController();
-                settings.systemConfigService =
-                        new SystemConfigService(new SystemConfigRepository(DB.getDefault()));
+                settings.systemConfigService = new SystemConfigService(
+                        new SystemConfigRepository(DB.getDefault()),
+                        new AuditService(new AuditLogRepository(DB.getDefault())),
+                        new UserContext());
                 settings.notificationService = new NotificationService();
                 ViewFactory factory = newFactory(settings);
 

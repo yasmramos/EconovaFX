@@ -1,11 +1,17 @@
 package com.econovafx.modules.core.service;
 
+import com.econovafx.modules.core.config.UserContext;
+import com.econovafx.modules.core.model.AuditLog;
 import com.econovafx.modules.core.model.SystemConfiguration;
+import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.repository.SystemConfigRepository;
 import io.avaje.inject.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -17,10 +23,18 @@ public class SystemConfigService {
 
     private static final Logger logger = LoggerFactory.getLogger(SystemConfigService.class);
 
-    private final SystemConfigRepository repository;
+    /** Entity type the configuration changes are audited under. */
+    static final String AUDIT_ENTITY = "SystemConfiguration";
 
-    public SystemConfigService(SystemConfigRepository repository) {
+    private final SystemConfigRepository repository;
+    private final AuditService auditService;
+    private final UserContext userContext;
+
+    public SystemConfigService(SystemConfigRepository repository, AuditService auditService,
+                               UserContext userContext) {
         this.repository = repository;
+        this.auditService = auditService;
+        this.userContext = userContext;
     }
 
     /**
@@ -44,7 +58,10 @@ public class SystemConfigService {
     public SystemConfiguration saveConfig(SystemConfiguration config) {
         logger.info("Guardando configuración del sistema");
         validateConfig(config);
-        return repository.save(config);
+        SystemConfiguration previous = repository.getCurrent().orElse(null);
+        SystemConfiguration saved = repository.save(config);
+        auditChange(previous, saved, "Cambio de configuración del sistema");
+        return saved;
     }
 
     /**
@@ -147,12 +164,106 @@ public class SystemConfigService {
      */
     public SystemConfiguration resetToDefaults() {
         logger.warn("Reiniciando configuración del sistema a valores por defecto");
-        Optional<SystemConfiguration> existing = repository.getCurrent();
-        if (existing.isPresent()) {
-            // Eliminar la existente (soft delete o hard delete según implementación)
-            // Por ahora, simplemente creamos una nueva si no hay mecanismo de delete
-            logger.info("Configuración existente será reemplazada");
+        SystemConfiguration previous = repository.getCurrent().orElse(null);
+        SystemConfiguration defaults = repository.resetToDefaults();
+        auditChange(previous, defaults, "Configuración del sistema reiniciada a valores por defecto");
+        return defaults;
+    }
+
+    /**
+     * Records the fields the save actually changed in the audit trail. The entity
+     * data, the backup destination and the session policy leave no other trace,
+     * and Resolution 340 asks for a history of who changed them.
+     */
+    private void auditChange(SystemConfiguration before, SystemConfiguration after, String description) {
+        Map<String, Object> oldValues = new LinkedHashMap<>();
+        Map<String, Object> newValues = new LinkedHashMap<>();
+
+        change(oldValues, newValues, "entityName",
+                before == null ? null : before.getEntityName(), after.getEntityName());
+        change(oldValues, newValues, "entityNIF",
+                before == null ? null : before.getEntityNIF(), after.getEntityNIF());
+        change(oldValues, newValues, "baseCurrency",
+                before == null ? null : before.getBaseCurrency(), after.getBaseCurrency());
+        change(oldValues, newValues, "fiscalYearStartMonth",
+                before == null ? null : before.getFiscalYearStartMonth(), after.getFiscalYearStartMonth());
+        change(oldValues, newValues, "fiscalYearEndMonth",
+                before == null ? null : before.getFiscalYearEndMonth(), after.getFiscalYearEndMonth());
+        change(oldValues, newValues, "regimeType",
+                before == null ? null : before.getRegimeType(), after.getRegimeType());
+        change(oldValues, newValues, "inventoryValuationMethod",
+                before == null ? null : before.getInventoryValuationMethod(),
+                after.getInventoryValuationMethod());
+        change(oldValues, newValues, "allowNegativeInventory",
+                before == null ? null : before.getAllowNegativeInventory(), after.getAllowNegativeInventory());
+        change(oldValues, newValues, "autoBackupEnabled",
+                before == null ? null : before.getAutoBackupEnabled(), after.getAutoBackupEnabled());
+        change(oldValues, newValues, "backupPath",
+                before == null ? null : before.getBackupPath(), after.getBackupPath());
+        change(oldValues, newValues, "backupFrequencyDays",
+                before == null ? null : before.getBackupFrequencyDays(), after.getBackupFrequencyDays());
+        change(oldValues, newValues, "passwordMinLength",
+                before == null ? null : before.getPasswordMinLength(), after.getPasswordMinLength());
+        change(oldValues, newValues, "passwordExpirationDays",
+                before == null ? null : before.getPasswordExpirationDays(), after.getPasswordExpirationDays());
+        change(oldValues, newValues, "maxLoginAttempts",
+                before == null ? null : before.getMaxLoginAttempts(), after.getMaxLoginAttempts());
+        change(oldValues, newValues, "sessionTimeoutMinutes",
+                before == null ? null : before.getSessionTimeoutMinutes(), after.getSessionTimeoutMinutes());
+        change(oldValues, newValues, "auditEnabled",
+                before == null ? null : before.getAuditEnabled(), after.getAuditEnabled());
+        change(oldValues, newValues, "auditRetentionYears",
+                before == null ? null : before.getAuditRetentionYears(), after.getAuditRetentionYears());
+        change(oldValues, newValues, "locale",
+                before == null ? null : before.getLocale(), after.getLocale());
+        change(oldValues, newValues, "timeZone",
+                before == null ? null : before.getTimeZone(), after.getTimeZone());
+
+        if (newValues.isEmpty()) {
+            return;
         }
-        return repository.initializeDefaults();
+
+        try {
+            auditService.logWithValues(username(), AuditLog.OperationType.CONFIG_CHANGE, AUDIT_ENTITY,
+                    after.getId(), description, toJson(oldValues), toJson(newValues));
+        } catch (RuntimeException failure) {
+            // The row is already stored. A broken audit trail is a problem worth
+            // logging, but it must not report the saved configuration as failed.
+            logger.error("No se pudo registrar el cambio de configuración en auditoría", failure);
+        }
+    }
+
+    private static void change(Map<String, Object> oldValues, Map<String, Object> newValues,
+                               String field, Object before, Object after) {
+        if (Objects.equals(before, after)) {
+            return;
+        }
+        oldValues.put(field, before);
+        newValues.put(field, after);
+    }
+
+    private static String toJson(Map<String, Object> values) {
+        StringBuilder json = new StringBuilder("{");
+        values.forEach((field, value) -> {
+            if (json.length() > 1) {
+                json.append(',');
+            }
+            json.append('"').append(field).append("\":");
+            if (value == null) {
+                json.append("null");
+            } else if (value instanceof Number || value instanceof Boolean) {
+                json.append(value);
+            } else {
+                json.append('"')
+                        .append(String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\""))
+                        .append('"');
+            }
+        });
+        return json.append('}').toString();
+    }
+
+    private String username() {
+        User user = userContext.getCurrentUser();
+        return user == null ? "system" : user.getUsername();
     }
 }

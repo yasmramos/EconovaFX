@@ -1,8 +1,11 @@
 package com.econovafx.modules.core.service;
 
+import com.econovafx.modules.core.config.UserContext;
 import com.econovafx.modules.core.model.SystemConfiguration;
 import com.econovafx.modules.core.service.SystemConfigService;
+import com.econovafx.modules.core.repository.AuditLogRepository;
 import com.econovafx.modules.core.repository.SystemConfigRepository;
+import io.ebean.DB;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +33,8 @@ class SystemConfigServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new SystemConfigService(repository);
+        service = new SystemConfigService(repository,
+                new AuditService(new AuditLogRepository(DB.getDefault())), new UserContext());
     }
 
     @Test
@@ -290,7 +294,7 @@ class SystemConfigServiceTest {
         defaultConfig.setEntityName("Entidad Demo");
         
         when(repository.getCurrent()).thenReturn(Optional.of(new SystemConfiguration()));
-        when(repository.initializeDefaults()).thenReturn(defaultConfig);
+        when(repository.resetToDefaults()).thenReturn(defaultConfig);
 
         // Act
         SystemConfiguration result = service.resetToDefaults();
@@ -298,6 +302,6 @@ class SystemConfigServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals("Entidad Demo", result.getEntityName());
-        verify(repository, times(1)).initializeDefaults();
+        verify(repository, times(1)).resetToDefaults();
     }
 }
