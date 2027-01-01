@@ -26,6 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL production database support
 
 ### Changed
+- System settings are persisted: the screen reads the stored
+  `system_configuration` row and "Guardar Cambios" writes it back through
+  `SystemConfigService`. It used to show hardcoded demo values (entity name,
+  NIF, backup path) and only raise a banner, so the configuration the rest of
+  the app reads - payroll rates, receivables accounts, the backup scheduler -
+  never changed. The security panel now exposes the real password/session/audit
+  settings, the backup panel gained the frequency, the logo path is stored, and
+  the valuation combo offers only the methods the service accepts.
 - System settings now open as an in-app modal over the shell (`ModernDialog`)
   instead of a separate window, and its header closes that modal. The category
   panel scrolls inside the dialog instead of spilling past the navigation rail.

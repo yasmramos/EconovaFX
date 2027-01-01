@@ -1,6 +1,10 @@
-package com.econovafx;
+package com.econovafx.modules.core.ui.controller;
 
-import com.econovafx.modules.core.ui.controller.SystemSettingsController;
+import com.econovafx.TestDatabaseExtension;
+import com.econovafx.modules.core.repository.SystemConfigRepository;
+import com.econovafx.modules.core.service.NotificationService;
+import com.econovafx.modules.core.service.SystemConfigService;
+import io.ebean.DB;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -8,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -15,7 +20,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Smoke test: verifies system-settings.fxml loads and that initialize() does not
@@ -32,13 +36,22 @@ class SystemSettingsFxmlSmokeTest {
         AtomicReference<Throwable> failure = new AtomicReference<>();
 
         Runnable body = () -> {
+            // Keep the toolkit alive after the stage closes, so another FX test
+            // class in this JVM can still reuse it.
+            Platform.setImplicitExit(false);
             try {
                 FXMLLoader loader = new FXMLLoader(
                     SystemSettingsFxmlSmokeTest.class.getResource(
                         "/com/econovafx/ui/view/system-settings.fxml"));
                 // Mirror ViewFactory: the FXML declares fx:controller, so the
                 // instance is supplied through a controller factory.
-                loader.setControllerFactory(cls -> new SystemSettingsController());
+                loader.setControllerFactory(cls -> {
+                    SystemSettingsController controller = new SystemSettingsController();
+                    controller.systemConfigService =
+                            new SystemConfigService(new SystemConfigRepository(DB.getDefault()));
+                    controller.notificationService = new NotificationService();
+                    return controller;
+                });
                 Parent root = loader.load();
 
                 assertNotNull(root, "FXML root should not be null");
@@ -63,10 +76,8 @@ class SystemSettingsFxmlSmokeTest {
 
         // Another FX test in the same JVM may already have started the toolkit;
         // Platform.startup then throws IllegalStateException, so reuse it instead.
-        boolean startedHere = false;
         try {
             Platform.startup(body);
-            startedHere = true;
         } catch (IllegalStateException alreadyRunning) {
             Platform.runLater(body);
         }
@@ -74,9 +85,6 @@ class SystemSettingsFxmlSmokeTest {
         assertTrue(latch.await(60, TimeUnit.SECONDS), "FXML load timed out");
         if (failure.get() != null) {
             throw new AssertionError("system-settings.fxml failed to load", failure.get());
-        }
-        if (startedHere) {
-            Platform.exit();
         }
     }
 }
