@@ -354,6 +354,7 @@
                         excluded from the default unit run. Run them with:
                         mvn test -Pvisual-tests -->
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
+                        <exclude>**/WorkspaceContentFillTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>

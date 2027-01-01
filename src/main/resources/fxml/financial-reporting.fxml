@@ -249,7 +249,7 @@
                 <Label fx:id="consolidationStatusLabel" styleClass="text-slate-500" wrapText="true"/>
 
                 <Label text="Traza de auditoría de eliminaciones:" styleClass="text-slate-700"/>
-                <TableView fx:id="eliminationsTable" prefHeight="180">
+                <TableView fx:id="eliminationsTable" prefHeight="180" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colElimType" text="Tipo" prefWidth="200"/>
                         <TableColumn fx:id="colElimDescription" text="Descripción" prefWidth="300"/>

@@ -44,7 +44,7 @@
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
         <Label text="Closures History" styleClass="text-lg, font-semibold, text-slate-700"/>
 
-        <TableView fx:id="closuresTable" prefHeight="300">
+        <TableView fx:id="closuresTable" prefHeight="300" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colTipo" text="Type" prefWidth="150"/>
                 <TableColumn fx:id="colPeriodo" text="Period" prefWidth="200"/>

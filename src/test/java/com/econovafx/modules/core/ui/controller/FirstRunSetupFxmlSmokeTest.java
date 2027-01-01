@@ -25,7 +25,7 @@ class FirstRunSetupFxmlSmokeTest {
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicReference<Parent> root = new AtomicReference<>();
 
-        Platform.startup(() -> {
+        Runnable body = () -> {
             try {
                 FXMLLoader loader = new FXMLLoader(
                         getClass().getResource("/fxml/first-run-setup.fxml"));
@@ -36,7 +36,15 @@ class FirstRunSetupFxmlSmokeTest {
             } finally {
                 latch.countDown();
             }
-        });
+        };
+
+        // Another FX test in the same JVM may already have started the toolkit;
+        // Platform.startup then throws IllegalStateException, so reuse it instead.
+        try {
+            Platform.startup(body);
+        } catch (IllegalStateException alreadyRunning) {
+            Platform.runLater(body);
+        }
 
         assertTrue(latch.await(20, TimeUnit.SECONDS), "FXML load timed out");
         assertNull(failure.get(), () -> "FXML load failed: " + failure.get());

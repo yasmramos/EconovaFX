@@ -41,7 +41,7 @@
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
         <Label text="Fixed Assets List" styleClass="text-lg, font-semibold, text-slate-700"/>
 
-        <TableView fx:id="assetTable" prefHeight="400">
+        <TableView fx:id="assetTable" prefHeight="400" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colCode" text="Code" prefWidth="80"/>
                 <TableColumn fx:id="colName" text="Asset Name" prefWidth="200"/>

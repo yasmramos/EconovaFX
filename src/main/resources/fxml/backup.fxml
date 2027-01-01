@@ -60,7 +60,7 @@
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
         <Label text="Recent Backups" styleClass="text-lg, font-semibold, text-slate-700"/>
 
-        <TableView fx:id="backupTable" prefHeight="200">
+        <TableView fx:id="backupTable" prefHeight="200" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colDate" text="Date" prefWidth="150"/>
                 <TableColumn fx:id="colType" text="Type" prefWidth="100"/>
