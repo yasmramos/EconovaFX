@@ -1,77 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.econovafx.modules.core.ui.controller.BackupController"
-      fx:id="contentArea"
-      spacing="20"
-      styleClass="bg-gray-50, p-6">
+      spacing="20">
 
-    <Label text="Backup and Restore" styleClass="text-2xl, font-bold, text-slate-800"><graphic><FontIcon iconLiteral="mdi2b-backup-restore" iconSize="24"/></graphic></Label>
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
+        <FontIcon iconLiteral="mdi2b-backup-restore" iconSize="22" styleClass="icon-brand-ink"/>
+        <Label text="Copias de Seguridad" styleClass="page-title"/>
+        <Label text="Cree y restaure copias de la base de datos de la empresa activa" styleClass="page-subtitle"/>
+        <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
 
-    <Separator/>
-
-    <!-- Backup Options -->
-    <VBox styleClass="card, bg-white, p-6" spacing="15">
-        <Label text="Create Backup" styleClass="text-lg, font-semibold, text-slate-700"/>
-        
+    <!-- Create -->
+    <VBox styleClass="card, p-6" spacing="12">
+        <Label text="Crear una copia" styleClass="text-lg, font-semibold"/>
+        <Label text="Se guarda un volcado SQL completo de la empresa activa en el directorio configurado en Ajustes de la App." wrapText="true" styleClass="text-muted-foreground"/>
         <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Destino:"/>
+            <Label fx:id="destinationLabel" styleClass="font-mono"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnRefresh" onAction="#handleRefresh" styleClass="btn, btn-secondary" contentDisplay="LEFT">
+                <text>Actualizar</text>
+                <graphic><FontIcon iconLiteral="mdi2r-refresh" iconSize="18"/></graphic>
+            </Button>
             <Button fx:id="btnBackupNow" onAction="#handleBackupNow" styleClass="btn, btn-primary" contentDisplay="LEFT">
-                <text>Backup Now</text>
+                <text>Crear copia ahora</text>
                 <graphic><FontIcon iconLiteral="mdi2c-content-save" iconSize="18"/></graphic>
             </Button>
-            <CheckBox fx:id="chkIncludeLogs" text="Include Logs"/>
-            <CheckBox fx:id="chkCompress" text="Compress Backup" selected="true"/>
-        </HBox>
-        
-        <Label text="Backup Location:" styleClass="text-sm, text-slate-600"/>
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <TextField fx:id="txtBackupPath" prefWidth="400" text="/backups/econovafx"/>
-            <Button fx:id="btnBrowse" onAction="#handleBrowse" styleClass="btn, btn-secondary">
-                <text>Browse</text>
-            </Button>
         </HBox>
     </VBox>
 
-    <!-- Restore Options -->
-    <VBox styleClass="card, bg-white, p-6" spacing="15">
-        <Label text="Restore from Backup" styleClass="text-lg, font-semibold, text-slate-700"/>
-        
+    <!-- Restore -->
+    <VBox styleClass="card, p-6" spacing="12">
+        <Label text="Restaurar" styleClass="text-lg, font-semibold"/>
+        <Label text="La restauración reemplaza los datos actuales de la empresa activa. Cree una copia antes de continuar."
+               wrapText="true" styleClass="text-danger"/>
         <HBox spacing="10" alignment="CENTER_LEFT">
-            <Button fx:id="btnRestore" onAction="#handleRestore" styleClass="btn, btn-warning" contentDisplay="LEFT">
-                <text>Restore Backup</text>
+            <Button fx:id="btnRestoreSelected" onAction="#handleRestoreSelected" styleClass="btn, btn-warning" contentDisplay="LEFT">
+                <text>Restaurar la copia seleccionada</text>
                 <graphic><FontIcon iconLiteral="mdi2r-replay" iconSize="18"/></graphic>
             </Button>
-            <TextField fx:id="txtRestorePath" prefWidth="400" promptText="Select backup file..."/>
-            <Button fx:id="btnSelectFile" onAction="#handleSelectFile" styleClass="btn, btn-secondary">
-                <text>Select File</text>
+            <Button fx:id="btnRestoreFile" onAction="#handleRestoreFile" styleClass="btn, btn-secondary" contentDisplay="LEFT">
+                <text>Restaurar desde un archivo…</text>
+                <graphic><FontIcon iconLiteral="mdi2f-file-document" iconSize="18"/></graphic>
             </Button>
         </HBox>
-        
-        <Label text="Warning: Restoring a backup will overwrite current data. Make sure to create a backup first." 
-               styleClass="text-sm, text-red-600" wrapText="true"/>
     </VBox>
 
-    <!-- Backup History -->
-    <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
-        <Label text="Recent Backups" styleClass="text-lg, font-semibold, text-slate-700"/>
-
-        <TableView fx:id="backupTable" prefHeight="200" VBox.vgrow="ALWAYS">
+    <!-- History -->
+    <VBox styleClass="card, p-6" spacing="12" VBox.vgrow="ALWAYS">
+        <Label text="Copias disponibles" styleClass="text-lg, font-semibold"/>
+        <TableView fx:id="backupTable" VBox.vgrow="ALWAYS" prefHeight="220">
             <columns>
-                <TableColumn fx:id="colDate" text="Date" prefWidth="150"/>
-                <TableColumn fx:id="colType" text="Type" prefWidth="100"/>
-                <TableColumn fx:id="colSize" text="Size" prefWidth="80"/>
-                <TableColumn fx:id="colLocation" text="Location" prefWidth="300"/>
-                <TableColumn fx:id="colStatus" text="Status" prefWidth="100"/>
+                <TableColumn fx:id="colDate" text="Fecha" prefWidth="160"/>
+                <TableColumn fx:id="colSize" text="Tamaño" prefWidth="110"/>
+                <TableColumn fx:id="colLocation" text="Archivo" prefWidth="520"/>
             </columns>
         </TableView>
     </VBox>
 
-    <padding>
-        <Insets bottom="20" left="20" right="20" top="20"/>
-    </padding>
+    <!-- Status bar -->
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="statusLabel" text="Listo"/>
+    </HBox>
 </VBox>

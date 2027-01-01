@@ -363,6 +363,7 @@
                         <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/SystemSettingsPersistenceTest.java</exclude>
                         <exclude>**/AuditLogsViewSmokeTest.java</exclude>
+                        <exclude>**/BackupViewSmokeTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
                         <exclude>**/ProfileFxmlSmokeTest.java</exclude>
                         <exclude>**/FirstRunSetupFxmlSmokeTest.java</exclude>

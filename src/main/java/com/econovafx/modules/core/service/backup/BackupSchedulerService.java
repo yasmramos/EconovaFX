@@ -180,7 +180,8 @@ public class BackupSchedulerService {
                     
                     if (customBackupPath != null && !customBackupPath.trim().isEmpty()) {
                         // Usar ruta personalizada de la configuración
-                        backupFilePath = performBackupWithPath(customBackupPath, company.getId());
+                        backupFilePath = tenantBackupService.backupCurrentTenant(
+                                Paths.get(customBackupPath));
                     } else {
                         // Usar ruta por defecto del TenantBackupService
                         backupFilePath = tenantBackupService.backupCurrentTenant();
@@ -203,37 +204,6 @@ public class BackupSchedulerService {
         } catch (Exception e) {
             log.error("Error general en el backup automático: {}", e.getMessage(), e);
         }
-    }
-    
-    /**
-     * Realiza un backup usando una ruta personalizada.
-     */
-    private String performBackupWithPath(String customPath, Long companyId) throws IOException, SQLException {
-        // Crear directorio si no existe
-        Path backupDir = Paths.get(customPath);
-        if (!java.nio.file.Files.exists(backupDir)) {
-            java.nio.file.Files.createDirectories(backupDir);
-            log.debug("Directorio de backup creado: {}", backupDir);
-        }
-        
-        // El TenantBackupService usa su propio BACKUP_DIR hardcodeado
-        // Para usar una ruta custom, necesitamos modificar temporalmente
-        // o crear un método alternativo. Por simplicidad, usamos el método
-        // existente y luego movemos el archivo si es necesario.
-        
-        String originalBackupPath = tenantBackupService.backupCurrentTenant();
-        
-        // Mover el archivo a la ruta personalizada si es diferente
-        Path originalPath = Paths.get(originalBackupPath);
-        Path newPath = backupDir.resolve(originalPath.getFileName());
-        
-        if (!backupDir.equals(originalPath.getParent())) {
-            java.nio.file.Files.move(originalPath, newPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            log.debug("Backup movido de {} a {}", originalPath, newPath);
-            return newPath.toString();
-        }
-        
-        return originalBackupPath;
     }
     
     /**
