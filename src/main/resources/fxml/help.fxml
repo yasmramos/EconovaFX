@@ -1,110 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.econovafx.modules.core.ui.controller.HelpController"
-      fx:id="contentArea"
-      spacing="20"
-      styleClass="bg-gray-50, p-6">
+      spacing="20">
 
-    <Label text="Help Center" styleClass="text-2xl, font-bold, text-slate-800"><graphic><FontIcon iconLiteral="mdi2h-help-circle" iconSize="24"/></graphic></Label>
-
-    <Separator/>
-
-    <!-- Search -->
-    <HBox spacing="10" alignment="CENTER_LEFT">
-        <TextField fx:id="txtSearch" prefWidth="400" promptText="Search for help topics..."/>
-        <Button fx:id="btnSearch" onAction="#handleSearch" styleClass="btn, btn-primary" contentDisplay="LEFT">
-            <text>Search</text>
-            <graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="18"/></graphic>
-        </Button>
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
+        <FontIcon iconLiteral="mdi2h-help-circle" iconSize="22" styleClass="icon-brand-ink"/>
+        <Label text="Ayuda" styleClass="page-title"/>
+        <Label text="Versión, ubicación de sus datos y qué hace cada módulo" styleClass="page-subtitle"/>
+        <Region HBox.hgrow="ALWAYS"/>
     </HBox>
 
-    <!-- Quick Links -->
-    <VBox styleClass="card, bg-white, p-6" spacing="15">
-        <Label text="Quick Links" styleClass="text-lg, font-semibold, text-slate-700"/>
-        
-        <GridPane hgap="20" vgap="15">
-            <columnConstraints>
-                <ColumnConstraints percentWidth="33"/>
-                <ColumnConstraints percentWidth="33"/>
-                <ColumnConstraints percentWidth="34"/>
-            </columnConstraints>
-            
-            <VBox spacing="10" GridPane.columnIndex="0">
-                <Hyperlink fx:id="linkUserGuide" onAction="#handleUserGuide" text="User Guide">
-                    <graphic><FontIcon iconLiteral="mdi2b-book-open" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkVideoTutorials" onAction="#handleVideoTutorials" text="Video Tutorials">
-                    <graphic><FontIcon iconLiteral="mdi2y-youtube" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkFAQ" onAction="#handleFAQ" text="Frequently Asked Questions">
-                    <graphic><FontIcon iconLiteral="mdi2h-help-circle-outline" iconSize="18"/></graphic>
-                </Hyperlink>
-            </VBox>
-            
-            <VBox spacing="10" GridPane.columnIndex="1">
-                <Hyperlink fx:id="linkKeyboardShortcuts" onAction="#handleKeyboardShortcuts" text="Keyboard Shortcuts">
-                    <graphic><FontIcon iconLiteral="mdi2k-keyboard" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkReleaseNotes" onAction="#handleReleaseNotes" text="Release Notes">
-                    <graphic><FontIcon iconLiteral="mdi2n-newspaper" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkContactSupport" onAction="#handleContactSupport" text="Contact Support">
-                    <graphic><FontIcon iconLiteral="mdi2e-email-outline" iconSize="18"/></graphic>
-                </Hyperlink>
-            </VBox>
-            
-            <VBox spacing="10" GridPane.columnIndex="2">
-                <Hyperlink fx:id="linkCommunityForum" onAction="#handleCommunityForum" text="Community Forum">
-                    <graphic><FontIcon iconLiteral="mdi2a-account-group" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkAPIReference" onAction="#handleAPIReference" text="API Reference">
-                    <graphic><FontIcon iconLiteral="mdi2c-code-braces" iconSize="18"/></graphic>
-                </Hyperlink>
-                <Hyperlink fx:id="linkReportBug" onAction="#handleReportBug" text="Report a Bug">
-                    <graphic><FontIcon iconLiteral="mdi2b-bug" iconSize="18"/></graphic>
-                </Hyperlink>
-            </VBox>
-        </GridPane>
+    <!-- Application -->
+    <VBox styleClass="card, p-6" spacing="10">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <FontIcon iconLiteral="mdi2i-information-outline" iconSize="20" styleClass="icon-info"/>
+            <Label fx:id="appNameLabel" text="EconovaFX" styleClass="text-lg, font-semibold"/>
+            <Label fx:id="versionLabel" text="Versión"/>
+        </HBox>
+        <Label fx:id="runtimeLabel" text="Java" styleClass="text-muted-foreground"/>
     </VBox>
 
-    <!-- Help Topics -->
-    <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
-        <Label text="Common Topics" styleClass="text-lg, font-semibold, text-slate-700"/>
+    <!-- Where the data lives -->
+    <VBox styleClass="card, p-6" spacing="12">
+        <Label text="Dónde están sus datos" styleClass="text-lg, font-semibold"/>
+        <GridPane hgap="16" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="150" prefWidth="150"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Base de datos" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <Label fx:id="databaseLabel" GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="font-mono"/>
+            <Label text="Copias de seguridad" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <Label fx:id="backupLabel" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="font-mono"/>
+            <Label text="Registros" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <Label fx:id="logsLabel" GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="font-mono"/>
+        </GridPane>
+        <Label text="La carpeta de copias se cambia en Ajustes de la App. La de registros la fija el archivo de configuración del registro."
+               wrapText="true" styleClass="text-muted-foreground"/>
+    </VBox>
 
+    <!-- Diagnostics -->
+    <VBox styleClass="card, p-6" spacing="12">
+        <Label text="Diagnóstico" styleClass="text-lg, font-semibold"/>
+        <Label text="Copie este bloque en un reporte de soporte: dice qué versión usa y dónde están sus archivos, sin incluir datos contables."
+               wrapText="true" styleClass="text-muted-foreground"/>
+        <TextArea fx:id="diagnosticsArea" editable="false" prefRowCount="7" wrapText="false" styleClass="font-mono"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button fx:id="btnCopyDiagnostics" onAction="#handleCopyDiagnostics" styleClass="btn, btn-primary" contentDisplay="LEFT">
+                <text>Copiar diagnóstico</text>
+                <graphic><FontIcon iconLiteral="mdi2c-content-copy" iconSize="18"/></graphic>
+            </Button>
+            <Button fx:id="btnCopyPaths" onAction="#handleCopyPaths" styleClass="btn, btn-secondary" contentDisplay="LEFT">
+                <text>Copiar rutas</text>
+                <graphic><FontIcon iconLiteral="mdi2f-folder-outline" iconSize="18"/></graphic>
+            </Button>
+            <Label fx:id="statusLabel" text=""/>
+        </HBox>
+    </VBox>
+
+    <!-- Modules -->
+    <VBox styleClass="card, p-6" spacing="12" VBox.vgrow="ALWAYS">
+        <Label text="Módulos" styleClass="text-lg, font-semibold"/>
         <Accordion fx:id="helpAccordion">
             <panes>
-                <TitledPane text="Getting Started" expanded="true">
-                    <VBox spacing="10">
-                        <Label text="- Creating your first transaction"/>
-                        <Label text="- Setting up your chart of accounts"/>
-                        <Label text="- Configuring users and permissions"/>
+                <TitledPane text="Contabilidad" expanded="true">
+                    <VBox spacing="6">
+                        <Label text="Comprobantes, cuentas y clasificador, terceros, períodos y cierres." wrapText="true"/>
+                        <Label text="Cada comprobante se postea contra el mayor y alimenta el balance de comprobación." wrapText="true"/>
                     </VBox>
                 </TitledPane>
-                <TitledPane text="Accounting Operations">
-                    <VBox spacing="10">
-                        <Label text="- Recording journal entries"/>
-                        <Label text="- Managing accounting periods"/>
-                        <Label text="- Running financial reports"/>
+                <TitledPane text="Bancos y Caja">
+                    <VBox spacing="6">
+                        <Label text="Movimientos de banco y caja, y conciliación bancaria contra el saldo en libros." wrapText="true"/>
                     </VBox>
                 </TitledPane>
-                <TitledPane text="System Administration">
-                    <VBox spacing="10">
-                        <Label text="- Backup and restore procedures"/>
-                        <Label text="- User management"/>
-                        <Label text="- System configuration"/>
+                <TitledPane text="Inventario">
+                    <VBox spacing="6">
+                        <Label text="Productos, almacenes y costo promedio de las existencias." wrapText="true"/>
+                    </VBox>
+                </TitledPane>
+                <TitledPane text="Finanzas y reportes">
+                    <VBox spacing="6">
+                        <Label text="Estados financieros, balance de comprobación, libro mayor y consolidación entre empresas." wrapText="true"/>
+                    </VBox>
+                </TitledPane>
+                <TitledPane text="Nóminas y activos fijos">
+                    <VBox spacing="6">
+                        <Label text="El cálculo de nómina y la depreciación están en los servicios del sistema; su pantalla todavía no está publicada." wrapText="true"/>
+                    </VBox>
+                </TitledPane>
+                <TitledPane text="Seguridad y sistema">
+                    <VBox spacing="6">
+                        <Label text="Usuarios y roles, auditoría de operaciones, ajustes, copias de seguridad y tasas de cambio." wrapText="true"/>
                     </VBox>
                 </TitledPane>
             </panes>
         </Accordion>
     </VBox>
-
-    <padding>
-        <Insets bottom="20" left="20" right="20" top="20"/>
-    </padding>
 </VBox>

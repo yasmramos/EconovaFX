@@ -22,6 +22,7 @@ import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
 import com.econovafx.modules.core.ui.controller.AuditLogsController;
 import com.econovafx.modules.core.ui.controller.BackupController;
+import com.econovafx.modules.core.ui.controller.HelpController;
 import com.econovafx.modules.core.ui.controller.ProfileController;
 import com.econovafx.modules.core.ui.controller.SystemSettingsController;
 import com.econovafx.modules.core.ui.controller.UserFormController;
@@ -82,6 +83,7 @@ public class ViewFactory {
     private final ProfileController profileController;
     private final AuditLogsController auditLogsController;
     private final BackupController backupController;
+    private final HelpController helpController;
     private final AccountService accountService;
     private final ThirdPartyService thirdPartyService;
     private final TransactionService transactionService;
@@ -125,6 +127,7 @@ public class ViewFactory {
                       ProfileController profileController,
                       AuditLogsController auditLogsController,
                       BackupController backupController,
+                      HelpController helpController,
                       AccountService accountService,
                       ThirdPartyService thirdPartyService,
                       TransactionService transactionService,
@@ -154,6 +157,7 @@ public class ViewFactory {
         this.profileController = profileController;
         this.auditLogsController = auditLogsController;
         this.backupController = backupController;
+        this.helpController = helpController;
         this.accountService = accountService;
         this.thirdPartyService = thirdPartyService;
         this.transactionService = transactionService;
@@ -364,6 +368,18 @@ public class ViewFactory {
         } catch (IOException e) {
             logger.error("Error loading backup view", e);
             throw new RuntimeException("Failed to load backup view", e);
+        }
+    }
+
+    public Node createHelpView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/help.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> helpController);
+            return loader.load();
+        } catch (IOException e) {
+            logger.error("Error loading help view", e);
+            throw new RuntimeException("Failed to load help view", e);
         }
     }
 

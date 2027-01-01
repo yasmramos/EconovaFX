@@ -613,7 +613,9 @@ public class MainViewController implements Initializable {
     private void showHelp() {
         logger.debug("Showing help");
         setActiveButton(btnHelp);
-        updateStatus("Ayuda - Próximamente");
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createHelpView());
+        updateStatus("Ayuda");
     }
 
     @FXML

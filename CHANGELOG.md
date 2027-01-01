@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Ayuda** in the sidebar now opens a real page instead of a wall of dead links.
+  It used to offer eight hyperlinks - user guide, video tutorials, community forum,
+  API reference, bug tracker, a support phone number - and every one of them only
+  opened an alert saying "opening ...". Nothing behind them exists. The page now
+  reports what a user of an installed app actually needs: version, Java and platform,
+  where the database, the backups and the logs live, a one-click diagnostic block for
+  support requests (no accounting data in it), and an accordion that says what each
+  module does.
 - **Copias de Seguridad** in the sidebar now opens a working page instead of
   repainting the status label. "Crear copia ahora" runs the same
   `TenantBackupService` the scheduler uses, the history table lists the tenant's
@@ -68,6 +76,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test count from 268 to 385+ tests
 
 ### Fixed
+- `pom.xml` declared `maven.compiler.release` as 27 while the compiler plugin pins
+  `<release>25</release>`; the property was dead and, if the plugin config were ever
+  removed, it would ask for a JDK that does not exist here. It now says 25.
+- `HelpFxmlTest` pins the page and fails if any of the dead links returns;
+  `HelpViewSmokeTest` checks the labels and the diagnostic block carry the running
+  environment instead of staying blank.
 - `TenantBackupService` gained `backupCurrentTenant(Path)` and `listBackups(Path, Long)`
   overloads, so a configured backup directory is honoured. `BackupSchedulerService`
   used to dump into the default directory and then move the file; it now writes
