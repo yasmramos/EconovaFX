@@ -14,7 +14,6 @@
         <FontIcon iconLiteral="mdi2t-tree-outline" iconSize="22" styleClass="icon-brand-ink"/>
         <Label text="Clasificador de Cuentas" styleClass="page-title"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <TextField fx:id="txtBuscar" prefWidth="250" promptText="Buscar cuenta..." styleClass="rounded-md"/>
         <Button fx:id="btnNuevo" graphicTextGap="8" onAction="#handleNuevo" styleClass="btn, btn-primary" contentDisplay="LEFT">
             <text>Nueva Clasificación</text>
             <graphic><FontIcon iconLiteral="mdi2p-plus-circle" iconSize="18"/></graphic>
@@ -29,9 +28,15 @@
         </Button>
     </HBox>
 
-    <!-- Classifications Tree -->
+    <!-- Classifications Tree. The search sits with the tree it filters: in the
+         header row it pushed the title and the three actions past the workspace
+         width, and every one of them came out ellipsized. -->
     <VBox styleClass="card, p-6" spacing="15" VBox.vgrow="ALWAYS">
-        <Label text="Jerarquía de Clasificaciones" styleClass="section-title"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Jerarquía de Clasificaciones" styleClass="section-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="txtBuscar" prefWidth="250" promptText="Buscar cuenta..." styleClass="rounded-md"/>
+        </HBox>
         <TreeView fx:id="classTree" VBox.vgrow="ALWAYS"/>
     </VBox>
 

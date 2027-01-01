@@ -357,6 +357,7 @@
                         <exclude>**/WorkspaceContentFillTest.java</exclude>
                         <exclude>**/ControlInteriorTest.java</exclude>
                         <exclude>**/FilterBarLayoutTest.java</exclude>
+                        <exclude>**/PageFitTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/SystemSettingsPersistenceTest.java</exclude>
@@ -737,6 +738,7 @@
                                 <list>javafx.scene.layout.AnchorPane</list>
                                 <list>javafx.scene.layout.BorderPane</list>
                                 <list>javafx.scene.layout.ColumnConstraints</list>
+                                <list>javafx.scene.layout.FlowPane</list>
                                 <list>javafx.scene.layout.GridPane</list>
                                 <list>javafx.scene.layout.HBox</list>
                                 <list>javafx.scene.layout.Region</list>
@@ -744,6 +746,9 @@
                                 <list>javafx.scene.layout.StackPane</list>
                                 <list>javafx.scene.layout.VBox</list>
                                 <list>javafx.scene.shape.SVGPath</list>
+                                <!-- <Font name="System Bold" size="18"/> in the inventory
+                                dialogs: FXMLLoader calls new Font(String, double). -->
+                                <list>javafx.scene.text.Font</list>
                                 <list>javafx.scene.web.WebView</list>
                                 <list>org.kordamp.ikonli.javafx.FontIcon</list>
                                 <!-- Application subclass. The plugin auto-registers
