@@ -44,6 +44,11 @@ class TransactionServiceTest {
     private ClosingEntryRepository closingEntryRepository;
     private TransactionService transactionService;
 
+    /** Voucher numbers carry the year the voucher is created in, not the date it covers. */
+    private static String number(int sequence) {
+        return String.format("TXN-%d-%06d", LocalDate.now().getYear(), sequence);
+    }
+
     @BeforeEach
     void setUp() {
         transactionRepository = new StubTransactionRepository();
@@ -121,7 +126,7 @@ class TransactionServiceTest {
         Transaction result = transactionService.createTransaction(transaction, entries);
 
         assertNotNull(result.getNumber());
-        assertTrue(result.getNumber().startsWith("TXN-2026-"));
+        assertTrue(result.getNumber().startsWith("TXN-" + LocalDate.now().getYear() + "-"));
     }
 
     @Test
@@ -161,8 +166,8 @@ class TransactionServiceTest {
         Transaction first = transactionService.createTransaction(newTransaction(), entries);
         Transaction second = transactionService.createTransaction(newTransaction(), entries);
 
-        assertEquals("TXN-2026-000001", first.getNumber());
-        assertEquals("TXN-2026-000002", second.getNumber());
+        assertEquals(number(1), first.getNumber());
+        assertEquals(number(2), second.getNumber());
     }
 
     @Test

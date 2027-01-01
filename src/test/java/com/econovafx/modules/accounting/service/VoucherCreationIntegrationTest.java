@@ -34,6 +34,11 @@ class VoucherCreationIntegrationTest {
     private TransactionRepository transactionRepository;
     private TransactionService transactionService;
 
+    /** Voucher numbers carry the year the voucher is created in, not the date it covers. */
+    private static String number(int sequence) {
+        return String.format("TXN-%d-%06d", LocalDate.now().getYear(), sequence);
+    }
+
     @BeforeEach
     void setUp() {
         Database db = DB.getDefault();
@@ -71,7 +76,7 @@ class VoucherCreationIntegrationTest {
                 "tester");
 
         assertNotNull(first.getId());
-        assertTrue(first.getNumber().startsWith("TXN-2026-"));
+        assertTrue(first.getNumber().startsWith("TXN-" + LocalDate.now().getYear() + "-"));
         assertEquals(TransactionStatus.DRAFT, first.getStatus());
         assertFalse(first.getIsPosted());
         assertEquals(0, new BigDecimal("125.50").compareTo(first.getTotalDebit()));
@@ -93,7 +98,7 @@ class VoucherCreationIntegrationTest {
                                 BigDecimal.ZERO, new BigDecimal("10.00"), "Credito")),
                 "tester");
 
-        assertEquals("TXN-2026-000002", second.getNumber());
+        assertEquals(number(2), second.getNumber());
         assertEquals(2, transactionRepository.findAll().size());
     }
 
