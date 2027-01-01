@@ -89,6 +89,7 @@ public final class AppContext {
     private final ProfileController profileController;
     private final AuditLogsController auditLogsController;
     private final BackupController backupController;
+    private final HelpController helpController;
 
     // View Factory
     private ViewFactory viewFactory;
@@ -172,6 +173,7 @@ public final class AppContext {
         // Audit trail page: reads the entries the services write.
         auditLogsController = new AuditLogsController(beanScope.get(AuditService.class), notificationService);
         backupController = new BackupController(beanScope.get(TenantBackupService.class), systemConfigService);
+        helpController = new HelpController(beanScope.get(TenantBackupService.class), systemConfigService);
 
         // Build the single ViewFactory over the finished controllers.
         viewFactory = new ViewFactory(
@@ -198,6 +200,7 @@ public final class AppContext {
                 profileController,
                 auditLogsController,
                 backupController,
+                helpController,
                 accountService,
                 thirdPartyService,
                 transactionService,

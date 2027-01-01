@@ -1,145 +1,146 @@
 package com.econovafx.modules.core.ui.controller;
 
+import com.econovafx.modules.core.config.AppConfig;
+import com.econovafx.modules.core.service.SystemConfigService;
+import com.econovafx.modules.core.service.backup.TenantBackupService;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.net.URL;
-import java.util.ResourceBundle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
- * Help Controller - provides access to help resources and documentation
+ * Help page.
+ *
+ * <p>It used to be a wall of dead hyperlinks - user guide, video tutorials, forum,
+ * API reference, bug tracker, a support phone number - where every one of them
+ * opened an alert saying "opening ...". Nothing behind them exists, so the page now
+ * answers the questions a user actually asks of an installed accounting app: which
+ * version is this, where is my data, where are the logs, and what does each module
+ * do. The diagnostic block can be copied in one click for support.
  */
-public class HelpController implements Initializable {
-    
+public class HelpController {
+
     private static final Logger logger = LoggerFactory.getLogger(HelpController.class);
-    
+    private static final Path LOGS_DIRECTORY =
+            Paths.get(System.getProperty("user.home"), ".econovafx", "logs");
+
+    private final TenantBackupService tenantBackupService;
+    private final SystemConfigService systemConfigService;
+
     @FXML
-    private VBox contentArea;
-    
+    private Label appNameLabel;
+
     @FXML
-    private TextField txtSearch;
-    
+    private Label versionLabel;
+
     @FXML
-    private Button btnSearch;
-    
+    private Label runtimeLabel;
+
     @FXML
-    private Hyperlink linkUserGuide;
-    
+    private Label databaseLabel;
+
     @FXML
-    private Hyperlink linkVideoTutorials;
-    
+    private Label backupLabel;
+
     @FXML
-    private Hyperlink linkFAQ;
-    
+    private Label logsLabel;
+
     @FXML
-    private Hyperlink linkKeyboardShortcuts;
-    
+    private Label statusLabel;
+
     @FXML
-    private Hyperlink linkReleaseNotes;
-    
-    @FXML
-    private Hyperlink linkContactSupport;
-    
-    @FXML
-    private Hyperlink linkCommunityForum;
-    
-    @FXML
-    private Hyperlink linkAPIReference;
-    
-    @FXML
-    private Hyperlink linkReportBug;
-    
-    @FXML
-    private Accordion helpAccordion;
-    
-    public HelpController() {
-        // Default constructor for FXML loading
+    private TextArea diagnosticsArea;
+
+    public HelpController(TenantBackupService tenantBackupService,
+                          SystemConfigService systemConfigService) {
+        this.tenantBackupService = tenantBackupService;
+        this.systemConfigService = systemConfigService;
     }
-    
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        logger.info("HelpController initialized");
-    }
-    
+
     @FXML
-    private void handleSearch() {
-        logger.debug("Help search: {}", txtSearch.getText());
-        showAlert(Alert.AlertType.INFORMATION, "Search", 
-                "Searching for: " + txtSearch.getText());
+    public void initialize() {
+        appNameLabel.setText(AppConfig.APP_NAME);
+        versionLabel.setText("Versión " + AppConfig.APP_VERSION);
+        runtimeLabel.setText(String.format("Java %s · %s %s",
+                System.getProperty("java.version"),
+                System.getProperty("os.name"),
+                System.getProperty("os.arch")));
+        databaseLabel.setText(String.format("%s · %s", AppConfig.DB_TYPE, AppConfig.DB_PATH));
+        backupLabel.setText(backupDirectory().toString());
+        logsLabel.setText(LOGS_DIRECTORY.toString());
+        diagnosticsArea.setText(diagnostics());
+        statusLabel.setText("");
     }
-    
+
     @FXML
-    private void handleUserGuide() {
-        logger.debug("Opening user guide");
-        showAlert(Alert.AlertType.INFORMATION, "User Guide", 
-                "Opening user guide documentation...");
+    private void handleCopyDiagnostics() {
+        copy(diagnostics(), "Diagnóstico copiado al portapapeles");
     }
-    
+
     @FXML
-    private void handleVideoTutorials() {
-        logger.debug("Opening video tutorials");
-        showAlert(Alert.AlertType.INFORMATION, "Video Tutorials", 
-                "Opening video tutorials...");
+    private void handleCopyPaths() {
+        String paths = "Base de datos: " + AppConfig.DB_PATH + System.lineSeparator()
+                + "Copias de seguridad: " + backupDirectory() + System.lineSeparator()
+                + "Registros: " + LOGS_DIRECTORY;
+        copy(paths, "Rutas copiadas al portapapeles");
     }
-    
-    @FXML
-    private void handleFAQ() {
-        logger.debug("Opening FAQ");
-        showAlert(Alert.AlertType.INFORMATION, "FAQ", 
-                "Opening frequently asked questions...");
+
+    private void copy(String text, String done) {
+        try {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(text);
+            Clipboard.getSystemClipboard().setContent(content);
+            statusLabel.setText(done);
+        } catch (RuntimeException e) {
+            logger.warn("Could not reach the clipboard", e);
+            statusLabel.setText("No se pudo copiar al portapapeles");
+        }
     }
-    
-    @FXML
-    private void handleKeyboardShortcuts() {
-        logger.debug("Showing keyboard shortcuts");
-        showAlert(Alert.AlertType.INFORMATION, "Keyboard Shortcuts", 
-                "Showing keyboard shortcuts reference...");
+
+    /** The block a support request needs: versions, platform and where the data lives. */
+    private String diagnostics() {
+        StringBuilder text = new StringBuilder()
+                .append(AppConfig.APP_NAME).append(' ').append(AppConfig.APP_VERSION)
+                .append(System.lineSeparator())
+                .append("Java ").append(System.getProperty("java.version"))
+                .append(" (").append(System.getProperty("java.vendor")).append(')')
+                .append(System.lineSeparator())
+                .append("Sistema ").append(System.getProperty("os.name")).append(' ')
+                .append(System.getProperty("os.version")).append(' ')
+                .append(System.getProperty("os.arch"))
+                .append(System.lineSeparator())
+                .append("Base de datos ").append(AppConfig.DB_TYPE)
+                .append(" (").append(AppConfig.DB_PATH).append(')')
+                .append(System.lineSeparator())
+                .append("Copias de seguridad ").append(backupDirectory())
+                .append(System.lineSeparator())
+                .append("Registros ").append(LOGS_DIRECTORY);
+        Path crashLog = LOGS_DIRECTORY.resolve("startup-crash.log");
+        if (Files.exists(crashLog)) {
+            text.append(System.lineSeparator())
+                    .append("Último fallo de arranque ").append(crashLog);
+        }
+        return text.toString();
     }
-    
-    @FXML
-    private void handleReleaseNotes() {
-        logger.debug("Showing release notes");
-        showAlert(Alert.AlertType.INFORMATION, "Release Notes", 
-                "EconovaFX v1.0.0\n\nInitial release with core accounting features.");
-    }
-    
-    @FXML
-    private void handleContactSupport() {
-        logger.debug("Contacting support");
-        showAlert(Alert.AlertType.INFORMATION, "Contact Support", 
-                "Email: support@econovafx.com\nPhone: +1-800-ECONOVA");
-    }
-    
-    @FXML
-    private void handleCommunityForum() {
-        logger.debug("Opening community forum");
-        showAlert(Alert.AlertType.INFORMATION, "Community Forum", 
-                "Opening community forum...");
-    }
-    
-    @FXML
-    private void handleAPIReference() {
-        logger.debug("Opening API reference");
-        showAlert(Alert.AlertType.INFORMATION, "API Reference", 
-                "Opening API documentation...");
-    }
-    
-    @FXML
-    private void handleReportBug() {
-        logger.debug("Reporting bug");
-        showAlert(Alert.AlertType.INFORMATION, "Report Bug", 
-                "Opening bug report form...");
-    }
-    
-    private void showAlert(Alert.AlertType alertType, String title, String message) {
-        Alert alert = new Alert(alertType);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
+
+    private Path backupDirectory() {
+        String configured = null;
+        try {
+            var config = systemConfigService.getCurrentConfig();
+            configured = config != null ? config.getBackupPath() : null;
+        } catch (RuntimeException e) {
+            logger.warn("Could not read the backup path from the system configuration", e);
+        }
+        if (configured == null || configured.isBlank()) {
+            return tenantBackupService.defaultDirectory();
+        }
+        return Paths.get(configured.trim());
     }
 }

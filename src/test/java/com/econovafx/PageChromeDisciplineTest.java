@@ -46,7 +46,7 @@ class PageChromeDisciplineTest {
             "accounting-closures.fxml", "inventory.fxml",
             "financial-reporting.fxml", "exchange-rates.fxml",
             "comprobantes.fxml", "companies.fxml", "users.fxml",
-            "profile.fxml", "audit-logs.fxml", "backup.fxml");
+            "profile.fxml", "audit-logs.fxml", "backup.fxml", "help.fxml");
 
     /** The root {@code styleClass} of a page must not name one of these. */
     private static final Pattern ROOT_CHROME = Pattern.compile(
