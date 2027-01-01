@@ -253,7 +253,6 @@
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
-    -fx-padding: 5 9;
     -fx-min-height: 30;
     -fx-pref-height: 30;
     -fx-font-size: 13px;
@@ -261,6 +260,50 @@
     -fx-prompt-text-fill: -muted-foreground;
     -fx-highlight-fill: -muted;
     -fx-highlight-text-fill: -foreground;
+}
+
+.text-field,
+.password-field {
+    -fx-padding: 5 9;
+}
+
+/* ComboBox, DatePicker and Spinner are composites: their skin puts a display
+ * node (a list cell, a text field, a spin editor) inside the control, and that
+ * node owns the interior. A padding on the composite therefore lands on top of
+ * the display node's own padding - 5px from the 30px frame plus 8px inside the
+ * cell left a ten-pixel band for 13px text, so the value rendered clipped to
+ * its middle stripe. The frame keeps the border and the height; the parts
+ * below own the inset. */
+.combo-box,
+.date-picker,
+.spinner {
+    -fx-padding: 0;
+}
+
+.combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -foreground;
+    -fx-font-size: 13px;
+    -fx-padding: 0 4 0 9;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* The DatePicker editor and the Spinner editor are plain text fields that the
+ * skin nests inside the frame. Left to the .text-field base rule they paint a
+ * second rounded border and a second background a pixel inside the outer one,
+ * which read as a box inside a box, and they clamp themselves to 30px inside a
+ * 30px frame. Reset both back to the computed size so the frame owns them. */
+.date-picker > .text-field,
+.spinner > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 0 4 0 9;
+    -fx-min-height: -1;
+    -fx-pref-height: -1;
+    -fx-font-size: 13px;
+    -fx-text-fill: -foreground;
+    -fx-prompt-text-fill: -muted-foreground;
 }
 
 .text-field:focused,
@@ -350,12 +393,10 @@
 }
 
 /* ------------------------------------------------------------------- popup */
-.combo-box-popup,
-.date-picker-popup {
+.combo-box-popup {
     -fx-background-color: transparent;
 }
-.combo-box-popup .list-view,
-.date-picker-popup .date-picker-grid {
+.combo-box-popup .list-view {
     -fx-background-color: -popover;
     -fx-border-color: -border;
     -fx-border-width: 1;
@@ -377,37 +418,125 @@
     -fx-text-fill: -foreground;
 }
 
-.date-picker .arrow-button {
+.combo-box > .arrow-button,
+.date-picker > .arrow-button {
     -fx-background-color: transparent;
     -fx-background-radius: 0 6 6 0;
-    -fx-padding: 0 6 0 2;
+    -fx-padding: 0 8 0 4;
 }
-.date-picker .arrow-button .arrow {
+.combo-box > .arrow-button > .arrow,
+.date-picker > .arrow-button > .arrow {
     -fx-background-color: -muted-foreground;
-    -fx-pref-width: 9;
-    -fx-pref-height: 9;
+    -fx-pref-width: 11;
+    -fx-pref-height: 11;
 }
-.date-picker-popup .date-picker-grid {
-    -fx-padding: 8;
+/* The calendar popup is DatePickerContent: a .month-year-pane holding two
+ * header spinners plus a .calendar-grid of .day-name-cell / .day-cell rows.
+ * Modena paints the pane with -fx-base and every cell with -fx-body-color, and
+ * both stay light on the dark theme, so the calendar used to open as a white
+ * sheet with grey squares and its own blue accent. The old rules here named
+ * ".date-picker-grid", ".month-label" and ".year-label", which the skin does
+ * not create, so none of them matched. */
+.date-picker-popup {
+    -fx-background-color: -popover;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -shadow-popover, 20, 0, 0, 8);
 }
-.date-picker-popup .month-label,
-.date-picker-popup .year-label {
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 4 4 2 4;
+}
+.date-picker-popup > .month-year-pane .spinner {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-min-height: -1;
+    -fx-pref-height: -1;
+}
+.date-picker-popup > .month-year-pane .spinner-label {
+    -fx-text-fill: -foreground;
     -fx-font-size: 13px;
     -fx-font-weight: 600;
+    -fx-padding: 0 2;
+}
+.date-picker-popup > .month-year-pane .left-button,
+.date-picker-popup > .month-year-pane .right-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-width: 0;
+    -fx-min-height: -1;
+    -fx-pref-height: -1;
+    -fx-padding: 4 6;
+}
+.date-picker-popup > .month-year-pane .left-button:hover,
+.date-picker-popup > .month-year-pane .right-button:hover {
+    -fx-background-color: -muted;
+}
+.date-picker-popup > .month-year-pane .left-arrow,
+.date-picker-popup > .month-year-pane .right-arrow {
+    -fx-background-color: -muted-foreground;
+    -fx-pref-width: 11;
+    -fx-pref-height: 11;
+}
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: transparent;
+    -fx-padding: 2 4 4 4;
+    -fx-hgap: 2;
+    -fx-vgap: 2;
+}
+.date-picker-popup .day-name-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -muted-foreground;
+    -fx-font-size: 11px;
+    -fx-padding: 2 0 6 0;
+    -fx-alignment: CENTER;
+}
+.date-picker-popup .day-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-width: 0;
     -fx-text-fill: -foreground;
+    -fx-font-size: 12px;
+    -fx-padding: 5 9;
+    -fx-alignment: CENTER;
+}
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -muted;
+}
+.date-picker-popup .day-cell.previous-month,
+.date-picker-popup .day-cell.next-month {
+    -fx-text-fill: -fg-faint;
+}
+.date-picker-popup .day-cell.today {
+    -fx-border-color: -ring;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+}
+.date-picker-popup .day-cell.selected {
+    -fx-background-color: -primary;
+    -fx-text-fill: -primary-foreground;
 }
 
 /* ------------------------------------------------------------------ spinner */
-.spinner .increment-button,
-.spinner .decrement-button {
+/* SpinnerSkin names its buttons increment-arrow-button / decrement-arrow-button;
+ * the previous ".increment-button" selectors matched nothing, so the arrows kept
+ * Modena's boxed body fill inside the 30px frame. */
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 6 6 0;
     -fx-padding: 0 6;
 }
-.spinner .increment-button:hover,
-.spinner .decrement-button:hover { -fx-background-color: -muted; }
-.spinner .increment-button .arrow,
-.spinner .decrement-button .arrow { -fx-background-color: -muted-foreground; }
-.spinner .text-field { -fx-background-color: transparent; -fx-border-width: 0; }
+.spinner .increment-arrow-button:hover,
+.spinner .decrement-arrow-button:hover { -fx-background-color: -muted; }
+.spinner .increment-arrow,
+.spinner .decrement-arrow { -fx-background-color: -muted-foreground; }
 
 /* ------------------------------------------------- icon-only action buttons */
 /* Table row actions: a 28px square, tinted surface, saturated icon. Built by
