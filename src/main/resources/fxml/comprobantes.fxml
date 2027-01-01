@@ -137,14 +137,18 @@
     <VBox styleClass="bg-white, rounded-xl, shadow-md, p-5" VBox.vgrow="ALWAYS">
         <TableView fx:id="comprobantesTable" styleClass="transactions-table" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="colNumber" prefWidth="80" text="Number" />
+                <!-- Widths close to the header text. A constrained table keeps the
+                     proportions of these values, so a 300px Description took the
+                     slack the two long headers needed and left "Number" and "Total
+                     Amount" as "Num..." and "Total Amo...". -->
+                <TableColumn fx:id="colNumber" prefWidth="90" text="Number" />
                 <TableColumn fx:id="colDate" prefWidth="100" text="Date" />
                 <TableColumn fx:id="colType" prefWidth="100" text="Type" />
-                <TableColumn fx:id="colDescription" prefWidth="300" text="Description" />
-                <TableColumn fx:id="colAmount" prefWidth="120" text="Total Amount" />
-                <TableColumn fx:id="colAccounts" prefWidth="150" text="Accounts" />
+                <TableColumn fx:id="colDescription" prefWidth="200" text="Description" />
+                <TableColumn fx:id="colAmount" prefWidth="115" text="Total Amount" />
+                <TableColumn fx:id="colAccounts" prefWidth="110" text="Accounts" />
                 <TableColumn fx:id="colStatus" prefWidth="100" text="Status" />
-                <TableColumn fx:id="colActions" prefWidth="100" text="Actions" />
+                <TableColumn fx:id="colActions" prefWidth="105" text="Actions" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
