@@ -1,4 +1,4 @@
-package com.econovafx;
+package com.econovafx.modules.core.ui.controller;
 
 import com.econovafx.modules.accounting.controller.AccountClassController;
 import com.econovafx.modules.accounting.controller.AccountFormController;
@@ -14,13 +14,17 @@ import com.econovafx.modules.accounting.service.TransactionService;
 import com.econovafx.modules.billing.controller.ThirdPartiesController;
 import com.econovafx.modules.billing.controller.ThirdPartyFormController;
 import com.econovafx.modules.billing.service.ThirdPartyService;
+import com.econovafx.TestDatabaseExtension;
+import com.econovafx.modules.core.repository.SystemConfigRepository;
 import com.econovafx.modules.core.service.ExportService;
+import com.econovafx.modules.core.service.NotificationService;
+import com.econovafx.modules.core.service.SystemConfigService;
+import io.ebean.DB;
 import com.econovafx.modules.core.ui.controller.CompaniesController;
 import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.DashboardController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
 import com.econovafx.modules.core.ui.controller.ProfileController;
-import com.econovafx.modules.core.ui.controller.SystemSettingsController;
 import com.econovafx.modules.core.ui.controller.UserFormController;
 import com.econovafx.modules.core.ui.controller.UsersController;
 import com.econovafx.modules.core.ui.controller.WebViewController;
@@ -66,7 +70,11 @@ class SystemSettingsDialogTest {
         Runnable body = () -> {
             Stage stage = null;
             try {
-                ViewFactory factory = newFactory(new SystemSettingsController());
+                SystemSettingsController settings = new SystemSettingsController();
+                settings.systemConfigService =
+                        new SystemConfigService(new SystemConfigRepository(DB.getDefault()));
+                settings.notificationService = new NotificationService();
+                ViewFactory factory = newFactory(settings);
 
                 // Mirror the shell: main-view.fxml's root is the StackPane the
                 // modal overlay is added to.
@@ -129,7 +137,9 @@ class SystemSettingsDialogTest {
             throw new AssertionError("system settings dialog did not behave", failure.get());
         }
         if (startedHere) {
-            Platform.exit();
+            // Leave the toolkit running: another FX test class in this JVM may
+            // still need it, and the forked JVM is torn down by surefire.
+            Platform.setImplicitExit(false);
         }
     }
 

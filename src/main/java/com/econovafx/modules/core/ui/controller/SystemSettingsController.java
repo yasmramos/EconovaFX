@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.ui.controller;
 
+import com.econovafx.core.i18n.I18nManager;
 import com.econovafx.modules.core.model.SystemConfiguration;
 import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.NotificationService;
@@ -7,11 +8,13 @@ import com.econovafx.modules.core.service.SystemConfigService;
 import com.econovafx.modules.core.service.backup.BackupSchedulerService;
 import com.econovafx.modules.core.ui.util.ModernDialog;
 import com.econovafx.modules.core.ui.util.StyleSheets;
+import com.econovafx.modules.core.ui.util.ThemeManager;
 import com.econovafx.modules.core.ui.view.ViewFactory;
 import io.avaje.inject.Component;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.fxml.FXMLLoader;
@@ -20,7 +23,11 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.File;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
@@ -72,11 +79,32 @@ public class SystemSettingsController {
     private ComboBox<String> inventoryMethodCombo;
     private CheckBox autoBackupCheck;
     private TextField backupPathField;
-    private Spinner<Integer> stockAlertSpinner;
+    private Spinner<Integer> backupFrequencySpinner;
+    private Spinner<Integer> passwordMinLengthSpinner;
+    private Spinner<Integer> passwordExpirySpinner;
+    private Spinner<Integer> maxLoginAttemptsSpinner;
+    private Spinner<Integer> sessionTimeoutSpinner;
+    private CheckBox auditEnabledCheck;
+    private Spinner<Integer> auditRetentionSpinner;
     private ComboBox<String> themeCombo;
     private ComboBox<String> languageCombo;
 
+    /** Configuration loaded when the screen opens, written back when the user saves. */
+    private SystemConfiguration config;
+
     private ResourceBundle resources;
+
+    // Combo labels and the model values they stand for.
+    private static final String[] FISCAL_MONTH_LABELS = {"1 de Enero", "1 de Abril", "1 de Julio"};
+    private static final Integer[] FISCAL_MONTHS = {1, 4, 7};
+    private static final String[] VALUATION_LABELS = {"PEPS (FIFO)", "Promedio Ponderado"};
+    private static final String[] VALUATION_METHODS = {"PEPS", "PROMEDIO_PONDERADO"};
+    private static final String[] LANGUAGE_LABELS = {"Español", "English"};
+    private static final String[] LOCALES = {"es_CU", "en_US"};
+    private static final String[] THEME_LABELS = {"Claro", "Oscuro"};
+    private static final Boolean[] THEME_DARK = {Boolean.FALSE, Boolean.TRUE};
+
+    private static final Logger logger = LoggerFactory.getLogger(SystemSettingsController.class);
 
     @FXML
     public void initialize() {
@@ -109,10 +137,38 @@ public class SystemSettingsController {
         themeCombo = new ComboBox<>();
         languageCombo = new ComboBox<>();
 
-        autoBackupCheck = new CheckBox();
+        autoBackupCheck = new CheckBox("Activar copias automáticas");
         backupPathField = new TextField();
+        backupFrequencySpinner = new Spinner<>(1, 365, 7);
 
-        stockAlertSpinner = new Spinner<>(0, 1000, 10);
+        passwordMinLengthSpinner = new Spinner<>(4, 32, 6);
+        passwordExpirySpinner = new Spinner<>(0, 365, 90);
+        maxLoginAttemptsSpinner = new Spinner<>(1, 20, 5);
+        sessionTimeoutSpinner = new Spinner<>(1, 480, 30);
+        auditEnabledCheck = new CheckBox("Registrar trazas de auditoría");
+        auditRetentionSpinner = new Spinner<>(1, 30, 5);
+
+        // The panels are assembled in code, so the controls need ids for the
+        // dialog tests (and any automation) to reach them.
+        companyNameField.setId("companyNameField");
+        taxIdField.setId("taxIdField");
+        addressField.setId("addressField");
+        phoneField.setId("phoneField");
+        emailField.setId("emailField");
+        fiscalYearStartCombo.setId("fiscalYearStartCombo");
+        currencyCombo.setId("currencyCombo");
+        inventoryMethodCombo.setId("inventoryMethodCombo");
+        autoBackupCheck.setId("autoBackupCheck");
+        backupPathField.setId("backupPathField");
+        backupFrequencySpinner.setId("backupFrequencySpinner");
+        passwordMinLengthSpinner.setId("passwordMinLengthSpinner");
+        passwordExpirySpinner.setId("passwordExpirySpinner");
+        maxLoginAttemptsSpinner.setId("maxLoginAttemptsSpinner");
+        sessionTimeoutSpinner.setId("sessionTimeoutSpinner");
+        auditEnabledCheck.setId("auditEnabledCheck");
+        auditRetentionSpinner.setId("auditRetentionSpinner");
+        themeCombo.setId("themeCombo");
+        languageCombo.setId("languageCombo");
     }
 
     /**
@@ -195,22 +251,31 @@ public class SystemSettingsController {
                 );
                 break;
             case "Inventario":
+                Label stockHint = new Label(
+                    "El stock mínimo se define por ítem, en el diálogo de cada artículo del inventario.");
+                stockHint.getStyleClass().add("form-hint");
+                stockHint.setWrapText(true);
                 panel.getChildren().addAll(
                     createFormLabel("Método de Valoración por Defecto"), inventoryMethodCombo,
-                    createFormLabel("Alerta de Stock Mínimo"), stockAlertSpinner
+                    stockHint
                 );
                 break;
             case "Seguridad":
                 panel.getChildren().addAll(
-                    createFormLabel("Política de Contraseñas"), new Label("Complejidad media requerida"),
-                    createFormLabel("Tiempo de Sesión"), new Label("30 minutos")
+                    createFormLabel("Longitud Mínima de Contraseña"), passwordMinLengthSpinner,
+                    createFormLabel("Expiración de Contraseña (días, 0 = nunca)"), passwordExpirySpinner,
+                    createFormLabel("Intentos Fallidos Permitidos"), maxLoginAttemptsSpinner,
+                    createFormLabel("Tiempo de Sesión (minutos)"), sessionTimeoutSpinner,
+                    createFormLabel("Auditoría"), auditEnabledCheck,
+                    createFormLabel("Conservación de Trazas (años)"), auditRetentionSpinner
                 );
                 break;
             case "Copias de Seguridad":
                 panel.getChildren().addAll(
                     autoBackupCheck,
                     createFormLabel("Ruta de Copias"), backupPathField,
-                    createButton("Seleccionar Carpeta", this::selectBackupPath)
+                    createButton("Seleccionar Carpeta", this::selectBackupPath),
+                    createFormLabel("Frecuencia (días)"), backupFrequencySpinner
                 );
                 break;
             case "Interfaz":
@@ -285,34 +350,71 @@ public class SystemSettingsController {
     }
 
     private void loadCurrentSettings() {
-        // Load placeholder values (a real build would read them from a settings service)
-        companyNameField.setText("EconoNova Demo S.A.");
-        taxIdField.setText("B05123456");
-        addressField.setText("Calle Principal #123, La Habana");
-        phoneField.setText("+53 7 1234567");
-        emailField.setText("info@econovafx.cu");
-        
-        fiscalYearStartCombo.getItems().addAll("1 de Enero", "1 de Abril", "1 de Julio");
-        fiscalYearStartCombo.setValue("1 de Enero");
-        
-        currencyCombo.getItems().addAll("CUP", "USD", "EUR");
-        currencyCombo.setValue("CUP");
-        
-        inventoryMethodCombo.getItems().addAll("PEPS (FIFO)", "Promedio Ponderado", "Identificación Específica");
-        inventoryMethodCombo.setValue("Promedio Ponderado");
-        
-        stockAlertSpinner.getValueFactory().setValue(10);
-        
-        autoBackupCheck.setSelected(true);
-        backupPathField.setText("./backups");
-        
-        themeCombo.getItems().addAll("Claro", "Oscuro", "Sistema");
-        themeCombo.setValue("Sistema");
-        
-        languageCombo.getItems().addAll("Español", "English");
-        languageCombo.setValue("Español");
+        config = systemConfigService.getCurrentConfig();
+
+        companyNameField.setText(text(config.getEntityName()));
+        taxIdField.setText(text(config.getEntityNIF()));
+        addressField.setText(text(config.getEntityAddress()));
+        phoneField.setText(text(config.getEntityPhone()));
+        emailField.setText(text(config.getEntityEmail()));
+        showLogo(config.getLogoPath());
+
+        fiscalYearStartCombo.getItems().setAll(FISCAL_MONTH_LABELS);
+        fiscalYearStartCombo.setValue(
+            labelOf(FISCAL_MONTH_LABELS, FISCAL_MONTHS, config.getFiscalYearStartMonth()));
+
+        currencyCombo.getItems().setAll("CUP", "USD", "EUR");
+        currencyCombo.setValue(text(config.getBaseCurrency()).isEmpty() ? "CUP" : config.getBaseCurrency());
+
+        inventoryMethodCombo.getItems().setAll(VALUATION_LABELS);
+        inventoryMethodCombo.setValue(
+            labelOf(VALUATION_LABELS, VALUATION_METHODS, config.getInventoryValuationMethod()));
+
+        autoBackupCheck.setSelected(Boolean.TRUE.equals(config.getAutoBackupEnabled()));
+        backupPathField.setText(text(config.getBackupPath()));
+        backupFrequencySpinner.getValueFactory().setValue(number(config.getBackupFrequencyDays(), 7));
+
+        passwordMinLengthSpinner.getValueFactory().setValue(number(config.getPasswordMinLength(), 6));
+        passwordExpirySpinner.getValueFactory().setValue(number(config.getPasswordExpirationDays(), 90));
+        maxLoginAttemptsSpinner.getValueFactory().setValue(number(config.getMaxLoginAttempts(), 5));
+        sessionTimeoutSpinner.getValueFactory().setValue(number(config.getSessionTimeoutMinutes(), 30));
+        auditEnabledCheck.setSelected(!Boolean.FALSE.equals(config.getAuditEnabled()));
+        auditRetentionSpinner.getValueFactory().setValue(number(config.getAuditRetentionYears(), 5));
+
+        themeCombo.getItems().setAll(THEME_LABELS);
+        themeCombo.setValue(ThemeManager.isDark() ? THEME_LABELS[1] : THEME_LABELS[0]);
+
+        languageCombo.getItems().setAll(LANGUAGE_LABELS);
+        languageCombo.setValue(labelOf(LANGUAGE_LABELS, LOCALES, config.getLocale()));
     }
 
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
+
+    private static int number(Integer value, int fallback) {
+        return value == null ? fallback : value;
+    }
+
+    /** Label of the entry whose model value is {@code value}, or the first label. */
+    private static <T> String labelOf(String[] labels, T[] values, T value) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(value)) {
+                return labels[i];
+            }
+        }
+        return labels[0];
+    }
+
+    /** Model value the combo's {@code label} stands for, or the first value. */
+    private static <T> T valueOf(String[] labels, T[] values, String label) {
+        for (int i = 0; i < labels.length; i++) {
+            if (labels[i].equals(label)) {
+                return values[i];
+            }
+        }
+        return values[0];
+    }
     private void setupListeners() {
         // Reconfigure the scheduler when the backup settings change. A simple
         // debounce keeps a burst of changes from firing it repeatedly.
@@ -357,8 +459,10 @@ public class SystemSettingsController {
         Stage stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
         File file = fileChooser.showOpenDialog(stage);
         if (file != null) {
-            // The real image would be loaded here
-            notificationService.showSuccess(rootContainer, "Logo actualizado correctamente");
+            config.setLogoPath(file.getAbsolutePath());
+            showLogo(config.getLogoPath());
+            notificationService.showInfo(rootContainer,
+                "Logo seleccionado. Pulse Guardar Cambios para aplicarlo.");
         }
     }
 
@@ -372,15 +476,87 @@ public class SystemSettingsController {
     }
 
     private void saveSettings(String category) {
-        // Validation and persistence. A real build would call a SettingsService.
-        notificationService.showSuccess(rootContainer, "Configuración de " + category + " guardada exitosamente");
-        
-        // Simulate a context reload when needed
-        if (category.equals("Interfaz")) {
-            notificationService.showInfo(rootContainer, "Reinicie la aplicación para aplicar los cambios de tema/idioma");
+        try {
+            applySettings(category);
+            config = systemConfigService.saveConfig(config);
+            notificationService.showSuccess(rootContainer, "Configuración de " + category + " guardada");
+            if ("Copias de Seguridad".equals(category) && backupSchedulerService != null) {
+                backupSchedulerService.reconfigureScheduler();
+            }
+            if ("Interfaz".equals(category)) {
+                notificationService.showInfo(rootContainer,
+                    "El tema se aplica al instante; el idioma se completa al reiniciar.");
+            }
+        } catch (IllegalArgumentException invalid) {
+            // The service rejects an incomplete or inconsistent configuration.
+            notificationService.showError(rootContainer, invalid.getMessage());
+        } catch (RuntimeException failure) {
+            logger.error("Could not save the {} settings", category, failure);
+            notificationService.showError(rootContainer,
+                "No se pudo guardar la configuración: " + failure.getMessage());
         }
     }
-    
+
+    /** Copies the controls of {@code category} into the loaded configuration. */
+    private void applySettings(String category) {
+        switch (category) {
+            case "Empresa" -> {
+                config.setEntityName(companyNameField.getText().trim());
+                config.setEntityNIF(taxIdField.getText().trim());
+                config.setEntityAddress(addressField.getText().trim());
+                config.setEntityPhone(phoneField.getText().trim());
+                config.setEntityEmail(emailField.getText().trim());
+            }
+            case "Contabilidad" -> {
+                config.setFiscalYearStartMonth(
+                    valueOf(FISCAL_MONTH_LABELS, FISCAL_MONTHS, fiscalYearStartCombo.getValue()));
+                config.setBaseCurrency(currencyCombo.getValue());
+            }
+            case "Inventario" -> config.setInventoryValuationMethod(
+                valueOf(VALUATION_LABELS, VALUATION_METHODS, inventoryMethodCombo.getValue()));
+            case "Seguridad" -> {
+                config.setPasswordMinLength(passwordMinLengthSpinner.getValue());
+                config.setPasswordExpirationDays(passwordExpirySpinner.getValue());
+                config.setMaxLoginAttempts(maxLoginAttemptsSpinner.getValue());
+                config.setSessionTimeoutMinutes(sessionTimeoutSpinner.getValue());
+                config.setAuditEnabled(auditEnabledCheck.isSelected());
+                config.setAuditRetentionYears(auditRetentionSpinner.getValue());
+            }
+            case "Copias de Seguridad" -> {
+                config.setAutoBackupEnabled(autoBackupCheck.isSelected());
+                config.setBackupPath(backupPathField.getText().trim());
+                config.setBackupFrequencyDays(backupFrequencySpinner.getValue());
+            }
+            case "Interfaz" -> {
+                config.setLocale(valueOf(LANGUAGE_LABELS, LOCALES, languageCombo.getValue()));
+                applyTheme(valueOf(THEME_LABELS, THEME_DARK, themeCombo.getValue()));
+                I18nManager.setLocale(Locale.forLanguageTag(config.getLocale().replace('_', '-')));
+            }
+            default -> {
+                // "Base de Datos" edits its own file through the setup wizard.
+            }
+        }
+    }
+
+    private void applyTheme(boolean dark) {
+        if (ThemeManager.isDark() == dark) {
+            return;
+        }
+        Scene scene = rootContainer == null ? null : rootContainer.getScene();
+        ThemeManager.setDark(dark, scene);
+    }
+
+    /** Shows the configured logo, when the file is still there. */
+    private void showLogo(String path) {
+        logoPreview.setImage(null);
+        if (path == null || path.isBlank()) {
+            return;
+        }
+        File file = new File(path);
+        if (file.isFile()) {
+            logoPreview.setImage(new Image(file.toURI().toString(), true));
+        }
+    }
     /**
      * Initialize ViewFactory reference (two-phase initialization pattern)
      */

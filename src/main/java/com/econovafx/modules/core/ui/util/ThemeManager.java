@@ -62,9 +62,20 @@ public final class ThemeManager {
 
     /** Flips the theme, remembers it and re-applies it to the scene. */
     public static boolean toggle(Scene scene) {
-        dark = !dark;
-        PREFS.putBoolean(KEY_DARK, dark);
-        applyTo(scene);
+        setDark(!dark, scene);
         return dark;
+    }
+
+    /**
+     * Selects the theme and remembers it. The scene is re-applied when one is
+     * given, so a caller that only persists the choice (no live scene yet) can
+     * pass {@code null}.
+     */
+    public static void setDark(boolean isDark, Scene scene) {
+        dark = isDark;
+        PREFS.putBoolean(KEY_DARK, dark);
+        if (scene != null) {
+            applyTo(scene);
+        }
     }
 }
