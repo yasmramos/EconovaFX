@@ -71,5 +71,5 @@
     <Region prefHeight="20.0" VBox.vgrow="NEVER"/>
     
     <!-- Footer -->
-    <Label text="%login.footer" styleClass="login-footer"/>
+    <Label text="%login.footer" styleClass="login-footer" wrapText="true"/>
 </VBox>

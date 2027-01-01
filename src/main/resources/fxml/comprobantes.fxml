@@ -10,27 +10,32 @@
     <!-- Header with Actions -->
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
         <FontIcon iconLiteral="mdi2f-file-document" iconSize="22" styleClass="icon-brand-ink"/>
-        <VBox>
+        <!-- The title block keeps its own width and the actions wrap under it:
+             at the 1024 minimum window the four buttons and the subtitle cannot
+             share one row, and an HBox answered by cutting both. -->
+        <VBox minWidth="-Infinity">
             <Label styleClass="page-title" text="Vouchers"/>
             <Label styleClass="page-subtitle" text="Accounting vouchers management" />
         </VBox>
         <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="btnNewComprobante" onAction="#newComprobante" styleClass="submit-btn" graphicTextGap="8" contentDisplay="LEFT">
-            <text>New Voucher</text>
-            <graphic><FontIcon iconLiteral="mdi2p-plus" iconSize="18"/></graphic>
-        </Button>
-        <Button fx:id="btnRefresh" onAction="#refreshData" styleClass="refresh-btn" graphicTextGap="8" contentDisplay="LEFT">
-            <text>Refresh</text>
-            <graphic><FontIcon iconLiteral="mdi2r-refresh" iconSize="18"/></graphic>
-        </Button>
-        <Button fx:id="btnExportPdf" onAction="#exportToPdf" styleClass="action-btn" graphicTextGap="8" contentDisplay="LEFT">
-            <text>Export PDF</text>
-            <graphic><FontIcon iconLiteral="mdi2f-file-pdf-box" iconSize="18"/></graphic>
-        </Button>
-        <Button fx:id="btnExportExcel" onAction="#exportToExcel" styleClass="action-btn" graphicTextGap="8" contentDisplay="LEFT">
-            <text>Export Excel</text>
-            <graphic><FontIcon iconLiteral="mdi2m-microsoft-excel" iconSize="18"/></graphic>
-        </Button>
+        <FlowPane hgap="10" vgap="8" alignment="CENTER_RIGHT" prefWrapLength="1000">
+            <Button fx:id="btnNewComprobante" onAction="#newComprobante" styleClass="submit-btn" graphicTextGap="8" contentDisplay="LEFT">
+                <text>New Voucher</text>
+                <graphic><FontIcon iconLiteral="mdi2p-plus" iconSize="18"/></graphic>
+            </Button>
+            <Button fx:id="btnRefresh" onAction="#refreshData" styleClass="refresh-btn" graphicTextGap="8" contentDisplay="LEFT">
+                <text>Refresh</text>
+                <graphic><FontIcon iconLiteral="mdi2r-refresh" iconSize="18"/></graphic>
+            </Button>
+            <Button fx:id="btnExportPdf" onAction="#exportToPdf" styleClass="action-btn" graphicTextGap="8" contentDisplay="LEFT">
+                <text>Export PDF</text>
+                <graphic><FontIcon iconLiteral="mdi2f-file-pdf-box" iconSize="18"/></graphic>
+            </Button>
+            <Button fx:id="btnExportExcel" onAction="#exportToExcel" styleClass="action-btn" graphicTextGap="8" contentDisplay="LEFT">
+                <text>Export Excel</text>
+                <graphic><FontIcon iconLiteral="mdi2m-microsoft-excel" iconSize="18"/></graphic>
+            </Button>
+        </FlowPane>
     </HBox>
 
     <!-- Filters Section: four groups in a FlowPane. The bar needs ~1270px and the
@@ -84,7 +89,7 @@
                     <FontIcon iconLiteral="mdi2f-file-document" iconSize="32" styleClass="icon-success"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Total Vouchers" />
+                    <Label styleClass="card-label" text="Total Vouchers" wrapText="true" />
                     <Label fx:id="totalCountLabel" styleClass="card-value, value-positive" text="0" />
                 </VBox>
             </HBox>
@@ -97,7 +102,7 @@
                     <FontIcon iconLiteral="mdi2c-check-circle" iconSize="32" styleClass="icon-info"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Posted" />
+                    <Label styleClass="card-label" text="Posted" wrapText="true" />
                     <Label fx:id="postedCountLabel" styleClass="card-value, value-info" text="0" />
                 </VBox>
             </HBox>
@@ -110,7 +115,7 @@
                     <FontIcon iconLiteral="mdi2f-file-edit-outline" iconSize="32" styleClass="icon-warning"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Draft" />
+                    <Label styleClass="card-label" text="Draft" wrapText="true" />
                     <Label fx:id="draftCountLabel" styleClass="card-value, value-warning" text="0" />
                 </VBox>
             </HBox>
@@ -123,7 +128,7 @@
                     <FontIcon iconLiteral="mdi2c-close-circle" iconSize="32" styleClass="icon-danger"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Cancelled" />
+                    <Label styleClass="card-label" text="Cancelled" wrapText="true" />
                     <Label fx:id="cancelledCountLabel" styleClass="card-value, value-negative" text="0" />
                 </VBox>
             </HBox>
