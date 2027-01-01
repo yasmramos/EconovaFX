@@ -356,6 +356,7 @@
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/WorkspaceContentFillTest.java</exclude>
                         <exclude>**/ControlInteriorTest.java</exclude>
+                        <exclude>**/FilterBarLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
                         <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/SystemSettingsPersistenceTest.java</exclude>

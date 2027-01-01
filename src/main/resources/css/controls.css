@@ -759,6 +759,13 @@
     -fx-cell-size: 30;
     -fx-table-cell-border-color: transparent;
     -fx-font-size: 13px;
+    /* A page table grows with its page (VBox.vgrow="ALWAYS"), so its preferred
+     * height only decides how tall the page claims to be - not how tall the
+     * table ends up. Modena's 400px put a page's preferred height within 20px of
+     * the viewport, so one extra row of chrome (a filter bar wrapping onto a
+     * second line) pushed the whole page into a scrollbar. Claiming three rows
+     * keeps the page inside the viewport and lets the grow rule take the rest. */
+    -fx-pref-height: 120;
 }
 
 .table-view .column-header-background,
