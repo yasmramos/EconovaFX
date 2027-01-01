@@ -355,6 +355,7 @@
                         mvn test -Pvisual-tests -->
                         <exclude>**/SidebarNavLayoutTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
+                        <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
                         <exclude>**/ProfileFxmlSmokeTest.java</exclude>
                         <exclude>**/FirstRunSetupFxmlSmokeTest.java</exclude>

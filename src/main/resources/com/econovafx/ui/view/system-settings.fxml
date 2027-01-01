@@ -9,7 +9,11 @@
 <VBox xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" 
       fx:controller="com.econovafx.modules.core.ui.controller.SystemSettingsController"
       fx:id="rootContainer"
-      styleClass="root-container">
+      styleClass="root-container"
+      minWidth="900" minHeight="650" prefWidth="900" prefHeight="650"
+      maxWidth="900" maxHeight="650">
+    <!-- Size pinned on all three constraints: the panel inside is taller than
+         650, and the modal card takes the larger of preference and minimum. -->
     
     <children>
         <!-- Header -->
@@ -32,10 +36,17 @@
                 
                 <Separator orientation="VERTICAL"/>
                 
-                <!-- Área de Contenido Dinámico -->
-                <StackPane fx:id="contentArea" HBox.hgrow="ALWAYS" styleClass="content-area">
-                    <padding><Insets top="20" right="30" bottom="20" left="30"/></padding>
-                </StackPane>
+                <!-- Dynamic content area. It scrolls inside the fixed-height
+                     dialog: a StackPane does not clip its children, so a panel
+                     taller than the card used to spill past the rail. -->
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" HBox.hgrow="ALWAYS"
+                            styleClass="content-scroll">
+                    <content>
+                        <StackPane fx:id="contentArea" styleClass="content-area">
+                            <padding><Insets top="20" right="30" bottom="20" left="30"/></padding>
+                        </StackPane>
+                    </content>
+                </ScrollPane>
             </children>
         </HBox>
     </children>

@@ -5,6 +5,7 @@ import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.NotificationService;
 import com.econovafx.modules.core.service.SystemConfigService;
 import com.econovafx.modules.core.service.backup.BackupSchedulerService;
+import com.econovafx.modules.core.ui.util.ModernDialog;
 import com.econovafx.modules.core.ui.util.StyleSheets;
 import com.econovafx.modules.core.ui.view.ViewFactory;
 import io.avaje.inject.Component;
@@ -23,13 +24,19 @@ import java.io.File;
 import java.util.ResourceBundle;
 
 /**
- * Controlador para la Configuración General del Sistema.
- * Diseño inspirado en preferencesFx con navegación lateral.
+ * Controller for the general system settings screen.
+ * Layout inspired by preferencesFx, with side navigation.
  */
 @Component
 public class SystemSettingsController {
     
     private ViewFactory viewFactory;
+
+    /**
+     * Handle of the in-app modal that hosts this screen. Null while the screen
+     * is not shown, or when a host mounts it some other way.
+     */
+    private ModernDialog.DialogHandle dialogHandle;
 
     @Inject
     SystemConfigService systemConfigService;
@@ -52,8 +59,8 @@ public class SystemSettingsController {
     @FXML
     private VBox rootContainer; // Main container for notifications
 
-    // Estos controles NO viven en el FXML: los paneles de cada categoría se
-    // construyen por código en switchContent(), así que se instancian aquí.
+    // These controls are not declared in the FXML: each category panel is built
+    // in code by switchContent(), so the controls are instantiated here.
     private TextField companyNameField;
     private TextField taxIdField;
     private TextArea addressField;
@@ -80,9 +87,8 @@ public class SystemSettingsController {
     }
 
     /**
-     * Instancia los controles de los formularios. El FXML solo declara la
-     * estructura (header, sidebar y area de contenido); el contenido de cada
-     * categoria se arma dinamicamente.
+     * Instantiates the form controls. The FXML declares only the shell (header,
+     * sidebar and content area); each category's panel is assembled in code.
      */
     private void createControls() {
         companyNameField = new TextField();
@@ -110,14 +116,28 @@ public class SystemSettingsController {
     }
 
     /**
-     * Cierra la ventana de configuracion (boton "Cerrar" del header).
+     * Closes the settings screen (the header's "Cerrar" action).
      */
     @FXML
     private void closeWindow() {
+        if (dialogHandle != null) {
+            dialogHandle.close();
+            dialogHandle = null;
+            return;
+        }
+        // No modal handle: the screen was mounted in its own window, so hide it.
         if (rootContainer != null && rootContainer.getScene() != null
                 && rootContainer.getScene().getWindow() != null) {
             rootContainer.getScene().getWindow().hide();
         }
+    }
+
+    /**
+     * Hands this screen the handle of the modal that hosts it, so its header
+     * closes that overlay instead of looking for a window.
+     */
+    public void setDialogHandle(ModernDialog.DialogHandle dialogHandle) {
+        this.dialogHandle = dialogHandle;
     }
 
     private void setupSidebar() {
@@ -141,7 +161,7 @@ public class SystemSettingsController {
             sidebarContainer.getChildren().add(btn);
         }
         
-        // Seleccionar primero por defecto
+        // Select the first category by default
         if (!sidebarContainer.getChildren().isEmpty()) {
             switchContent("Empresa");
         }
@@ -265,7 +285,7 @@ public class SystemSettingsController {
     }
 
     private void loadCurrentSettings() {
-        // Cargar valores simulados (en producción vendrían de un servicio de configuración)
+        // Load placeholder values (a real build would read them from a settings service)
         companyNameField.setText("EconoNova Demo S.A.");
         taxIdField.setText("B05123456");
         addressField.setText("Calle Principal #123, La Habana");
@@ -294,8 +314,8 @@ public class SystemSettingsController {
     }
 
     private void setupListeners() {
-        // Listener para reconfigurar el scheduler cuando cambia la configuración de backups
-        // Usamos un debounce simple para evitar múltiples llamadas rápidas
+        // Reconfigure the scheduler when the backup settings change. A simple
+        // debounce keeps a burst of changes from firing it repeatedly.
         java.util.concurrent.atomic.AtomicBoolean isProcessing = new java.util.concurrent.atomic.AtomicBoolean(false);
         
         autoBackupCheck.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
@@ -337,7 +357,7 @@ public class SystemSettingsController {
         Stage stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
         File file = fileChooser.showOpenDialog(stage);
         if (file != null) {
-            // Aquí se cargaría la imagen real
+            // The real image would be loaded here
             notificationService.showSuccess(rootContainer, "Logo actualizado correctamente");
         }
     }
@@ -352,11 +372,10 @@ public class SystemSettingsController {
     }
 
     private void saveSettings(String category) {
-        // Validaciones y guardado
-        // En una implementación real, esto llamaría a un SettingsService
+        // Validation and persistence. A real build would call a SettingsService.
         notificationService.showSuccess(rootContainer, "Configuración de " + category + " guardada exitosamente");
         
-        // Simular recarga de contexto si es necesario
+        // Simulate a context reload when needed
         if (category.equals("Interfaz")) {
             notificationService.showInfo(rootContainer, "Reinicie la aplicación para aplicar los cambios de tema/idioma");
         }

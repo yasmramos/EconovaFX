@@ -569,7 +569,7 @@ public class MainViewController implements Initializable {
         logger.debug("Showing system settings");
         setActiveButton(btnAppSettings);
         try {
-            viewFactory.loadSystemSettings();
+            viewFactory.loadSystemSettings(getStage());
             updateStatus("Configuración del Sistema");
         } catch (Exception e) {
             logger.error("Error loading system settings", e);
