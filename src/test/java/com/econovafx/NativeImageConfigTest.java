@@ -7,8 +7,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -55,6 +57,8 @@ class NativeImageConfigTest {
             Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
     private static final Pattern TYPE_DECL =
             Pattern.compile("(?:public\\s+)?(?:abstract\\s+)?class\\s+(\\w+)");
+    private static final Pattern FXML_IMPORT = Pattern.compile("<\\?import\\s+([\\w.*]+)\\s*\\?>");
+    private static final Pattern FXML_ELEMENT = Pattern.compile("<([A-Z][\\w.]*)[\\s/>]");
     private static final Pattern BUNDLE_NAME_CONSTANT =
             Pattern.compile("BUNDLE_NAME\\s*=\\s*\"([^\"]+)\"");
     private static final Pattern GET_BUNDLE_CALL =
@@ -175,6 +179,81 @@ class NativeImageConfigTest {
                         + " equivalent on the JVM, but the native image registers the bundle"
                         + " under one name only, so the other throws at runtime:\n  "
                         + String.join("\n  ", offenders));
+    }
+
+    @Test
+    void everyFxmlElementTypeIsRegisteredForReflection() throws IOException {
+        Set<String> registered = reflectionEntries();
+        List<String> offenders = new ArrayList<>();
+        Set<String> checked = new LinkedHashSet<>();
+
+        try (Stream<Path> files = Files.walk(FXML_ROOT)) {
+            for (Path fxml : files.filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".fxml"))
+                    .toList()) {
+                String source = Files.readString(fxml, StandardCharsets.UTF_8);
+                for (String type : elementTypes(source)) {
+                    checked.add(type);
+                    if (!registered.contains(type)) {
+                        offenders.add(relative(fxml) + " -> " + type);
+                    }
+                }
+            }
+        }
+
+        assertTrue(checked.size() > 10,
+                "resolved only " + checked.size() + " FXML element types; the scan is broken");
+        assertTrue(offenders.isEmpty(),
+                "FXMLLoader builds these FXML elements reflectively, and they are not in"
+                        + " the GluonFX <reflectionList>, so the native image dies the first"
+                        + " time the dialog or page that uses them opens:\n  "
+                        + String.join("\n  ", offenders));
+    }
+
+    /**
+     * The classes the elements of one FXML file instantiate.
+     *
+     * <p>An element that is not a class - {@code <columns>}, {@code <font>} - is a
+     * property of the element above it, so it is skipped. Names are resolved
+     * through the file's imports, including a wildcard import, which is why this
+     * loads the class instead of guessing its package.
+     */
+    private static Set<String> elementTypes(String source) throws IOException {
+        Map<String, String> imported = new HashMap<>();
+        List<String> wildcards = new ArrayList<>();
+        Matcher imports = FXML_IMPORT.matcher(source);
+        while (imports.find()) {
+            String name = imports.group(1);
+            if (name.endsWith(".*")) {
+                wildcards.add(name.substring(0, name.length() - 2));
+            } else {
+                imported.put(name.substring(name.lastIndexOf('.') + 1), name);
+            }
+        }
+
+        String body = imports.replaceAll("");
+        Set<String> types = new LinkedHashSet<>();
+        Matcher elements = FXML_ELEMENT.matcher(body);
+        while (elements.find()) {
+            String name = elements.group(1);
+            if (imported.containsKey(name)) {
+                types.add(imported.get(name));
+                continue;
+            }
+            for (String wildcard : wildcards) {
+                String candidate = wildcard + "." + name;
+                try {
+                    // Resolve without initialising: a JavaFX control's static
+                    // initialiser needs the toolkit, which this test never starts.
+                    Class.forName(candidate, false, NativeImageConfigTest.class.getClassLoader());
+                    types.add(candidate);
+                    break;
+                } catch (ClassNotFoundException | LinkageError notAClass) {
+                    // A property element: <columns>, <text>, <graphic>...
+                }
+            }
+        }
+        return types;
     }
 
     private static Set<String> reflectionEntries() throws IOException {

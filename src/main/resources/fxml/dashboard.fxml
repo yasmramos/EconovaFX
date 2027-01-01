@@ -15,6 +15,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -56,7 +57,7 @@
                     <FontIcon iconLiteral="mdi2c-cash" iconSize="32" styleClass="icon-success"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Total Activos" />
+                    <Label styleClass="card-label" text="Total Activos" wrapText="true" />
                     <Label fx:id="totalAssetsLabel" styleClass="value-positive" text="\$ 0.00" />
                     <HBox fx:id="assetsTrendIconContainer" spacing="4" alignment="CENTER_LEFT">
                         <!-- Trend icon will be inserted here dynamically -->
@@ -73,7 +74,7 @@
                     <FontIcon iconLiteral="mdi2l-label-outline" iconSize="32" styleClass="icon-danger"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Total Pasivos" />
+                    <Label styleClass="card-label" text="Total Pasivos" wrapText="true" />
                     <Label fx:id="totalLiabilitiesLabel" styleClass="value-negative" text="\$ 0.00" />
                     <HBox fx:id="liabilitiesTrendIconContainer" spacing="4" alignment="CENTER_LEFT">
                         <!-- Trend icon will be inserted here dynamically -->
@@ -90,7 +91,7 @@
                     <FontIcon iconLiteral="mdi2b-bank" iconSize="32" styleClass="icon-info"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Total Patrimonio" />
+                    <Label styleClass="card-label" text="Total Patrimonio" wrapText="true" />
                     <Label fx:id="totalEquityLabel" styleClass="value-info" text="\$ 0.00" />
                     <HBox fx:id="equityTrendIconContainer" spacing="4" alignment="CENTER_LEFT">
                         <!-- Trend icon will be inserted here dynamically -->
@@ -107,7 +108,7 @@
                     <FontIcon iconLiteral="mdi2s-scale-balance" iconSize="32" styleClass="icon-warning"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Balance General" />
+                    <Label styleClass="card-label" text="Balance General" wrapText="true" />
                     <Label fx:id="balanceLabel" styleClass="value-warning" text="\$ 0.00" />
                     <HBox fx:id="balanceTrendIconContainer" spacing="4" alignment="CENTER_LEFT">
                         <!-- Trend icon will be inserted here dynamically -->
@@ -124,9 +125,9 @@
                     <FontIcon iconLiteral="mdi2t-trending-up" iconSize="32" styleClass="icon-success"/>
                 </VBox>
                 <VBox>
-                    <Label styleClass="card-label" text="Utilidad del Mes" />
+                    <Label styleClass="card-label" text="Utilidad del Mes" wrapText="true" />
                     <Label fx:id="profitLabel" styleClass="value-success" text="\$ 0.00" />
-                    <Label fx:id="profitTrendLabel" styleClass="trend-neutral" text="▬ Equilibrio" />
+                    <Label fx:id="profitTrendLabel" styleClass="trend-neutral" text="▬ Equilibrio" wrapText="true" />
                 </VBox>
             </HBox>
         </VBox>
@@ -184,25 +185,31 @@
 
     <!-- Recent Transactions with Filters -->
     <VBox styleClass="p-5" VBox.vgrow="ALWAYS">
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="filter-section">
-            <Label styleClass="filter-label" text="Período:"><graphic><FontIcon iconLiteral="mdi2c-calendar" iconSize="16"/></graphic></Label>
-            <DatePicker fx:id="filterStartDate" promptText="Fecha inicio" styleClass="filter-date-picker" />
-            <Label styleClass="filter-label" text="—" />
-            <DatePicker fx:id="filterEndDate" promptText="Fecha fin" styleClass="filter-date-picker" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Button onAction="#applyFilters" styleClass="filter-btn" graphicTextGap="8" contentDisplay="LEFT">
-                <text>Filtrar</text>
-                <graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic>
-            </Button>
-            <Button onAction="#clearFilters" styleClass="clear-btn" graphicTextGap="8" contentDisplay="LEFT">
-                <text>Limpiar</text>
-                <graphic><FontIcon iconLiteral="mdi2d-delete-outline" iconSize="16"/></graphic>
-            </Button>
-            <Button onAction="#viewAllTransactions" styleClass="view-all-btn" graphicTextGap="8" contentDisplay="LEFT">
-                <text>Ver Todas</text>
-                <graphic><FontIcon iconLiteral="mdi2f-file-document" iconSize="16"/></graphic>
-            </Button>
-        </HBox>
+        <!-- Two groups so the row wraps between them instead of squeezing: as a
+             single HBox it was 13px too wide for the workspace and every button
+             came out as "Filt...", "Limp...", "Ver To...". -->
+        <FlowPane alignment="CENTER_LEFT" hgap="12" vgap="8" styleClass="filter-section">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label styleClass="filter-label" text="Período:"><graphic><FontIcon iconLiteral="mdi2c-calendar" iconSize="16"/></graphic></Label>
+                <DatePicker fx:id="filterStartDate" promptText="Fecha inicio" styleClass="filter-date-picker" />
+                <Label styleClass="filter-label" text="—" />
+                <DatePicker fx:id="filterEndDate" promptText="Fecha fin" styleClass="filter-date-picker" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Button onAction="#applyFilters" styleClass="filter-btn" graphicTextGap="8" contentDisplay="LEFT">
+                    <text>Filtrar</text>
+                    <graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic>
+                </Button>
+                <Button onAction="#clearFilters" styleClass="clear-btn" graphicTextGap="8" contentDisplay="LEFT">
+                    <text>Limpiar</text>
+                    <graphic><FontIcon iconLiteral="mdi2d-delete-outline" iconSize="16"/></graphic>
+                </Button>
+                <Button onAction="#viewAllTransactions" styleClass="view-all-btn" graphicTextGap="8" contentDisplay="LEFT">
+                    <text>Ver Todas</text>
+                    <graphic><FontIcon iconLiteral="mdi2f-file-document" iconSize="16"/></graphic>
+                </Button>
+            </HBox>
+        </FlowPane>
 
         <TableView fx:id="recentTransactionsTable" styleClass="transactions-table" VBox.vgrow="ALWAYS">
             <columns>
@@ -220,23 +227,24 @@
         </TableView>
     </VBox>
 
-    <!-- Quick Actions and Statistics -->
-    <GridPane hgap="20" vgap="20">
-        <columnConstraints>
-            <ColumnConstraints percentWidth="34" />
-            <ColumnConstraints percentWidth="33" />
-            <ColumnConstraints percentWidth="33" />
-        </columnConstraints>
+    <!-- Quick Actions and Statistics. A third of the workspace is not enough for
+         three cards of this content - the form needs a 110px label column and the
+         stat rows need room for "Transacciones Publicadas" - so the three wrap:
+         two across at the default window, three on a wider one. -->
+    <FlowPane hgap="20" vgap="20" alignment="TOP_LEFT">
 
         <!-- Quick Transaction -->
-        <VBox styleClass="quick-form-card" GridPane.columnIndex="0">
+        <VBox styleClass="quick-form-card" prefWidth="400">
             <Label styleClass="quick-form-title" text="Nueva Transacción Rápida">
                 <graphic><FontIcon iconLiteral="mdi2l-lightning-bolt" iconSize="18"/></graphic>
             </Label>
+            <!-- The label column takes the width its longest label needs rather than
+                 a share of the card, so "Descripción:" and its icon always fit; the
+                 fields take what is left and the submit button spans both. -->
             <GridPane hgap="16" vgap="14">
                 <columnConstraints>
-                    <ColumnConstraints percentWidth="30" />
-                    <ColumnConstraints percentWidth="70" />
+                    <ColumnConstraints minWidth="110" prefWidth="110" />
+                    <ColumnConstraints hgrow="ALWAYS" />
                 </columnConstraints>
 
                 <Label styleClass="form-label" text="Tipo:" GridPane.columnIndex="0" GridPane.rowIndex="0">
@@ -259,7 +267,7 @@
                 </Label>
                 <ComboBox fx:id="quickAccountSelect" promptText="Seleccione cuenta" styleClass="form-combo" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Button onAction="#createQuickTransaction" styleClass="submit-btn" graphicTextGap="8" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="4" contentDisplay="LEFT">
+                <Button onAction="#createQuickTransaction" styleClass="submit-btn" graphicTextGap="8" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.halignment="RIGHT" GridPane.rowIndex="4" contentDisplay="LEFT">
                     <text>Crear Transacción</text>
                     <graphic><FontIcon iconLiteral="mdi2c-check" iconSize="16"/></graphic>
                 </Button>
@@ -267,7 +275,7 @@
         </VBox>
 
         <!-- KPI Metrics -->
-        <VBox styleClass="stats-card" GridPane.columnIndex="1">
+        <VBox styleClass="stats-card" prefWidth="400">
             <Label styleClass="stats-title" text="Indicadores del Mes"><graphic><FontIcon iconLiteral="mdi2c-chart-bar" iconSize="18"/></graphic></Label>
             <VBox spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="12" styleClass="stat-item">
@@ -305,7 +313,7 @@
         </VBox>
 
         <!-- Statistics -->
-        <VBox styleClass="stats-card" GridPane.columnIndex="2">
+        <VBox styleClass="stats-card" prefWidth="400">
             <Label styleClass="stats-title" text="Estadísticas"><graphic><FontIcon iconLiteral="mdi2c-chart-pie" iconSize="18"/></graphic></Label>
             <VBox spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="12" styleClass="stat-item">
@@ -349,10 +357,7 @@
                 </HBox>
             </VBox>
         </VBox>
-      <rowConstraints>
-         <RowConstraints />
-      </rowConstraints>
-    </GridPane>
+    </FlowPane>
 
     <!-- Loading Overlay -->
     <StackPane fx:id="loadingOverlay" managed="false" styleClass="loading-overlay" visible="false">

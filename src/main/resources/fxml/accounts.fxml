@@ -21,8 +21,11 @@
     <!-- Account Tree and List -->
     <HBox VBox.vgrow="ALWAYS" spacing="20">
 
-        <!-- Account Types Filter -->
-        <VBox styleClass="w-48" spacing="10">
+        <!-- Account Types Filter. The column has a floor: left to itself the HBox
+             shrank it to its minimum (60px, so the heading and every type name
+             were clipped) while the table next to it claimed the width of its six
+             columns. -->
+        <VBox styleClass="w-48" spacing="10" minWidth="170">
             <Label text="Tipos de Cuenta" styleClass="text-lg, font-semibold, text-gray-700"/>
             <ListView fx:id="accountTypeList" VBox.vgrow="ALWAYS" styleClass="rounded-md, border, border-gray-200">
             </ListView>
@@ -39,6 +42,13 @@
                     <TableColumn fx:id="colParent" text="Cuenta Padre" prefWidth="150"/>
                     <TableColumn fx:id="colDescription" text="Descripción" prefWidth="200"/>
                 </columns>
+                <!-- The six columns add up to 940px. Unconstrained, the table kept
+                     that width inside a narrower card and the last column was cut
+                     off at the window edge; constrained, the columns share whatever
+                     the card has. -->
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
             </TableView>
 
             <!-- Action Buttons -->
