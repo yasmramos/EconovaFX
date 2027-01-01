@@ -49,7 +49,7 @@
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
         <Label text="Products List" styleClass="text-lg, font-semibold, text-slate-700"/>
 
-        <TableView fx:id="productsTable" prefHeight="400">
+        <TableView fx:id="productsTable" prefHeight="400" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colCodigo" text="Code" prefWidth="100"/>
                 <TableColumn fx:id="colNombre" text="Name" prefWidth="200"/>

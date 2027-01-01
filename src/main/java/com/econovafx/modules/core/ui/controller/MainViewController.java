@@ -12,6 +12,7 @@ import com.econovafx.modules.core.ui.view.ViewFactory;
 import io.avaje.inject.Component;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Bounds;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -201,6 +202,16 @@ public class MainViewController implements Initializable {
         // Bind sidebar VBox minHeight to ScrollPane height so spacer works
         if (sidebarVBox != null && sidebarScrollPane != null) {
             sidebarVBox.minHeightProperty().bind(sidebarScrollPane.heightProperty());
+        }
+
+        // A ScrollPane sizes its content to the content's preferred height, so a
+        // page whose content is shorter than the window (any table screen with a
+        // few rows) stopped at that preferred height and left the bottom of the
+        // canvas empty. A minimum height of the viewport keeps short pages
+        // full-bleed while a taller page keeps its own height and still scrolls.
+        if (contentArea != null && contentScrollPane != null) {
+            contentArea.minHeightProperty().bind(
+                    contentScrollPane.viewportBoundsProperty().map(Bounds::getHeight));
         }
         
         // Load dashboard synchronously to prevent empty content area flash

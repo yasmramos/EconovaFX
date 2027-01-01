@@ -37,7 +37,7 @@
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
         <Label text="Cost Centers List" styleClass="text-lg, font-semibold, text-slate-700"/>
 
-        <TableView fx:id="costTable" prefHeight="400">
+        <TableView fx:id="costTable" prefHeight="400" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colCode" text="Code" prefWidth="100"/>
                 <TableColumn fx:id="colName" text="Name" prefWidth="200"/>
