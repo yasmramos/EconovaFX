@@ -582,22 +582,33 @@ public class ViewFactory {
     }
 
     /**
-     * Load System Settings view in a new window
+     * Opens the System Settings screen as an in-app modal over the shell.
+     *
+     * <p>The screen paints its own header, so no modal title is passed: a second
+     * one would duplicate it and add height.
+     *
+     * @param ownerStage window the dialog is scrimmed over; must own a scene
      */
-    public void loadSystemSettings() {
+    public void loadSystemSettings(Stage ownerStage) {
+        if (ownerStage == null || ownerStage.getScene() == null) {
+            logger.warn("Cannot open system settings: no owner window to host the modal");
+            return;
+        }
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/econovafx/ui/view/system-settings.fxml"));
             loader.setResources(I18nManager.getBundle());
             loader.setControllerFactory(cls -> systemSettingsController);
             Parent root = loader.load();
 
-            Stage stage = new Stage(StageStyle.DECORATED);
-            stage.setTitle("Configuración del Sistema");
-            Scene settingsScene = new Scene(root, 900, 650);
-            StyleSheets.apply(settingsScene, "/com/econovafx/ui/css/system-settings.css");
-            stage.setScene(settingsScene);
+            // The overlay lives inside the main scene, whose stylesheets do not
+            // carry this screen, so both sheets are applied at the root:
+            // dialog-styles.css holds the modal card's shadow, and the settings
+            // sheet has to come after it so its own rules win.
+            StyleSheets.apply(root, "/css/dialog-styles.css",
+                    "/com/econovafx/ui/css/system-settings.css");
 
-            stage.show();
+            ModernDialog.DialogHandle handle = ModernDialog.showModal(ownerStage, root, null);
+            systemSettingsController.setDialogHandle(handle);
         } catch (IOException e) {
             logger.error("Error loading system settings view", e);
             throw new RuntimeException("Failed to load system settings view", e);

@@ -86,6 +86,15 @@
     -fx-background-color: -page;
 }
 
+/* The panel scrolls inside the fixed-height dialog: without this the
+ * ScrollPane paints its own surface behind the panel. */
+.content-scroll {
+    -fx-background-color: -page;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.content-scroll > .viewport { -fx-background-color: transparent; }
+
 .settings-panel {
     -fx-background-color: -card;
     -fx-border-color: -border;

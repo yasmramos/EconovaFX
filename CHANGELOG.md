@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL production database support
 
 ### Changed
+- System settings now open as an in-app modal over the shell (`ModernDialog`)
+  instead of a separate window, and its header closes that modal. The category
+  panel scrolls inside the dialog instead of spilling past the navigation rail.
 - Updated .gitignore with comprehensive Java/Maven patterns
 - Enhanced documentation structure
 - Migrated from generic package structure to modular architecture (`com.econovafx.modules.<module>`)
