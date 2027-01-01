@@ -33,31 +33,39 @@
         </Button>
     </HBox>
 
-    <!-- Filters Section -->
+    <!-- Filters Section: four groups in a FlowPane. The bar needs ~1270px and the
+         workspace offers ~890px at the default window size, so in a single HBox
+         every child was squeezed to its minimum: the labels collapsed to an
+         ellipsis and each date picker lost a third of its value. A group keeps
+         its label and its control together and the groups wrap between each
+         other. -->
     <VBox styleClass="filter-section">
-        <HBox spacing="12" alignment="CENTER_LEFT">
-            <Label styleClass="filter-label" text="Date:"><graphic><FontIcon iconLiteral="mdi2c-calendar" iconSize="16"/></graphic></Label>
-            <DatePicker fx:id="filterStartDate" promptText="Start date" styleClass="filter-date-picker" />
-            <Label styleClass="filter-label" text="—" />
-            <DatePicker fx:id="filterEndDate" promptText="End date" styleClass="filter-date-picker" />
-
-            <Region HBox.hgrow="ALWAYS" />
-
-            <Label styleClass="filter-label" text="Status:"><graphic><FontIcon iconLiteral="mdi2s-state-machine" iconSize="16"/></graphic></Label>
-            <ComboBox fx:id="filterStatusCombo" promptText="All" styleClass="form-combo" prefWidth="150" />
-
-            <Label styleClass="filter-label" text="Search:"><graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic></Label>
-            <TextField fx:id="searchField" promptText="Number or description..." styleClass="form-input" prefWidth="250" />
-
-            <Button onAction="#applyFilters" styleClass="filter-btn" graphicTextGap="8" contentDisplay="LEFT">
-                <text>Filter</text>
-                <graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic>
-            </Button>
-            <Button onAction="#clearFilters" styleClass="clear-btn" graphicTextGap="8" contentDisplay="LEFT">
-                <text>Clear</text>
-                <graphic><FontIcon iconLiteral="mdi2d-delete-outline" iconSize="16"/></graphic>
-            </Button>
-        </HBox>
+        <FlowPane fx:id="filterBar" hgap="12" vgap="8" alignment="CENTER_LEFT">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label styleClass="filter-label" text="Date:"><graphic><FontIcon iconLiteral="mdi2c-calendar" iconSize="16"/></graphic></Label>
+                <DatePicker fx:id="filterStartDate" promptText="Start date" styleClass="filter-date-picker" />
+                <Label styleClass="filter-label" text="—" />
+                <DatePicker fx:id="filterEndDate" promptText="End date" styleClass="filter-date-picker" />
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label styleClass="filter-label" text="Status:"><graphic><FontIcon iconLiteral="mdi2s-state-machine" iconSize="16"/></graphic></Label>
+                <ComboBox fx:id="filterStatusCombo" promptText="All" styleClass="form-combo" prefWidth="150" />
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label styleClass="filter-label" text="Search:"><graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic></Label>
+                <TextField fx:id="searchField" promptText="Number or description..." styleClass="form-input" prefWidth="250" />
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Button onAction="#applyFilters" styleClass="filter-btn" graphicTextGap="8" contentDisplay="LEFT">
+                    <text>Filter</text>
+                    <graphic><FontIcon iconLiteral="mdi2m-magnify" iconSize="16"/></graphic>
+                </Button>
+                <Button onAction="#clearFilters" styleClass="clear-btn" graphicTextGap="8" contentDisplay="LEFT">
+                    <text>Clear</text>
+                    <graphic><FontIcon iconLiteral="mdi2d-delete-outline" iconSize="16"/></graphic>
+                </Button>
+            </HBox>
+        </FlowPane>
     </VBox>
 
     <!-- Summary Cards -->
