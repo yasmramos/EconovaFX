@@ -60,5 +60,5 @@
     <Region prefHeight="6.0" VBox.vgrow="NEVER"/>
 
     <!-- Footer -->
-    <Label text="Sistema multi-tenant - Selección a nivel de unidad de negocio" styleClass="selection-dialog-footer"/>
+    <Label text="Sistema multi-tenant - Selección a nivel de unidad de negocio" styleClass="selection-dialog-footer" wrapText="true"/>
 </VBox>

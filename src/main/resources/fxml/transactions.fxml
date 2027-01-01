@@ -11,12 +11,17 @@
     <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
         <FontIcon iconLiteral="mdi2r-receipt-outline" iconSize="22" styleClass="icon-brand-ink"/>
-        <Label text="Transacciones" styleClass="page-title"/>
+        <Label text="Transacciones" styleClass="page-title" minWidth="-Infinity"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <DatePicker fx:id="fromDatePicker" promptText="Desde" styleClass="rounded-md"/>
-        <DatePicker fx:id="toDatePicker" promptText="Hasta" styleClass="rounded-md"/>
-        <Button text="Filtrar" onAction="#filterTransactions" styleClass="btn, btn-info"/>
-        <Button text="Nueva Transacción" onAction="#newTransaction" styleClass="btn, btn-success"/>
+        <!-- Date range and actions wrap under the title: at the 1024 minimum
+             window they do not fit beside it, and the HBox used to cut the title
+             and both button captions to keep them on one row. -->
+        <FlowPane hgap="10" vgap="8" alignment="CENTER_RIGHT" prefWrapLength="900">
+            <DatePicker fx:id="fromDatePicker" promptText="Desde" styleClass="rounded-md"/>
+            <DatePicker fx:id="toDatePicker" promptText="Hasta" styleClass="rounded-md"/>
+            <Button text="Filtrar" onAction="#filterTransactions" styleClass="btn, btn-info"/>
+            <Button text="Nueva Transacción" onAction="#newTransaction" styleClass="btn, btn-success"/>
+        </FlowPane>
     </HBox>
 
     <!-- Transactions Table -->

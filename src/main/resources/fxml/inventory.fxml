@@ -18,8 +18,10 @@
 
     <Separator/>
 
-    <!-- Toolbar -->
-    <HBox spacing="10" alignment="CENTER_LEFT">
+    <!-- Toolbar. Five actions plus a search box do not fit one row at the 1024
+         minimum window; a FlowPane wraps the actions and keeps each caption whole
+         instead of letting the HBox cut every one of them. -->
+    <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" prefWrapLength="1400">
         <Button fx:id="btnNuevo" graphicTextGap="8" onAction="#handleNuevo" styleClass="btn, btn-primary" contentDisplay="LEFT">
             <text>New Product</text>
             <graphic><FontIcon iconLiteral="mdi2p-plus-circle" iconSize="18"/></graphic>
@@ -32,7 +34,6 @@
             <text>Delete</text>
             <graphic><FontIcon iconLiteral="mdi2d-delete-outline" iconSize="18"/></graphic>
         </Button>
-        <Separator orientation="VERTICAL" prefHeight="30"/>
         <Button fx:id="btnSalida" graphicTextGap="8" onAction="#handleSalida" styleClass="btn, btn-warning" contentDisplay="LEFT">
             <text>Register Output</text>
             <graphic><FontIcon iconLiteral="mdi2a-arrow-down-bold-circle" iconSize="18"/></graphic>
@@ -41,9 +42,8 @@
             <text>Adjustment</text>
             <graphic><FontIcon iconLiteral="mdi2s-scale-balance" iconSize="18"/></graphic>
         </Button>
-        <Region HBox.hgrow="ALWAYS"/>
         <TextField fx:id="txtBuscar" prefWidth="250" promptText="Search products..."/>
-    </HBox>
+    </FlowPane>
 
     <!-- Products Table -->
     <VBox styleClass="card, bg-white, p-6" spacing="15" VBox.vgrow="ALWAYS">
@@ -52,10 +52,10 @@
         <TableView fx:id="productsTable" prefHeight="400" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colCodigo" text="Code" prefWidth="100"/>
-                <TableColumn fx:id="colNombre" text="Name" prefWidth="200"/>
-                <TableColumn fx:id="colCategoria" text="Category" prefWidth="150"/>
-                <TableColumn fx:id="colAlmacen" text="Warehouse" prefWidth="150"/>
-                <TableColumn fx:id="colStock" text="Current Stock" prefWidth="100"/>
+                <TableColumn fx:id="colNombre" text="Name" prefWidth="160"/>
+                <TableColumn fx:id="colCategoria" text="Category" prefWidth="120"/>
+                <TableColumn fx:id="colAlmacen" text="Warehouse" prefWidth="120"/>
+                <TableColumn fx:id="colStock" text="Current Stock" prefWidth="110"/>
                 <TableColumn fx:id="colCosto" text="Unit Cost" prefWidth="100"/>
                 <TableColumn fx:id="colEstado" text="Status" prefWidth="120"/>
             </columns>
