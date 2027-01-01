@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The audit trail is readable from the desktop app: the sidebar's system group gains
+  **Auditoría**, which opens `audit-logs.fxml` (user/operation/date filters, counters,
+  per-entry details). The page and its controller were complete but nothing loaded
+  them - no `ViewFactory` method, no button - so the entries the services write were
+  invisible. The page also adopts the shared `.page-header` block and drops the inline
+  padding that doubled the shell's gutter.
+- `MainViewActionsTest` walks every `onAction="#..."` in `main-view.fxml` and fails the
+  build when `MainViewController` does not declare it, so a rename cannot ship a rail
+  that throws when the window opens. `AuditLogsFxmlTest` pins the audit page contract
+  and `AuditLogsViewSmokeTest` loads it against the database.
 - System configuration changes are audited: saving the settings screen - or resetting
   to defaults - writes an `AuditLog.OperationType.CONFIG_CHANGE` entry with the user
   and the fields that actually changed. The operation type existed and nothing ever

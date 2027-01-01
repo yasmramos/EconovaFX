@@ -7,6 +7,7 @@ import com.econovafx.modules.core.repository.UserRepository;
 import com.econovafx.modules.core.security.PasswordService;
 import com.econovafx.modules.accounting.service.AccountService;
 import com.econovafx.modules.accounting.service.TransactionService;
+import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.UserService;
 import com.econovafx.modules.billing.service.ThirdPartyService;
 import com.econovafx.modules.core.service.ExportService;
@@ -85,6 +86,7 @@ public final class AppContext {
     private final CompanyFormController companyFormController;
     private final UserFormController userFormController;
     private final ProfileController profileController;
+    private final AuditLogsController auditLogsController;
 
     // View Factory
     private ViewFactory viewFactory;
@@ -165,6 +167,9 @@ public final class AppContext {
         usersController = new UsersController(userService);
         profileController = new ProfileController(userService);
 
+        // Audit trail page: reads the entries the services write.
+        auditLogsController = new AuditLogsController(beanScope.get(AuditService.class), notificationService);
+
         // Build the single ViewFactory over the finished controllers.
         viewFactory = new ViewFactory(
                 dashboardController,
@@ -188,6 +193,7 @@ public final class AppContext {
                 companyFormController,
                 userFormController,
                 profileController,
+                auditLogsController,
                 accountService,
                 thirdPartyService,
                 transactionService,
