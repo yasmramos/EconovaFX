@@ -35,12 +35,12 @@
         <VBox HBox.hgrow="ALWAYS" spacing="10">
             <TableView fx:id="accountsTable" VBox.vgrow="ALWAYS" styleClass="rounded-lg, border, border-gray-200">
                 <columns>
-                    <TableColumn fx:id="colCode" text="Código" prefWidth="100"/>
-                    <TableColumn fx:id="colName" text="Nombre" prefWidth="250"/>
-                    <TableColumn fx:id="colType" text="Tipo" prefWidth="120"/>
-                    <TableColumn fx:id="colBalance" text="Saldo" prefWidth="120"/>
-                    <TableColumn fx:id="colParent" text="Cuenta Padre" prefWidth="150"/>
-                    <TableColumn fx:id="colDescription" text="Descripción" prefWidth="200"/>
+                    <TableColumn fx:id="colCode" text="Código" prefWidth="66"/>
+                    <TableColumn fx:id="colName" text="Nombre" prefWidth="100"/>
+                    <TableColumn fx:id="colType" text="Tipo" prefWidth="58"/>
+                    <TableColumn fx:id="colBalance" text="Saldo" prefWidth="68"/>
+                    <TableColumn fx:id="colParent" text="Cuenta Padre" prefWidth="100"/>
+                    <TableColumn fx:id="colDescription" text="Descripción" prefWidth="96"/>
                 </columns>
                 <!-- The six columns add up to 940px. Unconstrained, the table kept
                      that width inside a narrower card and the last column was cut

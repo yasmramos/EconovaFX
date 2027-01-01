@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.econovafx.modules.core.ui.util.LayoutProbe.OVERFLOW_TOLERANCE;
+import static com.econovafx.modules.core.ui.util.LayoutProbe.clippedTableHeaders;
 import static com.econovafx.modules.core.ui.util.LayoutProbe.clippedText;
 import static com.econovafx.modules.core.ui.util.LayoutProbe.overflowingChildren;
 import static com.econovafx.modules.core.ui.util.LayoutProbe.round;
@@ -109,6 +110,9 @@ class PageFitTest extends ApplicationTest {
                     }
                     for (String overflow : overflowingChildren(page_)) {
                         offenders.add(where + overflow);
+                    }
+                    for (String header : clippedTableHeaders(page_)) {
+                        offenders.add(where + header);
                     }
                     String wider = shellWiderThanTheWindow(page_, window[0], window[1]);
                     if (wider != null) {

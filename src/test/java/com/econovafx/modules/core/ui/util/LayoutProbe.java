@@ -9,6 +9,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -16,6 +17,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import org.mockito.Mockito;
 
 import java.lang.reflect.Constructor;
@@ -102,6 +104,46 @@ final class LayoutProbe {
                         + round(preferred) + "px, so its text is cut");
             }
         });
+        return clips;
+    }
+
+
+    /**
+     * Table headers whose caption does not fit its column.
+     *
+     * <p>A {@code TableColumnHeader} sizes its label to the column, so the label's
+     * own preferred width already matches the space it was given and the
+     * {@link #clippedText} check cannot see the ellipsis. Compare the caption's
+     * text width with the room the label actually has instead. A constrained
+     * table keeps the <em>proportions</em> of its columns' prefWidths, so a table
+     * whose columns sum past the card shrinks every one of them and the longest
+     * headers go first.
+     */
+    static List<String> clippedTableHeaders(Parent root) {
+        List<String> clips = new ArrayList<>();
+        for (Node node : root.lookupAll(".column-header")) {
+            if (!(node instanceof TableColumnHeader header) || !isShowing(header)) {
+                continue;
+            }
+            String caption = header.getTableColumn() == null
+                    ? null
+                    : header.getTableColumn().getText();
+            if (caption == null || caption.isBlank()) {
+                continue;
+            }
+            if (!(header.lookup(".label") instanceof Label label)) {
+                continue;
+            }
+            Text measured = new Text(caption);
+            measured.setFont(label.getFont());
+            double insets = label.getInsets().getLeft() + label.getInsets().getRight();
+            double needed = measured.getLayoutBounds().getWidth() + insets;
+            double available = label.getWidth();
+            if (needed > available + TOLERANCE) {
+                clips.add("table header '" + caption + "' has " + round(available)
+                        + "px of column but needs " + round(needed) + "px, so its text is cut");
+            }
+        }
         return clips;
     }
 
