@@ -30,12 +30,12 @@ public class DatabaseSeeder {
     private final FinancialStatementRowRepository financialStatementRowRepository;
 
     public DatabaseSeeder() {
-        this(io.ebean.DB.getDefault());
+        this(new MasterDatabase(), DatabaseConfig.getServer());
     }
     
     @jakarta.inject.Inject
-    public DatabaseSeeder(io.ebean.Database database) {
-        this.companyRepository = new CompanyRepository(database);
+    public DatabaseSeeder(MasterDatabase master, io.ebean.Database database) {
+        this.companyRepository = new CompanyRepository(master.get());
         this.currencyRepository = new CurrencyRepository(database);
         this.businessUnitRepository = new BusinessUnitRepository(database);
         this.financialStatementModelRepository = new FinancialStatementModelRepository(database);
@@ -70,10 +70,14 @@ public class DatabaseSeeder {
             return;
         }
         DatabaseConfig.switchToTenant(company);
-        logger.info("Seeding reference data for tenant: {}", company.getCode());
-        seedCurrencies();
-        seedBusinessUnits(company);
-        seedFinancialStatementRows();
+        try {
+            logger.info("Seeding reference data for tenant: {}", company.getCode());
+            seedCurrencies();
+            seedBusinessUnits(company);
+            seedFinancialStatementRows();
+        } finally {
+            TenantContext.clear();
+        }
     }
 
     /**
@@ -120,7 +124,7 @@ public class DatabaseSeeder {
 
     private void saveBusinessUnit(String name, String code, String address,
                                   String phone, String email, Company company) {
-        BusinessUnit unit = new BusinessUnit(name, code, company);
+        BusinessUnit unit = new BusinessUnit(name, code, company.getId());
         unit.setAddress(address);
         unit.setPhone(phone);
         unit.setEmail(email);
@@ -269,7 +273,7 @@ public class DatabaseSeeder {
         financialStatementRowRepository.save(createRow(model, ++rowNum, "Utilidad Bruta", null,
             FinancialStatementRow.RowType.SUBTOTAL, null, 1, true, false, 0));
         
-        // Gastos de Operación
+        // Operating expenses
         financialStatementRowRepository.save(createRow(model, ++rowNum, "GASTOS DE OPERACIÓN", null,
             FinancialStatementRow.RowType.HEADER, null, 1, true, false, 0));
         financialStatementRowRepository.save(createRow(model, ++rowNum, "Gastos de Administración", null,
@@ -307,7 +311,7 @@ public class DatabaseSeeder {
         logger.info("Seeding Cash Flow Statement rows for model CF-001...");
         
         int rowNum = 0;
-        // Actividades de Operación
+        // Operating activities
         financialStatementRowRepository.save(createRow(model, ++rowNum, "FLUJOS DE EFECTIVO DE ACTIVIDADES DE OPERACIÓN", null,
             FinancialStatementRow.RowType.HEADER, null, 1, true, false, 0));
         financialStatementRowRepository.save(createRow(model, ++rowNum, "Cobros de Clientes", null,
@@ -319,7 +323,7 @@ public class DatabaseSeeder {
         financialStatementRowRepository.save(createRow(model, ++rowNum, "Flujo Neto de Actividades de Operación", null,
             FinancialStatementRow.RowType.SUBTOTAL, null, 1, true, false, 0));
         
-        // Actividades de Inversión
+        // Investing activities
         financialStatementRowRepository.save(createRow(model, ++rowNum, "FLUJOS DE EFECTIVO DE ACTIVIDADES DE INVERSIÓN", null,
             FinancialStatementRow.RowType.HEADER, null, 1, true, false, 0));
         financialStatementRowRepository.save(createRow(model, ++rowNum, "Compra de Propiedades, Planta y Equipo", null,

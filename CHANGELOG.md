@@ -98,6 +98,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variants repeated; the variants still win for what they declare.
 - `cash-module-view.fxml` used an undefined `.module-header`; it now uses the shared
   `.page-header`.
+- Multi-tenancy works per company instead of writing everything into the master
+  database. Six defects added up to that:
+  `DatabaseSeeder`'s no-arg constructor took its repositories from
+  `DB.getDefault()` (the master server), so `seedTenantData` switched the tenant
+  context and then wrote the reference data of every company into the master
+  database; `DatabaseConfig.getOrCreateDataSource` opened a pool for a company
+  but never created its schema, so the first query on `./db/tenant-<code>`
+  failed with "table not found"; the tenant server was only built when the
+  master database already had companies, so the first company created by the
+  first-run assistant in the same process never got one; its
+  `TenantDataSourceProvider` threw "No tenant ID provided" whenever no company
+  was selected (startup seeding, login); `TenantContext` was a plain
+  `ThreadLocal`, so the workers the UI spawns (table loaders, the exchange-rate
+  scheduler, backups) saw no tenant and read the master database; and
+  `BusinessUnit.company`, `ExchangeRate.createdByUser` and `Warehouse.manager`
+  were JPA relations to rows that live in the master database while the owning
+  entity lives in a tenant database. Routing now answers with a sentinel tenant
+  id that maps to the master DataSource, a company database is given the entity
+  schema the first time it is opened, the selected company is a process-wide
+  value with a per-thread override for consolidation, the three relations are
+  plain ids, and the master-only repositories (`CompanyRepository`,
+  `UserRepository`) take the new `MasterDatabase` bean so a company or a user is
+  found whatever company is selected. Closing the pool of a company is no longer
+  skipped at shutdown, and a company created from the companies screen now gets
+  its own reference data.
+- `TenantRoutingIsolationTest` replaces the `@Disabled` `TenantIsolationTest`: it
+  drives the real configuration (two companies, two in-memory tenant databases,
+  the master one) and checks that each company only sees its own rows, that a new
+  company database receives the schema, that work done before a company is
+  selected reaches the master database, and that the reference data of a company
+  is seeded into its own database. `TenantContextTest` pins the process-wide
+  selection and the per-thread override.
 - `pom.xml` declared `maven.compiler.release` as 27 while the compiler plugin pins
   `<release>25</release>`; the property was dead and, if the plugin config were ever
   removed, it would ask for a JDK that does not exist here. It now says 25.

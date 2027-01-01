@@ -27,7 +27,7 @@ public class BusinessUnitRepository {
     public List<BusinessUnit> findByCompanyId(Long companyId) {
         return database.find(BusinessUnit.class)
                 .where()
-                .eq("company.id", companyId)
+                .eq("companyId", companyId)
                 .eq("status", "ACTIVE")
                 .orderBy().asc("code")
                 .findList();
@@ -39,7 +39,7 @@ public class BusinessUnitRepository {
     public List<BusinessUnit> findAllByCompanyId(Long companyId) {
         return database.find(BusinessUnit.class)
                 .where()
-                .eq("company.id", companyId)
+                .eq("companyId", companyId)
                 .orderBy().asc("code")
                 .findList();
     }
@@ -59,7 +59,7 @@ public class BusinessUnitRepository {
         BusinessUnit unit = database.find(BusinessUnit.class)
                 .where()
                 .eq("code", code)
-                .eq("company.id", companyId)
+                .eq("companyId", companyId)
                 .findOne();
         return Optional.ofNullable(unit);
     }
@@ -85,7 +85,7 @@ public class BusinessUnitRepository {
     public int countByCompany(Long companyId) {
         return database.find(BusinessUnit.class)
                 .where()
-                .eq("company.id", companyId)
+                .eq("companyId", companyId)
                 .findCount();
     }
 }

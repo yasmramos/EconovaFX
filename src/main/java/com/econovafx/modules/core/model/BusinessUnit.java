@@ -2,8 +2,6 @@ package com.econovafx.modules.core.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.JoinColumn;
 
 /**
  * Entity representing a Business Unit within a Company.
@@ -24,11 +22,10 @@ public class BusinessUnit extends BaseEntity {
     private String email;
 
     /**
-     * Parent company that owns this unit.
+     * Parent company that owns this unit. Stored as a plain id because the
+     * company row lives in the master database, not in the tenant database.
      */
-    @ManyToOne
-    @JoinColumn(name = "company_id")
-    private Company company;
+    private Long companyId;
 
     /**
      * Unit status: ACTIVE, INACTIVE
@@ -39,10 +36,10 @@ public class BusinessUnit extends BaseEntity {
     public BusinessUnit() {
     }
 
-    public BusinessUnit(String name, String code, Company company) {
+    public BusinessUnit(String name, String code, Long companyId) {
         this.name = name;
         this.code = code;
-        this.company = company;
+        this.companyId = companyId;
         this.status = "ACTIVE";
     }
 
@@ -87,12 +84,12 @@ public class BusinessUnit extends BaseEntity {
         this.email = email;
     }
 
-    public Company getCompany() {
-        return company;
+    public Long getCompanyId() {
+        return companyId;
     }
 
-    public void setCompany(Company company) {
-        this.company = company;
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getStatus() {
@@ -109,7 +106,7 @@ public class BusinessUnit extends BaseEntity {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", code='" + code + '\'' +
-                ", company='" + (company != null ? company.getName() : "null") + '\'' +
+                ", companyId=" + companyId +
                 ", status='" + status + '\'' +
                 '}';
     }

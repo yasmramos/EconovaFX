@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.repository;
 
+import com.econovafx.modules.core.config.MasterDatabase;
 import com.econovafx.modules.core.model.ExchangeRate;
 import com.econovafx.modules.inventory.model.Warehouse;
 import io.avaje.inject.Component;
@@ -14,10 +15,17 @@ import jakarta.inject.Inject;
 public class DemoDataCleanupRepository {
 
     private final Database database;
+    private final Database masterDatabase;
 
     @Inject
+    public DemoDataCleanupRepository(MasterDatabase master, Database database) {
+        this.database = database;
+        this.masterDatabase = master.get();
+    }
+
     public DemoDataCleanupRepository(Database database) {
         this.database = database;
+        this.masterDatabase = database;
     }
 
     /**
@@ -26,9 +34,9 @@ public class DemoDataCleanupRepository {
      */
     public int detachExchangeRatesCreatedBy(Long userId) {
         return database.update(ExchangeRate.class)
-                .setNull("createdByUser")
+                .setNull("createdByUserId")
                 .where()
-                .eq("createdByUser.id", userId)
+                .eq("createdByUserId", userId)
                 .update();
     }
 
@@ -38,9 +46,9 @@ public class DemoDataCleanupRepository {
      */
     public int detachWarehousesManagedBy(Long userId) {
         return database.update(Warehouse.class)
-                .setNull("manager")
+                .setNull("managerId")
                 .where()
-                .eq("manager.id", userId)
+                .eq("managerId", userId)
                 .update();
     }
 
@@ -48,7 +56,7 @@ public class DemoDataCleanupRepository {
      * Removes company-access rows linked to the given user or company.
      */
     public int deleteCompanyAccessLinks(Long userId, Long companyId) {
-        return database.sqlUpdate(
+        return masterDatabase.sqlUpdate(
                         "DELETE FROM user_companies WHERE user_id = ? OR company_id = ?")
                 .setParameter(userId)
                 .setParameter(companyId)

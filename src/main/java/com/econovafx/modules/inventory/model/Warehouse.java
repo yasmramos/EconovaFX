@@ -1,7 +1,6 @@
 package com.econovafx.modules.inventory.model;
 import com.econovafx.modules.core.model.BaseEntity;
 
-import com.econovafx.modules.core.model.User;
 import jakarta.persistence.*;
 
 /**
@@ -24,9 +23,11 @@ public class Warehouse extends BaseEntity {
     @Column(length = 200)
     private String location;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "manager_id")
-    private User manager;
+    /**
+     * Warehouse manager. Stored as a plain id because users live in the master
+     * database while warehouses belong to a tenant database.
+     */
+    private Long managerId;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -68,12 +69,12 @@ public class Warehouse extends BaseEntity {
         this.location = location;
     }
 
-    public User getManager() {
-        return manager;
+    public Long getManagerId() {
+        return managerId;
     }
 
-    public void setManager(User manager) {
-        this.manager = manager;
+    public void setManagerId(Long managerId) {
+        this.managerId = managerId;
     }
 
     public ValuationMethod getValuationMethod() {

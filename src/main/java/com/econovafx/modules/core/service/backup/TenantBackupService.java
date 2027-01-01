@@ -21,8 +21,8 @@ import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.config.DatabaseConfig;
 
 /**
- * Servicio interno para backup y restore de datos por tenant.
- * NO expone endpoints REST ni CLI, se invoca desde la lógica interna del sistema.
+ * Internal service that backs up and restores the data of one tenant.
+ * It exposes no REST endpoint and no CLI command; the system calls it directly.
  */
 @Singleton
 public class TenantBackupService {
@@ -31,24 +31,24 @@ public class TenantBackupService {
     private static final String BACKUP_DIR = System.getProperty("user.home") + "/econova_backups";
 
     /**
-     * Realiza un backup completo del tenant actual en contexto.
-     * Genera un archivo SQL con INSERTs para todas las tablas del tenant.
+     * Writes a full backup of the tenant in context as a SQL script with one
+     * INSERT per row of every tenant table.
      * 
-     * @return Ruta absoluta del archivo de backup generado
-     * @throws IOException si falla la escritura del archivo
-     * @throws SQLException si falla la conexión a la BD
+     * @return absolute path of the generated backup file
+     * @throws IOException when the file cannot be written
+     * @throws SQLException when the database cannot be read
      */
     public String backupCurrentTenant() throws IOException, SQLException {
         return backupCurrentTenant(Paths.get(BACKUP_DIR));
     }
 
     /**
-     * Realiza un backup completo del tenant actual en contexto dentro del
+     * Writes a full backup of the tenant in context into the given
      * directorio indicado, creandolo si no existe.
      *
      * @param directory directorio de destino (por ejemplo, la ruta configurada
-     *                  en los ajustes del sistema)
-     * @return Ruta absoluta del archivo de backup generado
+     *                  (the system settings)
+     * @return absolute path of the generated backup file
      */
     public String backupCurrentTenant(Path directory) throws IOException, SQLException {
         Long tenantId = getCurrentTenantId();
@@ -67,15 +67,14 @@ public class TenantBackupService {
 
         log.info("Iniciando backup del tenant: {} en {}", tenantId, fullPath);
 
-        // Obtener la base de datos específica del tenant actual
-        Database db = DatabaseConfig.getTenantDatabase();
-        DataSource ds = db.dataSource();
+        // DataSource of the tenant in context
+        DataSource ds = DatabaseConfig.getTenantDataSource(tenantId);
         
         try (BufferedWriter writer = Files.newBufferedWriter(fullPath)) {
             writeHeader(writer, tenantId.toString());
             
             try (Connection conn = ds.getConnection()) {
-                // Obtener lista de tablas (ajustar según PostgreSQL/MySQL)
+                // List the tables (adjust per PostgreSQL/MySQL)
                 List<String> tables = getTenantTables(conn);
                 
                 for (String table : tables) {
@@ -91,11 +90,11 @@ public class TenantBackupService {
 
     /**
      * Restaura datos desde un archivo de backup al tenant actual en contexto.
-     * Ejecuta el script SQL dentro de una transacción.
+     * Runs the SQL script inside one transaction.
      * 
-     * @param backupFilePath Ruta del archivo SQL a restaurar
+     * @param backupFilePath SQL file to restore
      * @throws IOException si no se encuentra el archivo
-     * @throws SQLException si falla la ejecución del script
+     * @throws SQLException when the script fails
      */
     public void restoreCurrentTenant(String backupFilePath) throws IOException, SQLException {
         Long tenantId = getCurrentTenantId();
@@ -111,11 +110,11 @@ public class TenantBackupService {
         log.warn("Iniciando RESTAURE del tenant: {} desde {}", tenantId, backupFilePath);
         log.warn("ADVERTENCIA: Esta operación puede sobreescribir datos existentes");
 
-        // Obtener la base de datos específica del tenant actual
+        // DataSource of the tenant in context
         Database db = DatabaseConfig.getTenantDatabase();
         DataSource ds = db.dataSource();
         
-        // Ejecutar en una sola transacción grande
+        // One single large transaction
         try (Transaction transaction = db.beginTransaction()) {
             try (Connection conn = ds.getConnection()) {
                 // Deshabilitar temporalmente constraints si es necesario
@@ -126,7 +125,7 @@ public class TenantBackupService {
                     StringBuilder sqlBuffer = new StringBuilder();
                     
                     while ((line = reader.readLine()) != null) {
-                        // Ignorar comentarios y líneas vacías
+                        // Skip comments and blank lines
                         if (line.trim().isEmpty() || line.trim().startsWith("--")) {
                             continue;
                         }
@@ -159,9 +158,9 @@ public class TenantBackupService {
     }
 
     /**
-     * Lista todos los backups disponibles para un tenant específico.
+     * Lists the backups available for one tenant.
      * 
-     * @param tenantId ID del tenant
+     * @param tenantId tenant id
      * @return Lista de rutas absolutas a archivos de backup
      */
     public List<String> listBackupsForTenant(Long tenantId) {
@@ -169,10 +168,10 @@ public class TenantBackupService {
     }
 
     /**
-     * Lista los backups de un tenant en un directorio concreto.
+     * Lists the backups of one tenant inside the given directory.
      *
      * @param directory directorio a inspeccionar
-     * @param tenantId  ID del tenant
+     * @param tenantId  tenant id
      * @return Lista de rutas absolutas a archivos de backup, ordenadas de la mas
      *         reciente a la mas antigua
      */
@@ -199,16 +198,16 @@ public class TenantBackupService {
     }
 
     /**
-     * Directorio por defecto donde el servicio escribe las copias.
+     * Default directory the service writes the copies to.
      */
     public Path defaultDirectory() {
         return Paths.get(BACKUP_DIR);
     }
 
-    // Métodos auxiliares privados
+    // Private helpers
 
     private Long getCurrentTenantId() {
-        // Llamada directa al método estático de TenantContext sin reflexión
+        // Direct call to the static TenantContext accessor, no reflection
         return TenantContext.getCurrentTenantId();
     }
 
@@ -223,11 +222,11 @@ public class TenantBackupService {
         List<String> tables = new ArrayList<>();
         var metadata = conn.getMetaData();
         
-        // Obtener todas las tablas del catálogo actual
+        // Every table of the current catalog
         try (var rs = metadata.getTables(null, null, "%", new String[]{"TABLE"})) {
             while (rs.next()) {
                 String tableName = rs.getString("TABLE_NAME");
-                // Excluir tablas del sistema o de migración
+                // Skip system and migration tables
                 if (!tableName.startsWith("flyway_") && !tableName.equals("db_migration")) {
                     tables.add(tableName);
                 }
@@ -240,8 +239,8 @@ public class TenantBackupService {
     private void exportTableData(Connection conn, BufferedWriter writer, String tableName) 
             throws SQLException, IOException {
         
-        // Construir query SELECT para obtener todos los datos de la tabla
-        // En modo TenantMode.DB no hay columna tenant_id, ya que cada tenant tiene su propia BD
+        // Build the SELECT that reads every row of the table
+        // TenantMode.DB has no tenant_id column: every tenant owns its database
         String selectSql = "SELECT * FROM " + tableName;
         
         try (var stmt = conn.prepareStatement(selectSql)) {
@@ -249,7 +248,7 @@ public class TenantBackupService {
                 var rsmd = rs.getMetaData();
                 int columnCount = rsmd.getColumnCount();
                 
-                // Escribir comentario con nombre de tabla
+                // Write the table name as a comment
                 writer.write("-- Datos de la tabla: " + tableName + "\n");
                 
                 while (rs.next()) {
@@ -274,7 +273,7 @@ public class TenantBackupService {
                         } else if (value instanceof String || 
                                    value instanceof java.sql.Date || 
                                    value instanceof java.sql.Timestamp) {
-                            // Escapar comillas simples en strings
+                            // Escape single quotes in strings
                             String escaped = value.toString().replace("'", "''");
                             insertSql.append("'").append(escaped).append("'");
                         } else if (value instanceof Boolean) {
@@ -294,12 +293,12 @@ public class TenantBackupService {
     }
 
     private void disableConstraints(Connection conn) throws SQLException {
-        // Implementación para H2 (motor usado por defecto)
+        // H2 implementation (the default engine)
         // H2 no soporta SET CONSTRAINTS ALL DEFERRED como PostgreSQL
-        // Se usa sintaxis compatible con H2
+        // Syntax compatible with H2
         try (var stmt = conn.createStatement()) {
-            // En H2, las constraints se pueden deshabilitar temporalmente
-            // pero la sintaxis es diferente. Usamos un enfoque tolerante.
+            // H2 can disable constraints only with different syntax, so the
+            // restore tolerates failures instead.
             stmt.execute("SET REFERENTIAL_INTEGRITY FALSE");
         } catch (SQLException e) {
             log.debug("No se pudieron deshabilitar constraints (puede ser normal): {}", e.getMessage());

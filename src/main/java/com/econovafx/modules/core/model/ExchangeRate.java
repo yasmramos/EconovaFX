@@ -52,11 +52,10 @@ public class ExchangeRate extends BaseEntity {
     private RateType rateType = RateType.OFICIAL;
 
     /**
-     * User who registered the rate
+     * User who registered the rate. Stored as a plain id because users live in
+     * the master database while rates belong to a tenant database.
      */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by_user")
-    private User createdByUser;
+    private Long createdByUserId;
 
     /**
      * Observations about the rate
@@ -140,12 +139,12 @@ public class ExchangeRate extends BaseEntity {
         this.rateType = rateType;
     }
 
-    public User getCreatedByUser() {
-        return createdByUser;
+    public Long getCreatedByUserId() {
+        return createdByUserId;
     }
 
-    public void setCreatedByUser(User createdByUser) {
-        this.createdByUser = createdByUser;
+    public void setCreatedByUserId(Long createdByUserId) {
+        this.createdByUserId = createdByUserId;
     }
 
     public String getObservations() {
