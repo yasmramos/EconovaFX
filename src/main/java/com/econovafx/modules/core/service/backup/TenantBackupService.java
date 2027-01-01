@@ -39,12 +39,24 @@ public class TenantBackupService {
      * @throws SQLException si falla la conexión a la BD
      */
     public String backupCurrentTenant() throws IOException, SQLException {
+        return backupCurrentTenant(Paths.get(BACKUP_DIR));
+    }
+
+    /**
+     * Realiza un backup completo del tenant actual en contexto dentro del
+     * directorio indicado, creandolo si no existe.
+     *
+     * @param directory directorio de destino (por ejemplo, la ruta configurada
+     *                  en los ajustes del sistema)
+     * @return Ruta absoluta del archivo de backup generado
+     */
+    public String backupCurrentTenant(Path directory) throws IOException, SQLException {
         Long tenantId = getCurrentTenantId();
         if (tenantId == null) {
             throw new IllegalStateException("No hay tenant activo en el contexto para realizar backup");
         }
 
-        Path backupPath = Paths.get(BACKUP_DIR);
+        Path backupPath = directory;
         if (!Files.exists(backupPath)) {
             Files.createDirectories(backupPath);
         }
@@ -153,10 +165,22 @@ public class TenantBackupService {
      * @return Lista de rutas absolutas a archivos de backup
      */
     public List<String> listBackupsForTenant(Long tenantId) {
+        return listBackups(Paths.get(BACKUP_DIR), tenantId);
+    }
+
+    /**
+     * Lista los backups de un tenant en un directorio concreto.
+     *
+     * @param directory directorio a inspeccionar
+     * @param tenantId  ID del tenant
+     * @return Lista de rutas absolutas a archivos de backup, ordenadas de la mas
+     *         reciente a la mas antigua
+     */
+    public List<String> listBackups(Path directory, Long tenantId) {
         List<String> backups = new ArrayList<>();
-        Path backupDir = Paths.get(BACKUP_DIR);
-        
-        if (!Files.exists(backupDir)) {
+        Path backupDir = directory;
+
+        if (tenantId == null || !Files.exists(backupDir)) {
             return backups;
         }
 
@@ -168,7 +192,17 @@ public class TenantBackupService {
             log.error("Error listando backups para tenant: {}", tenantId, e);
         }
 
+        // The file name carries a yyyyMMdd_HHmmss stamp, so reverse
+        // lexicographic order leaves the newest copy first.
+        backups.sort(java.util.Comparator.reverseOrder());
         return backups;
+    }
+
+    /**
+     * Directorio por defecto donde el servicio escribe las copias.
+     */
+    public Path defaultDirectory() {
+        return Paths.get(BACKUP_DIR);
     }
 
     // Métodos auxiliares privados

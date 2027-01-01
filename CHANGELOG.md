@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Copias de Seguridad** in the sidebar now opens a working page instead of
+  repainting the status label. "Crear copia ahora" runs the same
+  `TenantBackupService` the scheduler uses, the history table lists the tenant's
+  dumps (newest first, with date and size), and restore asks for confirmation with
+  Cancel as the default button before replacing the current data. The page was a
+  mock: the buttons only showed alerts, the history table was never filled and the
+  injected service was unused - so the app claimed to back up without doing it.
+  It also offered "include logs" and "compress" switches the service cannot honour;
+  both are gone, and the destination shown is the path configured in Ajustes de la App.
 - The audit trail is readable from the desktop app: the sidebar's system group gains
   **Auditoría**, which opens `audit-logs.fxml` (user/operation/date filters, counters,
   per-entry details). The page and its controller were complete but nothing loaded
@@ -59,6 +68,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test count from 268 to 385+ tests
 
 ### Fixed
+- `TenantBackupService` gained `backupCurrentTenant(Path)` and `listBackups(Path, Long)`
+  overloads, so a configured backup directory is honoured. `BackupSchedulerService`
+  used to dump into the default directory and then move the file; it now writes
+  straight into the configured one.
+- `BackupFxmlTest` pins the page contract and `BackupViewSmokeTest` drives the page
+  against a temporary directory (listing, tenant filter, ordering, size and the
+  refresh after a backup).
 - `SystemConfigService.resetToDefaults()` was a no-op: it returned the stored
   configuration untouched, because `initializeDefaults()` short-circuits when a row
   exists. The reset now overwrites the single configuration row with the defaults.

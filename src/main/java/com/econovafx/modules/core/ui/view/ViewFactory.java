@@ -21,6 +21,7 @@ import com.econovafx.modules.core.ui.controller.CompaniesController;
 import com.econovafx.modules.core.ui.controller.CompanyFormController;
 import com.econovafx.modules.core.ui.controller.ExchangeRatesController;
 import com.econovafx.modules.core.ui.controller.AuditLogsController;
+import com.econovafx.modules.core.ui.controller.BackupController;
 import com.econovafx.modules.core.ui.controller.ProfileController;
 import com.econovafx.modules.core.ui.controller.SystemSettingsController;
 import com.econovafx.modules.core.ui.controller.UserFormController;
@@ -80,6 +81,7 @@ public class ViewFactory {
     private final UserFormController userFormController;
     private final ProfileController profileController;
     private final AuditLogsController auditLogsController;
+    private final BackupController backupController;
     private final AccountService accountService;
     private final ThirdPartyService thirdPartyService;
     private final TransactionService transactionService;
@@ -122,6 +124,7 @@ public class ViewFactory {
                       UserFormController userFormController,
                       ProfileController profileController,
                       AuditLogsController auditLogsController,
+                      BackupController backupController,
                       AccountService accountService,
                       ThirdPartyService thirdPartyService,
                       TransactionService transactionService,
@@ -150,6 +153,7 @@ public class ViewFactory {
         this.userFormController = userFormController;
         this.profileController = profileController;
         this.auditLogsController = auditLogsController;
+        this.backupController = backupController;
         this.accountService = accountService;
         this.thirdPartyService = thirdPartyService;
         this.transactionService = transactionService;
@@ -348,6 +352,18 @@ public class ViewFactory {
         } catch (IOException e) {
             logger.error("Error loading audit logs view", e);
             throw new RuntimeException("Failed to load audit logs view", e);
+        }
+    }
+
+    public Node createBackupView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/backup.fxml"));
+            loader.setResources(I18nManager.getBundle());
+            loader.setControllerFactory(cls -> backupController);
+            return loader.load();
+        } catch (IOException e) {
+            logger.error("Error loading backup view", e);
+            throw new RuntimeException("Failed to load backup view", e);
         }
     }
 

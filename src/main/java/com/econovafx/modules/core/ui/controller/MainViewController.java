@@ -604,7 +604,9 @@ public class MainViewController implements Initializable {
     private void showBackup() {
         logger.debug("Showing backup");
         setActiveButton(btnBackup);
-        updateStatus("Copia de Seguridad - Próximamente");
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createBackupView());
+        updateStatus("Copias de Seguridad");
     }
 
     @FXML
