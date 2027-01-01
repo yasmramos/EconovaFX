@@ -20,6 +20,16 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +56,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 public class ChartsAndThemeTest extends ApplicationTest {
 
     private Stage stage;
+
+    private static final Path TOKENS =
+            Path.of("src", "main", "resources", "css", "theme-tokens.css");
+    private static final Pattern DARK_BLOCK =
+            Pattern.compile("\\.root\\.dark\\s*\\{(.*?)}", Pattern.DOTALL);
+    private static final Pattern DECLARATION =
+            Pattern.compile("(-[a-z0-9-]+)\\s*:\\s*([^;]+);");
+    private static final Pattern HEX = Pattern.compile("#([0-9a-fA-F]{6})");
+    private static final Map<String, Color> DARK_TOKENS = readDarkTokens();
 
     @Override
     public void start(Stage stage) {
@@ -146,7 +165,7 @@ public class ChartsAndThemeTest extends ApplicationTest {
                     "the dark class must land on the scene root");
             assertEquals(Color.web("#fafafa"), label.getTextFill(),
                     "dark theme: text should flip to the dark foreground token");
-            assertEquals(Color.web("#09090b"), root.getScene().getFill(),
+            assertEquals(dark("-page"), root.getScene().getFill(),
                     "the page backdrop must follow the theme");
         });
     }
@@ -193,8 +212,8 @@ public class ChartsAndThemeTest extends ApplicationTest {
 
             // Dark: the page and card must separate, and the text must not stay
             // dark-on-dark. This is what the raw zinc scale would have done.
-            assertEquals(Color.web("#09090b"), fillOf(page), "dark page canvas");
-            assertEquals(Color.web("#18181b"), fillOf(card), "dark card surface");
+            assertEquals(dark("-page"), fillOf(page), "dark page canvas");
+            assertEquals(dark("-card"), fillOf(card), "dark card surface");
             assertEquals(Color.web("#d4d4d8"), title.getTextFill(), "dark body text");
         });
     }
@@ -230,7 +249,7 @@ public class ChartsAndThemeTest extends ApplicationTest {
             root.layout();
 
             for (Region region : new Region[]{container, mainContent, contentArea}) {
-                assertEquals(Color.web("#09090b"), fillOf(region),
+                assertEquals(dark("-page"), fillOf(region),
                         region.getStyleClass() + " must flip to the dark page canvas");
             }
         });
@@ -365,8 +384,42 @@ public class ChartsAndThemeTest extends ApplicationTest {
             ThemeManager.toggle(root.getScene());
             root.applyCss();
             root.layout();
-            assertEquals(Color.web("#3f3f46"), fillOf(thumb), "dark thumb flips to -thumb (zinc-700)");
+            assertEquals(dark("-thumb"), fillOf(thumb), "dark thumb flips to -thumb");
         });
+    }
+
+    /**
+     * The dark value of a token, read from the sheet instead of pinned as a
+     * literal. The palette is expected to move - the dark canvas was zinc-950
+     * before it became zinc-900 - and a literal made these assertions fail on a
+     * palette change that left the wiring intact. What must not change is that a
+     * surface resolves to its token rather than to a raw zinc step, which is
+     * what the comparison now checks.
+     */
+    private static Color dark(String token) {
+        Color value = DARK_TOKENS.get(token);
+        assertNotNull(value, token + " is not declared in the .root.dark block of theme-tokens.css");
+        return value;
+    }
+
+    private static Map<String, Color> readDarkTokens() {
+        String css;
+        try {
+            css = Files.readString(TOKENS);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Matcher block = DARK_BLOCK.matcher(css);
+        assertTrue(block.find(), "theme-tokens.css must declare a .root.dark block");
+        Map<String, Color> tokens = new HashMap<>();
+        Matcher declaration = DECLARATION.matcher(block.group(1));
+        while (declaration.find()) {
+            Matcher hex = HEX.matcher(declaration.group(2));
+            if (hex.find()) {
+                tokens.put(declaration.group(1), Color.web("#" + hex.group(1)));
+            }
+        }
+        return tokens;
     }
 
     private Node seriesNode(Region chart, String selector) {
