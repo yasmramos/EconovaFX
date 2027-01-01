@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- System configuration changes are audited: saving the settings screen - or resetting
+  to defaults - writes an `AuditLog.OperationType.CONFIG_CHANGE` entry with the user
+  and the fields that actually changed. The operation type existed and nothing ever
+  wrote it, so the entity data, the backup destination and the session policy left no
+  trace. A save with no changes writes nothing, and a broken audit write is logged
+  without turning an already-stored configuration into a reported failure.
 - **Web UI**: Modern embedded web interface with SvelteKit + Tailwind CSS served via JavaFX WebView
 - Initial project setup with JavaFX 17 and Ebean ORM 17
 - Core accounting modules: Chart of Accounts, Journal Entries, Periods
@@ -43,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test count from 268 to 385+ tests
 
 ### Fixed
+- `SystemConfigService.resetToDefaults()` was a no-op: it returned the stored
+  configuration untouched, because `initializeDefaults()` short-circuits when a row
+  exists. The reset now overwrites the single configuration row with the defaults.
 - Java version consistency across README and pom.xml (Java 17 LTS)
 - FinancialStatementService.calculateAccountBalances() now correctly filters by date range
 - FinancialReportingService placeholder methods replaced with real implementation

@@ -44,14 +44,36 @@ public class SystemConfigRepository {
     }
 
     /**
-     * Inicializa la configuración con valores por defecto si no existe.
+     * Returns the stored configuration, creating it with the defaults when absent.
      */
     public SystemConfiguration initializeDefaults() {
-        Optional<SystemConfiguration> existing = getCurrent();
-        if (existing.isPresent()) {
-            return existing.get();
-        }
+        return getCurrent().orElseGet(() -> save(buildDefaults()));
+    }
 
+    /**
+     * Overwrites the stored configuration with the defaults, keeping the single
+     * row. It used to delegate to {@link #initializeDefaults()}, which returns
+     * the existing row untouched, so a reset silently did nothing.
+     */
+    public SystemConfiguration resetToDefaults() {
+        SystemConfiguration defaults = buildDefaults();
+        Optional<SystemConfiguration> existing = getCurrent();
+        if (existing.isEmpty()) {
+            return save(defaults);
+        }
+        // Carry the row identity and its optimistic-lock version and force an
+        // UPDATE: a freshly built bean is "new" to Ebean even with an id, so
+        // save() would insert a duplicate row and hit the primary key.
+        defaults.setId(existing.get().getId());
+        defaults.setVersion(existing.get().getVersion());
+        database.update(defaults);
+        return defaults;
+    }
+
+    /**
+     * Configuration a fresh installation starts with.
+     */
+    private SystemConfiguration buildDefaults() {
         SystemConfiguration defaults = new SystemConfiguration();
         defaults.setEntityName("Entidad Demo");
         defaults.setBaseCurrency("CUP");
@@ -83,7 +105,6 @@ public class SystemConfigRepository {
         defaults.setExchangeReceivableAccountCode("106-001");
         defaults.setExchangePayableAccountCode("201-001");
 
-        database.save(defaults);
         return defaults;
     }
 

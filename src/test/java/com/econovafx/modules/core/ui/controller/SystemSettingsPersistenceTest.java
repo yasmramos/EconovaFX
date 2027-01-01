@@ -2,7 +2,10 @@ package com.econovafx.modules.core.ui.controller;
 
 import com.econovafx.TestDatabaseExtension;
 import com.econovafx.modules.core.model.SystemConfiguration;
+import com.econovafx.modules.core.config.UserContext;
+import com.econovafx.modules.core.repository.AuditLogRepository;
 import com.econovafx.modules.core.repository.SystemConfigRepository;
+import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.NotificationService;
 import com.econovafx.modules.core.service.SystemConfigService;
 import io.ebean.DB;
@@ -57,7 +60,8 @@ class SystemSettingsPersistenceTest {
     }
 
     private static SystemConfigService newService() {
-        return new SystemConfigService(new SystemConfigRepository(DB.getDefault()));
+        return new SystemConfigService(new SystemConfigRepository(DB.getDefault()),
+                new AuditService(new AuditLogRepository(DB.getDefault())), new UserContext());
     }
 
     private static void seed(String entityName) {

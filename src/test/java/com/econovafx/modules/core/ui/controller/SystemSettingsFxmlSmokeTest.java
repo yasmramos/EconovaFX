@@ -1,7 +1,10 @@
 package com.econovafx.modules.core.ui.controller;
 
 import com.econovafx.TestDatabaseExtension;
+import com.econovafx.modules.core.config.UserContext;
+import com.econovafx.modules.core.repository.AuditLogRepository;
 import com.econovafx.modules.core.repository.SystemConfigRepository;
+import com.econovafx.modules.core.service.AuditService;
 import com.econovafx.modules.core.service.NotificationService;
 import com.econovafx.modules.core.service.SystemConfigService;
 import io.ebean.DB;
@@ -47,8 +50,10 @@ class SystemSettingsFxmlSmokeTest {
                 // instance is supplied through a controller factory.
                 loader.setControllerFactory(cls -> {
                     SystemSettingsController controller = new SystemSettingsController();
-                    controller.systemConfigService =
-                            new SystemConfigService(new SystemConfigRepository(DB.getDefault()));
+                    controller.systemConfigService = new SystemConfigService(
+                            new SystemConfigRepository(DB.getDefault()),
+                            new AuditService(new AuditLogRepository(DB.getDefault())),
+                            new UserContext());
                     controller.notificationService = new NotificationService();
                     return controller;
                 });
