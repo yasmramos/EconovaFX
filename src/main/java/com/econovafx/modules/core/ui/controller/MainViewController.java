@@ -140,6 +140,9 @@ public class MainViewController implements Initializable {
     private Button btnAppSettings;
 
     @FXML
+    private Button btnAuditoria;
+
+    @FXML
     private Button btnBackup;
 
     @FXML
@@ -368,7 +371,7 @@ public class MainViewController implements Initializable {
             btnDashboard, btnContabilidad, btnComprobantes, btnCuentas, btnClasificador,
             btnTerceros, btnPeriodos, btnCierres, btnCostos, btnTasasCambio,
             btnFinanzas, btnAFT, btnInventarios, btnNominas, btnWebUI, btnSettings,
-            btnPerfil, btnAppSettings, btnBackup, btnHelp, btnAbout
+            btnPerfil, btnAppSettings, btnAuditoria, btnBackup, btnHelp, btnAbout
         };
         
         for (Button btn : buttons) {
@@ -586,6 +589,15 @@ public class MainViewController implements Initializable {
             logger.error("Error loading system settings", e);
             ToastNotifier.showError(getStage(), "Error al cargar la configuración: " + e.getMessage());
         }
+    }
+
+    @FXML
+    private void showAuditoria() {
+        logger.debug("Showing audit trail");
+        setActiveButton(btnAuditoria);
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(viewFactory.createAuditLogsView());
+        updateStatus("Auditoría del Sistema");
     }
 
     @FXML

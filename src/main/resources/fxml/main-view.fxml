@@ -175,6 +175,11 @@
                         <graphic><FontIcon iconLiteral="mdi2t-tune" iconSize="18"/></graphic>
                         <text>Ajustes de la App</text>
                     </Button>
+                    <Button fx:id="btnAuditoria" onAction="#showAuditoria" styleClass="btn, btn-ghost, sidebar-btn, sidebar-submenu-btn" contentDisplay="LEFT">
+                        <tooltip><Tooltip text="Auditoría"/></tooltip>
+                        <graphic><FontIcon iconLiteral="mdi2h-history" iconSize="18"/></graphic>
+                        <text>Auditoría</text>
+                    </Button>
                     <Button fx:id="btnBackup" onAction="#showBackup" styleClass="btn, btn-ghost, sidebar-btn, sidebar-submenu-btn" contentDisplay="LEFT">
                         <tooltip><Tooltip text="Copia de Seguridad"/></tooltip>
                         <graphic><FontIcon iconLiteral="mdi2c-content-save" iconSize="18"/></graphic>

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.econovafx.modules.core.ui.controller.AuditLogsController" spacing="15">
-    <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
-    </padding>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.AuditLogsController"
+      spacing="20">
 
     <!-- Header -->
-    <VBox spacing="10">
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
+        <FontIcon iconLiteral="mdi2h-history" iconSize="22" styleClass="icon-brand-ink"/>
         <Label text="Auditoría del Sistema" styleClass="page-title"/>
-        <Label text="Registro detallado de todas las operaciones del sistema" styleClass="subtitle"/>
-    </VBox>
+        <Label text="Registro detallado de todas las operaciones del sistema" styleClass="page-subtitle"/>
+        <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
 
     <!-- Filters -->
     <GridPane hgap="15" vgap="10">
@@ -47,22 +47,18 @@
     <!-- Statistics Cards -->
     <HBox spacing="15" fillHeight="false">
         <VBox styleClass="stat-card" prefWidth="200">
-            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
             <Label text="Total Operaciones" styleClass="stat-title"/>
             <Label fx:id="totalOperationsLabel" text="0" styleClass="stat-value"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
-            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
             <Label text="Operaciones Exitosas" styleClass="stat-title"/>
             <Label fx:id="successfulOperationsLabel" text="0" styleClass="stat-value stat-success"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
-            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
             <Label text="Operaciones Fallidas" styleClass="stat-title"/>
             <Label fx:id="failedOperationsLabel" text="0" styleClass="stat-value stat-danger"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
-            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
             <Label text="Usuarios Activos" styleClass="stat-title"/>
             <Label fx:id="activeUsersLabel" text="0" styleClass="stat-value stat-info"/>
         </VBox>
