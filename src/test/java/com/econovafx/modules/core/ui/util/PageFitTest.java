@@ -68,7 +68,7 @@ class PageFitTest extends ApplicationTest {
             "dashboard", "accounts", "transactions", "comprobantes", "third-parties",
             "accounting-periods", "accounting-closures", "inventory", "web-view",
             "financial-reporting", "companies", "users", "profile", "account-class",
-            "exchange-rates"
+            "exchange-rates", "help"
     };
 
     private static final String[] SCREEN_SHEETS = {

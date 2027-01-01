@@ -18,9 +18,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import com.econovafx.modules.core.service.backup.TenantBackupService;
 import org.mockito.Mockito;
 
 import java.lang.reflect.Constructor;
+import java.nio.file.Path;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,7 +58,23 @@ final class LayoutProbe {
 
     /** Builds a controller by handing every constructor parameter a mock. */
     static Object controller(Class<?> type) {
-        return controller(type, Mockito::mock);
+        return controller(type, LayoutProbe::collaborator);
+    }
+
+    /**
+     * A mock that answers the way the real service always does.
+     *
+     * <p>A bare mock returns {@code null} where production never does, and the
+     * controller then dereferences it while it initializes: the help page prints
+     * the backup directory, so it needs one.
+     */
+    private static Object collaborator(Class<?> type) {
+        Object mock = Mockito.mock(type);
+        if (mock instanceof TenantBackupService backup) {
+            Mockito.when(backup.defaultDirectory())
+                    .thenReturn(Path.of(System.getProperty("java.io.tmpdir"), "econovafx-backups"));
+        }
+        return mock;
     }
 
     /**
