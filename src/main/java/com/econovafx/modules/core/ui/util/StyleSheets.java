@@ -62,6 +62,10 @@ public final class StyleSheets {
      */
     public static void apply(Scene scene, String... screenSheets) {
         Objects.requireNonNull(scene, "scene");
+        // TailwindFX first: its utility sheet and base palette are the weakest
+        // layer, so every design-system sheet added after it wins the names the
+        // two of them share. See TailwindFx for why that order is not optional.
+        TailwindFx.install(scene);
         addTo(scene.getStylesheets(), TOKENS);
         addTo(scene.getStylesheets(), CONTROLS);
         if (screenSheets != null) {
@@ -89,6 +93,11 @@ public final class StyleSheets {
         // no background at all.
         if (!root.getStyleClass().contains("root")) {
             root.getStyleClass().add("root");
+        }
+        // A dialog hosted in the main scene inherits the scene's sheets, so the
+        // utility layer is already installed; only an ownerless root needs it.
+        if (root.getScene() != null) {
+            TailwindFx.install(root.getScene());
         }
         addTo(root.getStylesheets(), TOKENS);
         addTo(root.getStylesheets(), CONTROLS);

@@ -310,6 +310,42 @@ styling the JavaFX app.
   `StylePropertyDisciplineTest` and `ContrastDisciplineTest` run in the default
   suite.
 
+## Utility layer: TailwindFX
+
+`io.github.yasmramos:tailwindfx-base` supplies the geometric utilities the design
+system does not define (`gap-*`, `opacity-*`, `h-*`, `ring-*`). Two rules keep it
+from taking the design system over:
+
+- **Order.** `TailwindFx.install(scene)` runs *before* `StyleSheets` adds anything
+  (`theme-tokens` -> `controls` -> screens -> `utilities`). At equal specificity the
+  sheet added last wins, so the app's classes keep authority over the names both
+  layers define - and they must: TailwindFX paints fixed hex values, while the app's
+  utilities resolve to tokens that flip with the theme. `TailwindFxInstallOrderTest`
+  pins the order.
+- **Scope.** Colours, radii and type sizes stay in `utilities.css`. TailwindFX's
+  `text-4xl` (36px) and `rounded-2xl` (16px) sit outside the type and radius scales,
+  and its palette is fixed, so reaching for them would bypass
+  `TypeScaleDisciplineTest`, `RadiusDisciplineTest` and dark mode at once.
+
+Build wiring: `tailwindfx-maven-plugin:generate` runs in `generate-resources`, scans
+`src/main` (`.java` and `.fxml`) and writes
+`target/generated-resources/tailwindfx/css/tailwindfx-generated.css`, which the build
+copies into the jar as `css/tailwindfx-generated.css`. The sheet only carries the
+classes the scan found, so a utility whose name is computed in code must be added to
+the plugin's `<safelist>`.
+
+Dependency trap: `tailwindfx-base` is built against JavaFX 17 and declares its JavaFX
+modules as compile dependencies. On the module path they downgrade the app's JavaFX 27
+and the build dies with `module not found: javafx.baseEmpty` (17 has no `baseEmpty`
+split, 27 does), so the dependency excludes the four `org.openjfx` artifacts - do not
+remove those exclusions. The jar ships no CSS at all: the palette is generated at
+runtime by `TwInstall`, and the utilities come from the generated sheet.
+
+`UtilityClassDisciplineTest` (default suite) fails when an FXML `styleClass` is
+defined by neither the app's sheets nor `TwCatalog`. JavaFX drops unknown classes
+silently, so a typo used to leave a node unstyled with no test noticing - that is how
+`font-mono` and `text-muted-foreground` shipped in the backup and help pages.
+
 ## UI notifications
 
 Two unrelated helpers show feedback; keep them apart:

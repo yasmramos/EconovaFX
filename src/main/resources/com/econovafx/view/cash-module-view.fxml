@@ -10,7 +10,7 @@
         <VBox AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
             <children>
                 <!-- Header -->
-                <HBox alignment="CENTER_LEFT" styleClass="module-header">
+                <HBox alignment="CENTER_LEFT" styleClass="page-header">
                     <children>
                         <Label text="Cash Module - Bank &amp; Cash Management">
                             <font>

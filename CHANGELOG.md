@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **TailwindFX** (`io.github.yasmramos:tailwindfx-base:0.1.3`) is wired into the build
+  and the runtime as the second, weaker style layer. The Maven plugin scans the sources
+  in `generate-resources` and writes `css/tailwindfx-generated.css`; `TailwindFx.install`
+  adds it to every scene *before* the design system, so the app's tokens keep authority
+  over the class names both layers define. It supplies what `utilities.css` lacks -
+  `gap-*` is the first use, on four grids that hand-set equal `hgap`/`vgap`.
+- `UtilityClassDisciplineTest` fails the build when an FXML `styleClass` is defined by
+  neither the app's sheets nor TailwindFX's catalog. JavaFX ignores unknown classes
+  silently, so the check is the only thing that catches them.
 - **Ayuda** in the sidebar now opens a real page instead of a wall of dead links.
   It used to offer eight hyperlinks - user guide, video tutorials, community forum,
   API reference, bug tracker, a support phone number - and every one of them only
@@ -76,6 +85,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test count from 268 to 385+ tests
 
 ### Fixed
+- The backup and help pages used `font-mono` and `text-muted-foreground`, which no
+  sheet defined: the paths and the muted labels fell back to the default ink. Both
+  utilities now exist in `utilities.css` and resolve to `-muted-foreground`.
+- `.btn` was referenced in 26 FXML files and every controller that builds a button,
+  but no sheet ever defined it, so it did nothing. It now carries the geometry the
+  variants repeated; the variants still win for what they declare.
+- `cash-module-view.fxml` used an undefined `.module-header`; it now uses the shared
+  `.page-header`.
 - `pom.xml` declared `maven.compiler.release` as 27 while the compiler plugin pins
   `<release>25</release>`; the property was dead and, if the plugin config were ever
   removed, it would ask for a JDK that does not exist here. It now says 25.

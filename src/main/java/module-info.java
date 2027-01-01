@@ -8,6 +8,8 @@ module econovafx {
     requires javafx.web;
     requires jdk.httpserver;
     requires org.kordamp.ikonli.javafx;
+    // TailwindFX ships no module-info; the name comes from its manifest.
+    requires io.github.yasmramos.tailwindfx;
     requires org.kordamp.ikonli.core;
     requires org.kordamp.ikonli.materialdesign2;
     requires io.ebean;
