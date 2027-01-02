@@ -46,9 +46,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       and unit pickers, both inventory forms).</li>
  * </ul>
  *
- * <p>{@code system-settings.fxml} is not measured here: its controller reads a
- * {@code SystemConfigService} that the FXML loader cannot supply, so it fails to
- * build with mock collaborators. {@code SystemSettingsFxmlSmokeTest} loads it.
+ * <p>{@code system-settings.fxml} takes its services as {@code @Inject} fields
+ * rather than constructor arguments, so {@code LayoutProbe} fills those in for
+ * the loader; it is the one screen whose own sheet has to be applied here to
+ * measure it at the size {@code ModernDialog} gives it.
  */
 @ExtendWith(TestDatabaseExtension.class)
 class DialogFitTest extends ApplicationTest {
@@ -58,7 +59,8 @@ class DialogFitTest extends ApplicationTest {
         OWN_STAGE, MODERN_DIALOG
     }
 
-    private record Dialog(String resource, String name, Host host) {
+    /** {@code sheets} are the extra style sheets its host applies to the content. */
+    private record Dialog(String resource, String name, Host host, String... sheets) {
     }
 
     private static final List<Dialog> DIALOGS = List.of(
@@ -76,7 +78,9 @@ class DialogFitTest extends ApplicationTest {
             new Dialog("/com/econovafx/modules/inventory/ui/inventory-item-form.fxml",
                     "inventory-item-form", Host.MODERN_DIALOG),
             new Dialog("/com/econovafx/modules/inventory/ui/inventory-movement-form.fxml",
-                    "inventory-movement-form", Host.MODERN_DIALOG));
+                    "inventory-movement-form", Host.MODERN_DIALOG),
+            new Dialog("/com/econovafx/ui/view/system-settings.fxml", "system-settings",
+                    Host.MODERN_DIALOG, "/com/econovafx/ui/css/system-settings.css"));
 
     /** {@code ModernDialog.createModalCard} floors content smaller than this. */
     private static final double MODAL_MIN_WIDTH = 550;
@@ -158,6 +162,14 @@ class DialogFitTest extends ApplicationTest {
         return offenders;
     }
 
+    /** The dialog sheet every host applies, then whatever the screen brings itself. */
+    private static String[] sheetsOf(Dialog dialog) {
+        String[] sheets = new String[dialog.sheets().length + 1];
+        sheets[0] = "/css/dialog-styles.css";
+        System.arraycopy(dialog.sheets(), 0, sheets, 1, dialog.sheets().length);
+        return sheets;
+    }
+
     /** Loads a dialog and lays it out the way its host does. */
     private Parent show(Dialog dialog) {
         try {
@@ -179,7 +191,7 @@ class DialogFitTest extends ApplicationTest {
             }
 
             Scene scene = new Scene(root);
-            StyleSheets.apply(scene, "/css/dialog-styles.css");
+            StyleSheets.apply(scene, sheetsOf(dialog));
             stage.setScene(scene);
             stage.show();
             // The host sizes the window to the content with the sheets already in
