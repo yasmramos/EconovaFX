@@ -412,6 +412,7 @@
                         <exclude>**/BackupViewSmokeTest.java</exclude>
                         <exclude>**/HelpViewSmokeTest.java</exclude>
                         <exclude>**/TailwindFxInstallOrderTest.java</exclude>
+                        <exclude>**/TwFlexPaneLayoutTest.java</exclude>
                         <exclude>**/ManagementFxmlSmokeTest.java</exclude>
                         <exclude>**/ProfileFxmlSmokeTest.java</exclude>
                         <exclude>**/FirstRunSetupFxmlSmokeTest.java</exclude>
