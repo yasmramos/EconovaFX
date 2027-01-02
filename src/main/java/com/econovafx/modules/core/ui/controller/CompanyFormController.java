@@ -3,6 +3,7 @@ package com.econovafx.modules.core.ui.controller;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.CompanyService;
+import com.econovafx.modules.core.security.Permissions;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -113,7 +114,10 @@ public class CompanyFormController implements Initializable {
 
     @FXML
     private void save() {
-        if (!SecurityUtil.isAdmin()) {
+        String required = editingCompany == null
+                ? Permissions.COMPANY_CREATE.getCode()
+                : Permissions.COMPANY_EDIT.getCode();
+        if (!SecurityUtil.hasPermission(required)) {
             showError("Solo un administrador puede guardar empresas.");
             return;
         }

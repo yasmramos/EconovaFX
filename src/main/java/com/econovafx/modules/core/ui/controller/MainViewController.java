@@ -9,6 +9,7 @@ import com.econovafx.modules.core.ui.util.ToastNotifier;
 import com.econovafx.modules.core.ui.util.ThemeManager;
 import com.econovafx.modules.core.ui.util.UiMotion;
 import com.econovafx.modules.core.ui.view.ViewFactory;
+import com.econovafx.modules.core.security.Permissions;
 import io.avaje.inject.Component;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -196,11 +197,12 @@ public class MainViewController implements Initializable {
         logger.info("MainViewController initialized");
         refreshCurrentUserHeader();
 
-        boolean admin = SecurityUtil.isAdmin();
-        btnCompanies.setVisible(admin);
-        btnCompanies.setManaged(admin);
-        btnUsers.setVisible(admin);
-        btnUsers.setManaged(admin);
+        boolean canSeeCompanies = SecurityUtil.hasPermission(Permissions.COMPANY_VIEW.getCode());
+        boolean canSeeUsers = SecurityUtil.hasPermission(Permissions.USER_VIEW.getCode());
+        btnCompanies.setVisible(canSeeCompanies);
+        btnCompanies.setManaged(canSeeCompanies);
+        btnUsers.setVisible(canSeeUsers);
+        btnUsers.setManaged(canSeeUsers);
         
         // Bind sidebar VBox minHeight to ScrollPane height so spacer works
         if (sidebarVBox != null && sidebarScrollPane != null) {

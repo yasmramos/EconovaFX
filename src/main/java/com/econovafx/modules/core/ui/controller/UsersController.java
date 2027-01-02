@@ -5,6 +5,7 @@ import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.UserService;
 import com.econovafx.modules.core.ui.util.ToastNotifier;
 import com.econovafx.modules.core.ui.view.ViewFactory;
+import com.econovafx.modules.core.security.Permissions;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -82,10 +83,9 @@ public class UsersController implements Initializable {
                 data.getValue().getCompany() != null ? data.getValue().getCompany().getName() : ""));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        boolean admin = SecurityUtil.isAdmin();
-        newButton.setDisable(!admin);
-        editButton.setDisable(!admin);
-        deleteButton.setDisable(!admin);
+        newButton.setDisable(!SecurityUtil.hasPermission(Permissions.USER_CREATE.getCode()));
+        editButton.setDisable(!SecurityUtil.hasPermission(Permissions.USER_EDIT.getCode()));
+        deleteButton.setDisable(!SecurityUtil.hasPermission(Permissions.USER_DELETE.getCode()));
 
         loadUsers();
     }

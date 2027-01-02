@@ -4,6 +4,7 @@ import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.CompanyService;
 import com.econovafx.modules.core.ui.view.ViewFactory;
+import com.econovafx.modules.core.security.Permissions;
 import io.avaje.inject.Component;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
@@ -99,10 +100,10 @@ public class CompanySelectionController {
         searchField.setVisible(false);
         searchField.setManaged(false);
 
-        boolean admin = SecurityUtil.isAdmin();
+        boolean canCreate = SecurityUtil.hasPermission(Permissions.COMPANY_CREATE.getCode());
         if (newCompanyButton != null) {
-            newCompanyButton.setVisible(admin);
-            newCompanyButton.setManaged(admin);
+            newCompanyButton.setVisible(canCreate);
+            newCompanyButton.setManaged(canCreate);
         }
         
         // Setup search field filtering

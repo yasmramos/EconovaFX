@@ -3,7 +3,11 @@ package com.econovafx.modules.core.service;
 import com.econovafx.modules.core.model.AuditLog;
 import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.repository.UserRepository;
+import com.econovafx.modules.core.security.AuthorizationException;
 import com.econovafx.modules.core.security.PasswordService;
+import com.econovafx.modules.core.security.RequiresAuthentication;
+import com.econovafx.modules.core.security.RequiresPermission;
+import com.econovafx.modules.core.security.SecurityUtil;
 import io.avaje.inject.Component;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
@@ -11,6 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -52,6 +57,7 @@ public class UserService {
         return userRepository.findActiveUsers();
     }
     
+    @RequiresPermission("USER_CREATE")
     public User createUser(User user, String plainPassword, String currentUser) {
         validateUser(user);
         
@@ -79,14 +85,28 @@ public class UserService {
         return saved;
     }
     
-    /**
-     * Create user without audit (for backward compatibility)
-     */
-    public User createUser(User user, String plainPassword) {
-        return createUser(user, plainPassword, "system");
-    }
     
+    @RequiresPermission("USER_EDIT")
     public User updateUser(User user, String currentUser) {
+        return persistUpdate(user, currentUser);
+    }
+
+    /**
+     * Updates the profile of the user that is logged in, the one screen every
+     * role may use. Editing <em>another</em> user is the administrative
+     * {@link #updateUser}, so this one refuses anything but the caller's own row.
+     */
+    @RequiresAuthentication
+    public User updateOwnProfile(User user, String currentUser) {
+        User current = SecurityUtil.getCurrentUser();
+        if (current == null || !Objects.equals(current.getId(), user.getId())) {
+            throw new AuthorizationException(
+                    "A user may only update their own profile: " + user.getUsername());
+        }
+        return persistUpdate(user, currentUser);
+    }
+
+    private User persistUpdate(User user, String currentUser) {
         validateUser(user);
         
         if (!userRepository.existsById(user.getId())) {
@@ -110,13 +130,8 @@ public class UserService {
         return user;
     }
     
-    /**
-     * Update user without audit (for backward compatibility)
-     */
-    public User updateUser(User user) {
-        return updateUser(user, "system");
-    }
     
+    @RequiresPermission("USER_DELETE")
     public void deleteUser(Long id, String currentUser) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + id));
@@ -132,12 +147,6 @@ public class UserService {
                                entityId, "Deleted user: " + username);
     }
     
-    /**
-     * Delete user without audit (for backward compatibility)
-     */
-    public void deleteUser(Long id) {
-        deleteUser(id, "system");
-    }
     
     public boolean authenticate(String username, String password) {
         Optional<User> userOpt = userRepository.findByUsername(username);
@@ -187,6 +196,7 @@ public class UserService {
     /**
      * Change user password with audit logging
      */
+    @RequiresAuthentication
     public void changePassword(Long userId, String oldPassword, String newPassword, String currentUser) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));

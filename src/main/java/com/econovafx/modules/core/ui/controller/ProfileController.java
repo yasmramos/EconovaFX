@@ -175,7 +175,7 @@ public class ProfileController implements Initializable {
                 User fresh = userService.getUserById(current.getId()).orElse(current);
                 fresh.setFullName(fullName);
                 fresh.setEmail(email);
-                User saved = userService.updateUser(fresh, SecurityUtil.currentUsername());
+                User saved = userService.updateOwnProfile(fresh, SecurityUtil.currentUsername());
                 SecurityUtil.setCurrentUser(saved);
                 refreshProfile();
                 profileUpdatedHandler.run();
