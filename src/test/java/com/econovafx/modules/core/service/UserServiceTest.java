@@ -47,7 +47,7 @@ class UserServiceTest {
         user.setEmail("test@example.com");
         user.setFullName("Test User");
 
-        User result = userService.createUser(user, "password123");
+        User result = userService.createUser(user, "password123", "admin");
 
         assertNotNull(result);
         assertEquals("testuser", result.getUsername());
@@ -70,7 +70,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Username already exists: testuser", exception.getMessage());
@@ -91,7 +91,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Email already exists: test@example.com", exception.getMessage());
@@ -105,7 +105,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Username is required", exception.getMessage());
@@ -120,7 +120,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Username is required", exception.getMessage());
@@ -134,7 +134,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Email is required", exception.getMessage());
@@ -148,7 +148,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.createUser(user, "password123")
+            () -> userService.createUser(user, "password123", "admin")
         );
 
         assertEquals("Full name is required", exception.getMessage());
@@ -162,7 +162,7 @@ class UserServiceTest {
         user.setFullName("Admin User");
         user.setRole(User.UserRole.ADMIN);
 
-        User result = userService.createUser(user, "adminpass");
+        User result = userService.createUser(user, "adminpass", "admin");
 
         assertNotNull(result);
         assertEquals(User.UserRole.ADMIN, result.getRole());
@@ -175,10 +175,10 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        User saved = userService.createUser(user, "password123");
+        User saved = userService.createUser(user, "password123", "admin");
         
         saved.setFullName("Updated Name");
-        User result = userService.updateUser(saved);
+        User result = userService.updateUser(saved, "admin");
 
         assertNotNull(result);
         assertTrue(userRepository.updateCalled);
@@ -194,7 +194,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.updateUser(user)
+            () -> userService.updateUser(user, "admin")
         );
 
         assertEquals("User not found with ID: 999", exception.getMessage());
@@ -209,7 +209,7 @@ class UserServiceTest {
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.updateUser(user)
+            () -> userService.updateUser(user, "admin")
         );
 
         assertEquals("Username is required", exception.getMessage());
@@ -221,9 +221,9 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        User saved = userService.createUser(user, "password123");
+        User saved = userService.createUser(user, "password123", "admin");
         
-        userService.deleteUser(saved.getId());
+        userService.deleteUser(saved.getId(), "admin");
 
         assertTrue(userRepository.deleteCalled);
         assertEquals(0, userRepository.count());
@@ -233,7 +233,7 @@ class UserServiceTest {
     void testDeleteUserFailsWhenNotFound() {
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> userService.deleteUser(999L)
+            () -> userService.deleteUser(999L, "admin")
         );
 
         assertEquals("User not found with ID: 999", exception.getMessage());
@@ -245,7 +245,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        userService.createUser(user, "password123");
+        userService.createUser(user, "password123", "admin");
 
         boolean result = userService.authenticate("testuser", "password123");
 
@@ -258,7 +258,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        userService.createUser(user, "correctpassword");
+        userService.createUser(user, "correctpassword", "admin");
 
         boolean result = userService.authenticate("testuser", "wrongpassword");
 
@@ -278,7 +278,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        User saved = userService.createUser(user, "password123");
+        User saved = userService.createUser(user, "password123", "admin");
         saved.setIsActive(false);
 
         boolean result = userService.authenticate("testuser", "password123");
@@ -292,7 +292,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        User saved = userService.createUser(user, "password123");
+        User saved = userService.createUser(user, "password123", "admin");
 
         Optional<User> result = userService.getUserById(saved.getId());
 
@@ -306,7 +306,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        userService.createUser(user, "password123");
+        userService.createUser(user, "password123", "admin");
 
         Optional<User> result = userService.getUserByUsername("testuser");
 
@@ -319,7 +319,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        userService.createUser(user, "password123");
+        userService.createUser(user, "password123", "admin");
 
         Optional<User> result = userService.getUserByEmail("test@example.com");
 
@@ -329,9 +329,9 @@ class UserServiceTest {
 
     @Test
     void testGetAllUsers() {
-        userService.createUser(createUser("user1", "User One"), "pass1");
-        userService.createUser(createUser("user2", "User Two"), "pass2");
-        userService.createUser(createUser("user3", "User Three"), "pass3");
+        userService.createUser(createUser("user1", "User One"), "pass1", "admin");
+        userService.createUser(createUser("user2", "User Two"), "pass2", "admin");
+        userService.createUser(createUser("user3", "User Three"), "pass3", "admin");
 
         List<User> result = userService.getAllUsers();
 
@@ -340,8 +340,8 @@ class UserServiceTest {
 
     @Test
     void testGetActiveUsers() {
-        User user1 = userService.createUser(createUser("user1", "User One"), "pass1");
-        User user2 = userService.createUser(createUser("user2", "User Two"), "pass2");
+        User user1 = userService.createUser(createUser("user1", "User One"), "pass1", "admin");
+        User user2 = userService.createUser(createUser("user2", "User Two"), "pass2", "admin");
         user2.setIsActive(false);
         userRepository.update(user2); // Update the user in the repository
 
@@ -352,8 +352,8 @@ class UserServiceTest {
 
     @Test
     void testGetUsersCount() {
-        userService.createUser(createUser("user1", "User One"), "pass1");
-        userService.createUser(createUser("user2", "User Two"), "pass2");
+        userService.createUser(createUser("user1", "User One"), "pass1", "admin");
+        userService.createUser(createUser("user2", "User Two"), "pass2", "admin");
 
         long count = userService.getUsersCount();
 
@@ -367,7 +367,7 @@ class UserServiceTest {
         user.setEmail("test@example.com");
         user.setFullName("Test User");
 
-        userService.createUser(user, "mypassword");
+        userService.createUser(user, "mypassword", "admin");
 
         assertTrue(BCrypt.checkpw("mypassword", userRepository.lastSavedUser.getPassword()));
     }
@@ -378,7 +378,7 @@ class UserServiceTest {
         user.setUsername("testuser");
         user.setEmail("test@example.com");
         user.setFullName("Test User");
-        userService.createUser(user, "secret");
+        userService.createUser(user, "secret", "admin");
 
         assertTrue(userService.authenticate("testuser", "secret"));
         assertFalse(userService.authenticate("testuser", "wrong"));

@@ -3,6 +3,7 @@ package com.econovafx.modules.core.config;
 import com.econovafx.modules.core.model.Company;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import io.ebean.DB;
 import io.ebean.Database;
 import io.ebean.DatabaseBuilder;
 import io.ebean.config.ClassLoadConfig;
@@ -81,20 +82,28 @@ public class DatabaseConfig {
     // Test seam: lets a test drive the routing against in-memory databases
     private static volatile DataSource masterDataSourceOverride;
     private static volatile Function<Company, DataSource> tenantDataSourceFactory;
+    private static volatile boolean routingClaimsDefault = true;
 
     /**
      * Replaces the DataSources the configuration opens, so tenant routing can be
      * exercised without touching the file system.
+     *
+     * <p>The routing server does not claim the Ebean default in this mode: a test
+     * JVM already has one (see TestDatabaseExtension), and a server that claims
+     * the slot hands it back on shutdown, which leaves every later
+     * {@code @Transactional} call without a default.
      */
     static void useDataSourcesForTesting(DataSource master,
                                          Function<Company, DataSource> tenantFactory) {
         masterDataSourceOverride = master;
         tenantDataSourceFactory = tenantFactory;
+        routingClaimsDefault = false;
     }
 
     static void clearDataSourcesForTesting() {
         masterDataSourceOverride = null;
         tenantDataSourceFactory = null;
+        routingClaimsDefault = true;
     }
 
     public DatabaseConfig() {
@@ -191,16 +200,6 @@ public class DatabaseConfig {
                 .databasePlatform(selectDatabasePlatform(AppConfig.DB_TYPE))
                 .defaultDatabase(false)
                 .build();
-    }
-
-    private static boolean isDefaultConflict(Throwable error) {
-        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            String message = cause.getMessage();
-            if (message != null && message.contains("already registered as the default")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -328,13 +327,12 @@ public class DatabaseConfig {
                     .ddlGenerate(false)
                     .ddlRun(false);
 
-            tenantDatabase = buildRoutingServer(builder);
-            if (tenantDatabase == null) {
-                logger.warn("Another Ebean server already owns the default slot (a test JVM "
-                        + "registers its own); @Transactional will target that server, not the "
-                        + "tenant-aware one");
-                tenantDatabase = builder.defaultDatabase(false).build();
-            }
+            // defaultDatabase(false) is explicit: a server built without it can
+            // still be registered as the default and then fails the build when
+            // another one already owns the slot (a test JVM, see the seam above).
+            tenantDatabase = routingClaimsDefault
+                    ? buildRoutingServer(builder)
+                    : builder.defaultDatabase(false).build();
 
             logger.info("Multi-tenant database initialized successfully with TenantMode.DB and platform: {}", AppConfig.DB_TYPE);
 
@@ -345,19 +343,28 @@ public class DatabaseConfig {
     }
 
     /**
-     * Builds the routing server as the Ebean default.
+     * Builds the routing server, as the Ebean default when the slot is free.
      *
-     * @return the server, or {@code null} when another server already owns the
-     *         default slot
+     * <p>The slot is checked up front instead of letting the build fail: Ebean
+     * registers the server before it rejects the default claim, and the discarded
+     * attempt leaves the registry without a default, which breaks every later
+     * {@code @Transactional} call.
      */
     private static Database buildRoutingServer(DatabaseBuilder builder) {
+        if (defaultServerExists()) {
+            logger.info("An Ebean default server is already registered; "
+                    + "the tenant-aware server will not claim it");
+            return builder.defaultDatabase(false).build();
+        }
+        return builder.defaultDatabase(true).build();
+    }
+
+    private static boolean defaultServerExists() {
         try {
-            return builder.defaultDatabase(true).build();
+            DB.getDefault();
+            return true;
         } catch (RuntimeException e) {
-            if (isDefaultConflict(e)) {
-                return null;
-            }
-            throw e;
+            return false;
         }
     }
 

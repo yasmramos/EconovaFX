@@ -5,6 +5,7 @@ import com.econovafx.modules.core.config.DatabaseSeeder;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.repository.CompanyRepository;
+import com.econovafx.modules.core.security.RequiresPermission;
 import io.ebean.annotation.Transactional;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -79,6 +80,12 @@ public class CompanyService {
      * database and the reference data to the company's own one, and a single
      * transaction cannot span both servers. It would cover the master write and
      * leave the seeding - the part that has to be atomic - outside it.
+     *
+     * <p>Also deliberately without {@code @RequiresPermission}: the first-run
+     * assistant creates the first company before any user exists, so a check here
+     * would lock a new installation out of its own setup. The company screen is the
+     * only caller after that, and it checks {@code COMPANY_CREATE}/
+     * {@code COMPANY_EDIT} itself.
      */
     public Company save(Company company) {
         // Generar URL de BD si no existe
@@ -106,6 +113,7 @@ public class CompanyService {
      * pool is closed before the row is deleted, and a transaction cannot roll a
      * closed pool back.
      */
+    @RequiresPermission("COMPANY_DELETE")
     public void delete(Long companyId) {
         // Close the tenant pool before the row disappears
         DatabaseConfig.closeTenantDataSource(companyId);
@@ -118,6 +126,7 @@ public class CompanyService {
     /**
      * Changes the status of a company.
      */
+    @RequiresPermission("COMPANY_EDIT")
     @Transactional
     public void updateStatus(Long companyId, String status) {
         companyRepository.updateStatus(companyId, status);

@@ -6,6 +6,7 @@ import com.econovafx.modules.core.security.PasswordService;
 import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.CompanyService;
 import com.econovafx.modules.core.service.UserService;
+import com.econovafx.modules.core.security.Permissions;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -140,7 +141,10 @@ public class UserFormController implements Initializable {
 
     @FXML
     private void save() {
-        if (!SecurityUtil.isAdmin()) {
+        String required = editingUser == null
+                ? Permissions.USER_CREATE.getCode()
+                : Permissions.USER_EDIT.getCode();
+        if (!SecurityUtil.hasPermission(required)) {
             showError("Solo un administrador puede guardar usuarios.");
             return;
         }

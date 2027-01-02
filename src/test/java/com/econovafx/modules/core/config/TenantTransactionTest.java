@@ -76,7 +76,11 @@ class TenantTransactionTest {
     }
 
     @Test
-    void theRoutingServerIsRegisteredAsTheEbeanDefault() {
+    void theRoutingServerIsRegisteredUnderItsName() {
+        // In production it also claims the Ebean default slot, which is what
+        // AOPTransactionScope resolves; a test JVM keeps its own default (see
+        // DatabaseConfig.useDataSourcesForTesting), so that half is verified in a
+        // separate JVM against the production configuration.
         assertSame(DatabaseConfig.getServer(), DB.byName("econova-multi-tenant"),
                 "the tenant-aware server must be the one Ebean knows by name");
     }

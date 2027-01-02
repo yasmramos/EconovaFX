@@ -179,6 +179,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `*` as a wildcard; overlapping patterns no longer double-count an account.
 - Financial statement consolidation aggregates rows by their explicit row number instead
   of a label hash, so equal labels in different sections stay separate.
+- User and company administration was authorized by an `isAdmin()` check inside two
+  forms, so the services behind them - and any other caller - could create or delete
+  users and companies with no check at all. The rule is now a permission on the
+  service method (`USER_CREATE`, `USER_EDIT`, `USER_DELETE`, `COMPANY_DELETE`,
+  `COMPANY_EDIT`) and the screens use the same permissions for their buttons, so a
+  button and the operation behind it cannot disagree. The unguarded
+  "backward compatibility" `UserService` overloads are gone: they reached the
+  checked methods through `this`, which never goes through the proxy, so they were a
+  way around the guard. `ServiceAuthorizationTest` drives the wired beans as an
+  anonymous caller, a viewer, an accountant and an admin.
+- The profile screen is `UserService.updateOwnProfile`, which requires
+  authentication and refuses any row but the caller's own; it used to call the
+  administrative `updateUser`, so splitting them keeps self-service open to every
+  role without weakening the administrative path.
+- `CompanyService.save` stays unannotated on purpose and says so: the first-run
+  assistant creates the first company before any user exists, and a permission
+  check there would lock a new installation out of its own setup.
+- The tenant-aware Ebean server now checks whether the default slot is free before
+  claiming it. Letting the build fail instead registers the server and then leaves
+  the JVM with no default at all - every later `@Transactional` call died with
+  "The default Database has not been defined" - and the test seam builds it with
+  `defaultDatabase(false)` for the same reason.
 
 ### Deprecated
 - Generic directory structure replaced by modular packages

@@ -464,6 +464,41 @@ a company's data into the master database, where the next company reads it.
   `TenantTransactionTest` covers both: a failed transaction leaves the company
   database untouched, and a company that fails mid-seed keeps no half of its
   reference data.
+- The routing server only claims the default when the slot is free, and it checks
+  that up front (`DatabaseConfig.defaultServerExists()`). Letting the build fail
+  instead registers the server before rejecting the claim, and the discarded
+  attempt leaves the JVM with no default at all, which breaks every later
+  `@Transactional` call. `DatabaseConfig.useDataSourcesForTesting` therefore builds
+  it with `defaultDatabase(false)`; production is the only place that claims it.
+
+## Authorization
+
+The rule is a **permission**, not a role name, and it lives on the service method
+that performs the operation - not in the screen that happens to call it.
+
+- `Permissions` maps each role (`ADMIN`, `ACCOUNTANT`, `USER`, `VIEWER`) to its
+  permission codes; `SecurityUtil` answers from the user in the thread context
+  (`SecurityUtil.setCurrentUser`, done by the login controller).
+- Privileged service methods carry the annotation: `UserService.createUser`
+  (`USER_CREATE`), `updateUser` (`USER_EDIT`), `deleteUser` (`USER_DELETE`),
+  `changePassword` (`@RequiresAuthentication`), `CompanyService.delete`
+  (`COMPANY_DELETE`), `updateStatus` (`COMPANY_EDIT`). A caller that never goes
+  through the screen still gets refused.
+- Two operations cannot be expressed as a permission and keep an explicit rule:
+  - `UserService.updateOwnProfile` is the profile screen, open to every role. It
+    requires authentication and then refuses any row but the caller's own; the
+    administrative path is `updateUser`.
+  - `CompanyService.save` is called by the first-run assistant before any user
+    exists, so an annotation there would lock a new installation out of its own
+    setup. The companies screen checks `COMPANY_CREATE`/`COMPANY_EDIT` itself.
+- Screens use the same permissions for visibility (`hasPermission(...)` on the
+  buttons), so the UI and the service agree. `SecurityUtil.isAdmin()` remains for
+  display only; do not use it to decide whether an operation is allowed.
+- `SecurityAnnotationsDisciplineTest` fails the build when a guard loses its
+  `@Aspect`, when `SecurityModule` stops publishing the `AspectProvider<...>` the
+  generated proxy resolves, or when an annotation names a permission code or role
+  that does not exist. `ServiceAuthorizationTest` drives the wired beans as an
+  anonymous caller, a viewer, an accountant and an admin.
 
 ## Intercompany transactions
 
