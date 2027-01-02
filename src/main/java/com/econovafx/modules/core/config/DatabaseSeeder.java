@@ -10,6 +10,7 @@ import com.econovafx.modules.core.model.Currency;
 import com.econovafx.modules.core.repository.BusinessUnitRepository;
 import com.econovafx.modules.core.repository.CompanyRepository;
 import com.econovafx.modules.core.repository.CurrencyRepository;
+import io.ebean.TxScope;
 import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,9 +73,14 @@ public class DatabaseSeeder {
         DatabaseConfig.switchToTenant(company);
         try {
             logger.info("Seeding reference data for tenant: {}", company.getCode());
-            seedCurrencies();
-            seedBusinessUnits(company);
-            seedFinancialStatementRows();
+            // One transaction on the routing server, opened after the tenant
+            // switch so it binds to this company's DataSource: a company must not
+            // be left with half of its reference data when a step fails.
+            DatabaseConfig.getServer().execute(TxScope.required(), () -> {
+                seedCurrencies();
+                seedBusinessUnits(company);
+                seedFinancialStatementRows();
+            });
         } finally {
             TenantContext.clear();
         }

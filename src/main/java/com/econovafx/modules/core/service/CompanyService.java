@@ -74,8 +74,12 @@ public class CompanyService {
     /**
      * Creates or updates a company. A new company gets its own database URL and
      * its reference data.
+     *
+     * <p>Deliberately not {@code @Transactional}: the row is written to the master
+     * database and the reference data to the company's own one, and a single
+     * transaction cannot span both servers. It would cover the master write and
+     * leave the seeding - the part that has to be atomic - outside it.
      */
-    @Transactional
     public Company save(Company company) {
         // Generar URL de BD si no existe
         if (company.getDatabaseUrl() == null || company.getDatabaseUrl().isEmpty()) {
@@ -85,7 +89,7 @@ public class CompanyService {
 
         boolean isNew = company.getId() == null;
         Company saved = companyRepository.save(company);
-        logger.info("Empresa guardada: {} ({})", saved.getName(), saved.getCode());
+        logger.info("Company saved: {} ({})", saved.getName(), saved.getCode());
 
         // A new company gets its own database, so its reference data has to be
         // created with it; otherwise the first screen of the new company is empty.
@@ -97,15 +101,18 @@ public class CompanyService {
 
     /**
      * Deletes a company and closes its database pool.
+     *
+     * <p>Not {@code @Transactional} for the same reason as {@link #save}: the
+     * pool is closed before the row is deleted, and a transaction cannot roll a
+     * closed pool back.
      */
-    @Transactional
     public void delete(Long companyId) {
         // Close the tenant pool before the row disappears
         DatabaseConfig.closeTenantDataSource(companyId);
         
         // Remove the row from the master database
         companyRepository.deleteById(companyId);
-        logger.info("Empresa eliminada: ID {}", companyId);
+        logger.info("Company deleted: ID {}", companyId);
     }
 
     /**
@@ -114,7 +121,7 @@ public class CompanyService {
     @Transactional
     public void updateStatus(Long companyId, String status) {
         companyRepository.updateStatus(companyId, status);
-        logger.info("Estado de empresa actualizado: ID {} -> {}", companyId, status);
+        logger.info("Company status changed: ID {} -> {}", companyId, status);
     }
 
     /**
@@ -137,7 +144,7 @@ public class CompanyService {
         // this context on every operation
         TenantContext.selectTenant(company);
         
-        logger.info("Tenant seleccionado: {} ({})", company.getName(), company.getCode());
+        logger.info("Tenant selected: {} ({})", company.getName(), company.getCode());
     }
 
     /**
@@ -151,7 +158,7 @@ public class CompanyService {
      * Builds the database URL of a new company.
      */
     private String generateDatabaseUrl(String companyCode) {
-        // Para H2: jdbc:h2:./db/tenants/econova_{code}
+        // H2: jdbc:h2:./db/tenants/econova_{code}
         return "jdbc:h2:./db/tenants/econova_" + companyCode.toLowerCase();
     }
 

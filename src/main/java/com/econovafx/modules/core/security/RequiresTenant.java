@@ -1,5 +1,7 @@
 package com.econovafx.modules.core.security;
 
+import io.avaje.inject.aop.Aspect;
+
 import java.lang.annotation.*;
 
 /**
@@ -17,5 +19,6 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
+@Aspect
 public @interface RequiresTenant {
 }

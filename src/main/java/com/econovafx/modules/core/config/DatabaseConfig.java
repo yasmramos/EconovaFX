@@ -81,25 +81,20 @@ public class DatabaseConfig {
     // Test seam: lets a test drive the routing against in-memory databases
     private static volatile DataSource masterDataSourceOverride;
     private static volatile Function<Company, DataSource> tenantDataSourceFactory;
-    private static volatile boolean registerMasterAsDefault = true;
 
     /**
      * Replaces the DataSources the configuration opens, so tenant routing can be
-     * exercised without touching the file system. The master server is not
-     * registered as the default Ebean server in that mode, which would hide the
-     * one the rest of the test JVM uses.
+     * exercised without touching the file system.
      */
     static void useDataSourcesForTesting(DataSource master,
                                          Function<Company, DataSource> tenantFactory) {
         masterDataSourceOverride = master;
         tenantDataSourceFactory = tenantFactory;
-        registerMasterAsDefault = false;
     }
 
     static void clearDataSourcesForTesting() {
         masterDataSourceOverride = null;
         tenantDataSourceFactory = null;
-        registerMasterAsDefault = true;
     }
 
     public DatabaseConfig() {
@@ -164,12 +159,12 @@ public class DatabaseConfig {
                 logger.info("Existing master schema detected; skipping Ebean DDL to preserve data");
             }
 
-            Database masterDb = buildMasterServer(dataSource, generateDdl, runDdl, registerMasterAsDefault);
-            if (masterDb == null) {
-                logger.warn("Another Ebean server already owns the default slot; "
-                        + "building the master database without claiming it");
-                masterDb = buildMasterServer(dataSource, generateDdl, runDdl, false);
-            }
+            // The master server never claims the Ebean default slot: the
+            // tenant-aware server does (see openMultiTenant). Ebean's
+            // @Transactional support starts its transaction on DB.getDefault(),
+            // so the default has to be the server the application actually
+            // queries, not this one.
+            Database masterDb = buildMasterServer(dataSource, generateDdl, runDdl);
             masterDataSource = dataSource;
             masterDatabase = masterDb;
             logger.info("Master database initialized successfully with platform: {}", AppConfig.DB_TYPE);
@@ -185,30 +180,17 @@ public class DatabaseConfig {
         }
     }
 
-    /**
-     * Builds the master Ebean server.
-     *
-     * @return the server, or {@code null} when it was asked to become the default
-     *         and another server already owns that slot
-     */
     private static Database buildMasterServer(DataSource dataSource, boolean generateDdl,
-                                              boolean runDdl, boolean asDefault) {
-        try {
-            return Database.builder()
-                    .name("master")
-                    .dataSource(dataSource)
-                    .classLoadConfig(new ClassLoadConfig(Thread.currentThread().getContextClassLoader()))
-                    .ddlGenerate(generateDdl)
-                    .ddlRun(runDdl)
-                    .databasePlatform(selectDatabasePlatform(AppConfig.DB_TYPE))
-                    .defaultDatabase(asDefault)
-                    .build();
-        } catch (RuntimeException e) {
-            if (asDefault && isDefaultConflict(e)) {
-                return null;
-            }
-            throw e;
-        }
+                                              boolean runDdl) {
+        return Database.builder()
+                .name("master")
+                .dataSource(dataSource)
+                .classLoadConfig(new ClassLoadConfig(Thread.currentThread().getContextClassLoader()))
+                .ddlGenerate(generateDdl)
+                .ddlRun(runDdl)
+                .databasePlatform(selectDatabasePlatform(AppConfig.DB_TYPE))
+                .defaultDatabase(false)
+                .build();
     }
 
     private static boolean isDefaultConflict(Throwable error) {
@@ -332,7 +314,7 @@ public class DatabaseConfig {
 
             DatabaseBuilder builder = Database.builder();
             builder.name("econova-multi-tenant")
-                    .register(false)
+                    .register(true)
                     .tenantMode(TenantMode.DB)
                     .currentTenantProvider(tenantProvider)
                     .tenantDataSourceProvider(dataSourceProvider)
@@ -346,13 +328,36 @@ public class DatabaseConfig {
                     .ddlGenerate(false)
                     .ddlRun(false);
 
-            tenantDatabase = builder.build();
+            tenantDatabase = buildRoutingServer(builder);
+            if (tenantDatabase == null) {
+                logger.warn("Another Ebean server already owns the default slot (a test JVM "
+                        + "registers its own); @Transactional will target that server, not the "
+                        + "tenant-aware one");
+                tenantDatabase = builder.defaultDatabase(false).build();
+            }
 
             logger.info("Multi-tenant database initialized successfully with TenantMode.DB and platform: {}", AppConfig.DB_TYPE);
 
         } catch (Exception e) {
             logger.error("CRITICAL: Failed to initialize multi-tenant database", e);
             throw new RuntimeException("Multi-tenant database initialization failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Builds the routing server as the Ebean default.
+     *
+     * @return the server, or {@code null} when another server already owns the
+     *         default slot
+     */
+    private static Database buildRoutingServer(DatabaseBuilder builder) {
+        try {
+            return builder.defaultDatabase(true).build();
+        } catch (RuntimeException e) {
+            if (isDefaultConflict(e)) {
+                return null;
+            }
+            throw e;
         }
     }
 

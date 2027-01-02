@@ -3,66 +3,54 @@ package com.econovafx.modules.core.config;
 import com.econovafx.modules.core.security.*;
 import io.avaje.inject.Bean;
 import io.avaje.inject.Factory;
-import jakarta.inject.Named;
-import io.avaje.inject.aop.MethodInterceptor;
+import io.avaje.inject.aop.AspectProvider;
 
 /**
- * Factory class para registrar los interceptores de seguridad en Avaje Inject.
- * 
- * Registra:
- * - TenantValidationInterceptor: Valida tenant activo en métodos @RequiresTenant
- * - AuthenticationInterceptor: Valida autenticación en métodos @RequiresAuthentication
- * - RoleInterceptor: Valida roles en métodos @RequiresRole
- * - PermissionInterceptor: Valida permisos en métodos @RequiresPermission
+ * Wires the security annotations to their interceptors.
+ *
+ * <p>Avaje Inject only creates a proxy for a bean whose annotation is itself
+ * annotated with {@link io.avaje.inject.aop.Aspect}, and the proxy resolves an
+ * {@code AspectProvider<ThatAnnotation>} bean. Declaring the interceptors as
+ * plain {@code MethodInterceptor} beans - which is what this module used to do -
+ * left the annotations without a proxy, so {@code @RequiresTenant} and the other
+ * three guards were documentation only.
  */
 @Factory
 public class SecurityModule {
 
     /**
-     * Registra el interceptor de validación de tenant.
-     * Se ejecuta antes de cualquier método anotado con @RequiresTenant.
-     * 
-     * @return El interceptor de validación de tenant
+     * Guard for {@code @RequiresTenant}: refuses to run a tenant-scoped method
+     * when no company is selected.
      */
     @Bean
-    @Named("tenantValidation")
-    public MethodInterceptor tenantValidationInterceptor() {
-        return new TenantValidationInterceptor();
+    public AspectProvider<RequiresTenant> tenantValidation() {
+        return (method, annotation) -> new TenantValidationInterceptor();
     }
 
     /**
-     * Registra el interceptor de autenticación.
-     * Se ejecuta antes de cualquier método anotado con @RequiresAuthentication.
-     * 
-     * @return El interceptor de autenticación
+     * Guard for {@code @RequiresAuthentication}: refuses to run when nobody is
+     * logged in.
      */
     @Bean
-    @Named("authentication")
-    public MethodInterceptor authenticationInterceptor() {
-        return new AuthenticationInterceptor();
+    public AspectProvider<RequiresAuthentication> authentication() {
+        return (method, annotation) -> new AuthenticationInterceptor();
     }
 
     /**
-     * Registra el interceptor de roles.
-     * Se ejecuta antes de cualquier método anotado con @RequiresRole.
-     * 
-     * @return El interceptor de roles
+     * Guard for {@code @RequiresRole}: the current user must hold the roles the
+     * annotation names.
      */
     @Bean
-    @Named("role")
-    public MethodInterceptor roleInterceptor() {
-        return new RoleInterceptor();
+    public AspectProvider<RequiresRole> role() {
+        return (method, annotation) -> new RoleInterceptor();
     }
 
     /**
-     * Registra el interceptor de permisos.
-     * Se ejecuta antes de cualquier método anotado con @RequiresPermission.
-     * 
-     * @return El interceptor de permisos
+     * Guard for {@code @RequiresPermission}: the current user must hold the
+     * permissions the annotation names.
      */
     @Bean
-    @Named("permission")
-    public MethodInterceptor permissionInterceptor() {
-        return new PermissionInterceptor();
+    public AspectProvider<RequiresPermission> permission() {
+        return (method, annotation) -> new PermissionInterceptor();
     }
 }

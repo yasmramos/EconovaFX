@@ -130,6 +130,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   selected reaches the master database, and that the reference data of a company
   is seeded into its own database. `TenantContextTest` pins the process-wide
   selection and the per-thread override.
+- The tenant guard now runs. `@RequiresTenant`, `@RequiresAuthentication`,
+  `@RequiresRole` and `@RequiresPermission` were not annotated with Avaje's
+  `@Aspect`, and `SecurityModule` published the interceptors as plain
+  `MethodInterceptor` beans, so Avaje Inject never created a proxy: the 17
+  services carrying `@RequiresTenant` were unguarded, and a call made with no
+  company selected silently read and wrote the master database. The annotations
+  are aspects now and the module publishes the `AspectProvider<...>` beans the
+  generated proxies look up; `TenantGuardTest` pins the proxy, the refusal and
+  the pass-through once a company is selected.
+- `@Transactional` wraps the company database. The Ebean enhancer does process
+  the application classes (they implement `EnhancedTransactional`), but the
+  generated scope starts its transaction on `DB.getDefault()`, which was the
+  master database - so it committed and rolled back an empty master transaction
+  while the company's writes ran outside it. The tenant-aware server now claims
+  the Ebean default and the master server no longer does. `CompanyService.save`
+  and `delete` drop the annotation instead of pretending: they span the master
+  database and a company database, which one transaction cannot cover. Seeding a
+  company runs inside `DatabaseConfig.getServer().execute(TxScope.required(), ...)`,
+  opened after the tenant switch so it binds to that company's DataSource, and a
+  company that fails mid-seed is left with none of its reference data instead of
+  half of it. `TenantTransactionTest` covers the rollback, the half-seeded
+  company and the enhancement.
 - `pom.xml` declared `maven.compiler.release` as 27 while the compiler plugin pins
   `<release>25</release>`; the property was dead and, if the plugin config were ever
   removed, it would ask for a JDK that does not exist here. It now says 25.

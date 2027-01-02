@@ -420,10 +420,31 @@ a company's data into the master database, where the next company reads it.
   A test that calls `DatabaseConfig.shutdown()` leaves the static state empty for
   the classes that run after it in the same JVM - restore what you cleared, and do
   not leave the master server registered as the Ebean default in the test JVM.
-- Ebean's `@Transactional` is inert in this project (the application classes are not
-  enhanced by the Ebean agent), and `@RequiresTenant` is inert too: the annotation
-  carries no `@Aspect`, so `TenantValidationInterceptor` never runs. Do not rely on
-  either for correctness.
+- `@RequiresTenant` (and `@RequiresAuthentication`, `@RequiresRole`,
+  `@RequiresPermission`) only work because each annotation is itself annotated
+  with `@Aspect` and `SecurityModule` publishes a matching
+  `AspectProvider<TheAnnotation>` bean. A plain `MethodInterceptor` bean does
+  nothing: without `@Aspect` Avaje Inject generates no proxy, so the guard never
+  runs and the annotation reads as if it did. All four were in that state, and
+  the 17 services carrying `@RequiresTenant` ran unguarded - with no company
+  selected they quietly read and wrote the master database. `TenantGuardTest`
+  pins the proxy and the refusal.
+- `@Transactional` (Ebean) does run - the enhancer processes the application
+  classes, which is why they implement `io.ebean.bean.EnhancedTransactional` - but
+  the generated scope starts its transaction on `DB.getDefault()`. The routing
+  server therefore claims the default slot and the master server never does, or
+  every transaction would wrap the master database while the writes went to a
+  company database. Two consequences:
+  - a `@Transactional` method must not span two databases. `CompanyService.save`
+    writes the company to the master database and seeds the company's own one, so
+    it is deliberately unannotated; seeding opens its own transaction.
+  - the tenant must be switched **before** the transaction opens, or the
+    transaction binds to the previous company's DataSource. `seedTenantData`
+    switches first and then runs its work inside
+    `DatabaseConfig.getServer().execute(TxScope.required(), ...)`.
+  `TenantTransactionTest` covers both: a failed transaction leaves the company
+  database untouched, and a company that fails mid-seed keeps no half of its
+  reference data.
 
 ## Intercompany transactions
 
