@@ -201,6 +201,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the JVM with no default at all - every later `@Transactional` call died with
   "The default Database has not been defined" - and the test seam builds it with
   `defaultDatabase(false)` for the same reason.
+- Configuring PostgreSQL through the in-app assistant did not make the application
+  run on PostgreSQL. The assistant wrote `database.type=postgresql` and the platform
+  selection compared against `"postgres"`, so the master pool connected to
+  PostgreSQL while Ebean was built with the **H2 platform** - the wrong dialect and
+  the wrong DDL. `AppConfig` now normalises the type to `h2`/`postgres` (accepting
+  `postgresql`, `pgsql` and `pg`) and everything compares through
+  `AppConfig.isPostgresType(...)`.
+- Every company was created with an H2 URL (`jdbc:h2:./db/tenants/econova_<code>`)
+  regardless of the configured platform, and the tenant pool then trusted that
+  stored URL, so a PostgreSQL installation kept all of its accounting data in local
+  H2 files while the companies screen showed the H2 URL. `DatabaseConfig.tenantUrl`
+  now derives the URL for the configured platform, `CompanyService.save` writes it
+  and `openTenantDataSource` opens it, and a stored H2 URL on a PostgreSQL
+  installation is treated as stale and repaired.
+- The database setup assistant opened on `h2` with H2 defaults even on an
+  installation connected to PostgreSQL, so saving it again silently moved the data
+  back to a local file. It now loads the configuration in use, keeps the stored
+  password when the field is left blank, shows the URL in use and writes the
+  canonical `postgres`.
+- The help screen reported `app.database.path` (`./db/master`) as the database
+  location, a local file a PostgreSQL installation does not use. It shows the
+  master URL on PostgreSQL and the data directory on H2.
+- `ConfigFileUtil.saveProperties` replaced the external configuration file instead
+  of merging into it, so saving the setup assistant dropped every other key an
+  operator had put there.
 
 ### Deprecated
 - Generic directory structure replaced by modular packages

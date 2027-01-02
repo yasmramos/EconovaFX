@@ -88,10 +88,13 @@ public class CompanyService {
      * {@code COMPANY_EDIT} itself.
      */
     public Company save(Company company) {
-        // Generar URL de BD si no existe
-        if (company.getDatabaseUrl() == null || company.getDatabaseUrl().isEmpty()) {
-            String dbUrl = generateDatabaseUrl(company.getCode());
-            company.setDatabaseUrl(dbUrl);
+        // Derive the URL when there is none, and repair one that names the other
+        // platform: the old code always wrote an H2 URL, so a PostgreSQL
+        // installation kept every company in a local file.
+        String storedUrl = company.getDatabaseUrl();
+        String effectiveUrl = DatabaseConfig.effectiveTenantUrl(storedUrl, company.getCode());
+        if (!effectiveUrl.equals(storedUrl)) {
+            company.setDatabaseUrl(effectiveUrl);
         }
 
         boolean isNew = company.getId() == null;
@@ -164,14 +167,6 @@ public class CompanyService {
     }
 
     /**
-     * Builds the database URL of a new company.
-     */
-    private String generateDatabaseUrl(String companyCode) {
-        // H2: jdbc:h2:./db/tenants/econova_{code}
-        return "jdbc:h2:./db/tenants/econova_" + companyCode.toLowerCase();
-    }
-
-    /**
      * Creates a default company when there is none.
      */
     @Transactional
@@ -187,7 +182,7 @@ public class CompanyService {
             defaultCompany.setAddress("Dirección Demo, Ciudad");
             defaultCompany.setPhone("+53 7 1234567");
             defaultCompany.setEmail("demo@econovafx.com");
-            defaultCompany.setDatabaseUrl(generateDatabaseUrl("DEMO"));
+            defaultCompany.setDatabaseUrl(DatabaseConfig.tenantUrl("DEMO"));
             
             companyRepository.save(defaultCompany);
             logger.info("Default company created: {}", defaultCompany.getCode());

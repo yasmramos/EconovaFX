@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,11 +40,29 @@ public final class ConfigFileUtil {
         return dir;
     }
 
+    /**
+     * Writes the properties into the external configuration file, merging them with
+     * what is already there.
+     *
+     * <p>It used to replace the file, so saving the database assistant dropped every
+     * other key an operator had put in it.
+     *
+     * @param props the properties to write
+     * @return the file written
+     * @throws IOException when the file cannot be read or written
+     */
     public static Path saveProperties(Properties props) throws IOException {
         Path dir = ensureConfigDir();
         Path file = dir.resolve("econovafx.properties");
+        Properties merged = new Properties();
+        if (Files.exists(file)) {
+            try (InputStream in = Files.newInputStream(file)) {
+                merged.load(in);
+            }
+        }
+        merged.putAll(props);
         try (OutputStream out = Files.newOutputStream(file, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
-            props.store(out, "EconovaFX external configuration (created by setup assistant)");
+            merged.store(out, "EconovaFX external configuration (created by setup assistant)");
         }
         logger.info("Saved external properties to {}", file);
         return file;

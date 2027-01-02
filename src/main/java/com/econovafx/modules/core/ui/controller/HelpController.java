@@ -72,7 +72,7 @@ public class HelpController {
                 System.getProperty("java.version"),
                 System.getProperty("os.name"),
                 System.getProperty("os.arch")));
-        databaseLabel.setText(String.format("%s · %s", AppConfig.DB_TYPE, AppConfig.DB_PATH));
+        databaseLabel.setText(String.format("%s · %s", AppConfig.DB_TYPE, databaseLocation()));
         backupLabel.setText(backupDirectory().toString());
         logsLabel.setText(LOGS_DIRECTORY.toString());
         diagnosticsArea.setText(diagnostics());
@@ -86,7 +86,7 @@ public class HelpController {
 
     @FXML
     private void handleCopyPaths() {
-        String paths = "Base de datos: " + AppConfig.DB_PATH + System.lineSeparator()
+        String paths = "Base de datos: " + databaseLocation() + System.lineSeparator()
                 + "Copias de seguridad: " + backupDirectory() + System.lineSeparator()
                 + "Registros: " + LOGS_DIRECTORY;
         copy(paths, "Rutas copiadas al portapapeles");
@@ -117,7 +117,7 @@ public class HelpController {
                 .append(System.getProperty("os.arch"))
                 .append(System.lineSeparator())
                 .append("Base de datos ").append(AppConfig.DB_TYPE)
-                .append(" (").append(AppConfig.DB_PATH).append(')')
+                .append(" (").append(databaseLocation()).append(')')
                 .append(System.lineSeparator())
                 .append("Copias de seguridad ").append(backupDirectory())
                 .append(System.lineSeparator())
@@ -128,6 +128,16 @@ public class HelpController {
                     .append("Último fallo de arranque ").append(crashLog);
         }
         return text.toString();
+    }
+
+    /**
+     * What to show as "where the data lives": the master URL on PostgreSQL, and the
+     * data directory on the embedded H2. The path was shown in both cases, so a
+     * PostgreSQL installation displayed {@code ./db/master}, a local file it does
+     * not use.
+     */
+    private static String databaseLocation() {
+        return AppConfig.isPostgres() ? AppConfig.MASTER_DB_URL : AppConfig.DB_PATH;
     }
 
     private Path backupDirectory() {
