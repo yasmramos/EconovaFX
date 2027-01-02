@@ -47,15 +47,15 @@
     <!-- Statistics Cards -->
     <HBox spacing="15" fillHeight="false">
         <VBox styleClass="stat-card" prefWidth="200">
-            <Label text="Total Operaciones" styleClass="stat-title"/>
+            <Label text="Total Operaciones" wrapText="true" styleClass="stat-title"/>
             <Label fx:id="totalOperationsLabel" text="0" styleClass="stat-value"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
-            <Label text="Operaciones Exitosas" styleClass="stat-title"/>
+            <Label text="Operaciones Exitosas" wrapText="true" styleClass="stat-title"/>
             <Label fx:id="successfulOperationsLabel" text="0" styleClass="stat-value stat-success"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
-            <Label text="Operaciones Fallidas" styleClass="stat-title"/>
+            <Label text="Operaciones Fallidas" wrapText="true" styleClass="stat-title"/>
             <Label fx:id="failedOperationsLabel" text="0" styleClass="stat-value stat-danger"/>
         </VBox>
         <VBox styleClass="stat-card" prefWidth="200">
@@ -69,15 +69,15 @@
         <Label text="Registro de Auditoría"/>
         <TableView fx:id="auditLogsTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="idColumn" text="ID" prefWidth="60"/>
-                <TableColumn fx:id="timestampColumn" text="Fecha/Hora" prefWidth="140"/>
-                <TableColumn fx:id="usernameColumn" text="Usuario" prefWidth="120"/>
-                <TableColumn fx:id="operationTypeColumn" text="Operación" prefWidth="130"/>
-                <TableColumn fx:id="entityTypeColumn" text="Entidad" prefWidth="100"/>
-                <TableColumn fx:id="entityIdColumn" text="ID Entidad" prefWidth="80"/>
-                <TableColumn fx:id="descriptionColumn" text="Descripción" prefWidth="250"/>
-                <TableColumn fx:id="successColumn" text="Estado" prefWidth="80"/>
-                <TableColumn fx:id="actionsColumn" text="Acciones" prefWidth="100"/>
+                <TableColumn fx:id="idColumn" text="ID" prefWidth="44"/>
+                <TableColumn fx:id="timestampColumn" text="Fecha/Hora" prefWidth="94"/>
+                <TableColumn fx:id="usernameColumn" text="Usuario" prefWidth="68"/>
+                <TableColumn fx:id="operationTypeColumn" text="Operación" prefWidth="84"/>
+                <TableColumn fx:id="entityTypeColumn" text="Entidad" prefWidth="68"/>
+                <TableColumn fx:id="entityIdColumn" text="ID Entidad" prefWidth="86"/>
+                <TableColumn fx:id="descriptionColumn" text="Descripción" prefWidth="92"/>
+                <TableColumn fx:id="successColumn" text="Estado" prefWidth="66"/>
+                <TableColumn fx:id="actionsColumn" text="Acciones" prefWidth="76"/>
             </columns>
         </TableView>
     </VBox>
