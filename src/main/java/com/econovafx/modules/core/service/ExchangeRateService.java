@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Servicio para gestión de tipos de cambio con integración al Banco Central de Cuba.
- * Soporta la obtención automática de tasas desde www.bc.gob.cu
+ * Exchange rate service with integration against the Central Bank of Cuba.
+ * Supports fetching rates automatically from www.bc.gob.cu.
  */
 @Component
 @RequiresTenant
@@ -43,7 +43,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Obtiene la tasa de cambio vigente entre dos monedas en una fecha determinada
+     * Returns the rate in force between two currencies on a date.
      */
     public Optional<ExchangeRate> getExchangeRate(String fromCurrencyCode, 
                                                    String toCurrencyCode, 
@@ -57,7 +57,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Convierte un monto de una moneda a otra usando la tasa vigente
+     * Converts an amount from one currency to another using the rate in force.
      */
     public BigDecimal convertAmount(BigDecimal amount, 
                                     String fromCurrencyCode, 
@@ -76,7 +76,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Registra manualmente una nueva tasa de cambio
+     * Records a rate entered by hand.
      */
     public ExchangeRate registerExchangeRate(String fromCurrencyCode,
                                               String toCurrencyCode,
@@ -97,7 +97,7 @@ public class ExchangeRateService {
         // Usuario actual como creador
         User currentUser = SecurityUtil.getCurrentUser();
         if (currentUser != null) {
-            exchangeRate.setCreatedByUser(currentUser);
+            exchangeRate.setCreatedByUserId(currentUser.getId());
         }
 
         return exchangeRateRepository.save(exchangeRate);
@@ -130,8 +130,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Obtiene tasas de cambio automáticamente desde el Banco Central de Cuba
-     * y las registra en el sistema
+     * Fetches the rates of the Central Bank of Cuba and records them.
      */
     public List<ExchangeRate> fetchAndSaveRatesFromBCC() {
         log.info("Iniciando obtención de tasas de cambio desde el Banco Central de Cuba...");
@@ -149,7 +148,7 @@ public class ExchangeRateService {
                 return List.of();
             }
 
-            // Moneda base asumida: CUP (Código ISO para Peso Cubano)
+            // Assumed base currency: CUP (ISO code of the Cuban peso)
             Currency cupCurrency = currencyRepository.findByCode("CUP")
                     .orElseGet(() -> {
                         Currency newCurrency = new Currency("CUP", "Peso Cubano", "$");
@@ -173,7 +172,7 @@ public class ExchangeRateService {
                         continue;
                     }
                     
-                    // Buscar o crear la moneda
+                    // Find the currency, creating it when it is unknown
                     Currency foreignCurrency = currencyRepository.findByCode(bccRate.currencyCode())
                             .orElseGet(() -> {
                                 Currency newCurrency = new Currency(
@@ -186,7 +185,7 @@ public class ExchangeRateService {
                                 return currencyRepository.save(newCurrency);
                             });
 
-                    // Registrar tasa: 1 unidad de moneda extranjera = X CUP
+                    // Record the rate: 1 unit of foreign currency = X CUP
                     ExchangeRate exchangeRate = new ExchangeRate(
                             foreignCurrency,
                             cupCurrency,
@@ -200,7 +199,7 @@ public class ExchangeRateService {
                     
                     User currentUser = SecurityUtil.getCurrentUser();
                     if (currentUser != null) {
-                        exchangeRate.setCreatedByUser(currentUser);
+                        exchangeRate.setCreatedByUserId(currentUser.getId());
                     }
 
                     ExchangeRate saved = exchangeRateRepository.save(exchangeRate);
@@ -227,7 +226,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Obtiene el histórico de tasas de cambio entre dos monedas
+     * Returns the rate history between two currencies.
      */
     public List<ExchangeRate> getExchangeRateHistory(String fromCurrencyCode,
                                                       String toCurrencyCode,
@@ -241,14 +240,14 @@ public class ExchangeRateService {
     }
 
     /**
-     * Obtiene todas las tasas de cambio activas
+     * Returns every active rate.
      */
     public List<ExchangeRate> getAllActiveRates() {
         return exchangeRateRepository.findAllActive();
     }
 
     /**
-     * Calcula la tasa de cambio cruzada entre dos monedas usando una base intermedia
+     * Computes the cross rate between two currencies through a base currency.
      */
     public BigDecimal calculateCrossRate(String fromCurrencyCode,
                                           String toCurrencyCode,
@@ -265,7 +264,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Elimina/desactiva una tasa de cambio por ID
+     * Deletes or disables a rate by id.
      */
     public void deactivateExchangeRate(Long id) {
         exchangeRateRepository.deactivate(id);
@@ -273,7 +272,7 @@ public class ExchangeRateService {
     }
 
     /**
-     * Obtiene una tasa de cambio específica por ID
+     * Returns one rate by id.
      */
     public Optional<ExchangeRate> getExchangeRateById(Long id) {
         return exchangeRateRepository.findById(id);

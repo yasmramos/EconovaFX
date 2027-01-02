@@ -60,9 +60,9 @@ public class SplashController {
                 // Seed the reference data of existing companies. A fresh database
                 // has no company yet; App shows the first-run assistant after this.
                 // NOTE: this controller is created by FXMLLoader before the Avaje Inject
-                // scope (AppContext) exists, so @Inject was always null here. The
-                // no-arg constructor resolves the same repositories from DB.getDefault(),
-                // so an injected instance would be identical.
+                // scope (AppContext) exists, so an injected seeder would always be
+                // null here. The no-arg constructor reads the companies from the
+                // master database and writes each company's data to its own one.
                 new DatabaseSeeder().seed();
                 logger.info("Reference data seeding completed");
                 

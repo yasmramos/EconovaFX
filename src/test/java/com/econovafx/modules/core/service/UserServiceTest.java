@@ -490,7 +490,7 @@ class UserServiceTest {
         private Long nextId = 1L;
 
         public StubUserRepository() {
-            super(null);
+            super((io.ebean.Database) null);
         }
 
         @Override

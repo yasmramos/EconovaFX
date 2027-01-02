@@ -63,14 +63,14 @@ class DemoDataCleanupIntegrationTest {
                     .setParameter(companyId)
                     .execute();
             database.update(ExchangeRate.class)
-                    .setNull("createdByUser")
+                    .setNull("createdByUserId")
                     .where()
-                    .eq("createdByUser.id", userId)
+                    .eq("createdByUserId", userId)
                     .update();
             database.update(Warehouse.class)
-                    .setNull("manager")
+                    .setNull("managerId")
                     .where()
-                    .eq("manager.id", userId)
+                    .eq("managerId", userId)
                     .update();
             if (database.find(User.class, userId) != null) {
                 database.delete(User.class, userId);
@@ -113,14 +113,14 @@ class DemoDataCleanupIntegrationTest {
                 .execute();
 
         ExchangeRate rate = new ExchangeRate(currency, currency, BigDecimal.ONE, LocalDateTime.now());
-        rate.setCreatedByUser(admin);
+        rate.setCreatedByUserId(admin.getId());
         database.save(rate);
         rateId = rate.getId();
 
         Warehouse warehouse = new Warehouse();
         warehouse.setCode("DEMO-WH");
         warehouse.setName("Demo Warehouse");
-        warehouse.setManager(admin);
+        warehouse.setManagerId(admin.getId());
         database.save(warehouse);
         warehouseId = warehouse.getId();
 
@@ -131,11 +131,11 @@ class DemoDataCleanupIntegrationTest {
 
         ExchangeRate remainingRate = database.find(ExchangeRate.class, rateId);
         assertNotNull(remainingRate);
-        assertNull(remainingRate.getCreatedByUser());
+        assertNull(remainingRate.getCreatedByUserId());
 
         Warehouse remainingWarehouse = database.find(Warehouse.class, warehouseId);
         assertNotNull(remainingWarehouse);
-        assertNull(remainingWarehouse.getManager());
+        assertNull(remainingWarehouse.getManagerId());
 
         SqlRow linkCount = database.sqlQuery(
                         "SELECT COUNT(*) AS cnt FROM user_companies WHERE user_id = ? OR company_id = ?")

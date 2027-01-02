@@ -1,12 +1,12 @@
 package com.econovafx.modules.core.security;
 
 import com.econovafx.modules.core.config.AppConfig;
+import com.econovafx.modules.core.config.DatabaseConfig;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.AuditLog;
 import com.econovafx.modules.core.model.User;
 import com.econovafx.modules.core.service.AuditService;
 import io.avaje.inject.Component;
-import io.ebean.DB;
 import io.ebean.Query;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
@@ -79,7 +79,7 @@ public class AuthService {
         }
 
         // Search by username OR email
-        Query<User> query = DB.find(User.class)
+        Query<User> query = DatabaseConfig.getMasterDatabase().find(User.class)
             .where()
             .or()
             .eq("username", login)
@@ -106,14 +106,14 @@ public class AuthService {
                 // Successful login - reset failed attempts
                 failedLoginAttempts.remove(login);
                 
-                // Set the current tenant (user's company)
+                // The company of the user is the one the whole session works for
                 if (user.getCompany() != null) {
-                    TenantContext.setCurrentTenant(user.getCompany());
+                    TenantContext.selectTenant(user.getCompany());
                 }
                 
                 // Update last login timestamp
                 user.setLastLogin(java.time.LocalDateTime.now());
-                DB.save(user);
+                DatabaseConfig.getMasterDatabase().save(user);
                 
                 // Audit log success
                 auditService.logSuccess(login, 
@@ -184,7 +184,7 @@ public class AuthService {
      * Logs out the current user.
      */
     public void logout() {
-        TenantContext.clear();
+        TenantContext.clearSelectedTenant();
         SecurityUtil.clearCurrentUser();
         logger.info("User logged out successfully");
     }

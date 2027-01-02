@@ -23,25 +23,13 @@ public class DatabaseFactory {
         // Database bean is resolved, and re-opening the same H2 URL used to build a
         // second/third Database over the file, orphaning the instance the seeder had
         // already written to (see DatabaseConfig.initializeMaster).
-        Database masterDb = DatabaseConfig.getMasterDatabase();
+        DatabaseConfig.getMasterDatabase();
 
-        // Only initialize multi-tenant if we have tenant data
-        // For production startup, we only need the master database
-        // Multi-tenant will be initialized on demand when switching tenants
-        try {
-            // Check if there are companies in the master database
-            // If yes, initialize multi-tenant
-            long companyCount = masterDb.find(com.econovafx.modules.core.model.Company.class).findCount();
-
-            if (companyCount > 0) {
-                logger.info("Found {} companies, initializing multi-tenant support", companyCount);
-                DatabaseConfig.initializeMultiTenant();
-            } else {
-                logger.info("No companies found, multi-tenant initialization skipped (will be initialized on demand)");
-            }
-        } catch (Exception e) {
-            logger.warn("Multi-tenant initialization skipped (will be initialized on demand): {}", e.getMessage());
-        }
+        // The tenant server must exist even when the master database has no
+        // companies yet: the first-run assistant creates the first company in this
+        // process, and its data has to land in that company's database, not in the
+        // master one. Building the server opens no tenant pool by itself.
+        DatabaseConfig.initializeMultiTenant();
 
         Database database = DatabaseConfig.getServer();
         logger.info("Database initialized successfully");

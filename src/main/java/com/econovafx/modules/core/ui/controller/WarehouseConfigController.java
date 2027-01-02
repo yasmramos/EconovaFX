@@ -22,11 +22,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
- * Controlador para la gestión y configuración de almacenes.
- * Permite crear, editar, activar/desactivar y configurar métodos de valoración.
+ * Controller for the warehouse screen: create, edit, enable or disable a
+ * warehouse and choose its valuation method.
  */
 public class WarehouseConfigController {
 
@@ -85,6 +87,10 @@ public class WarehouseConfigController {
 
     private ObservableList<Warehouse> warehouseList = FXCollections.observableArrayList();
 
+    // Manager names come from the master database, so they are resolved once per
+    // reload instead of once per table cell.
+    private Map<Long, String> userNames = Map.of();
+
     @FXML
     public void initialize() {
         log.info("Inicializando WarehouseConfigController");
@@ -106,10 +112,10 @@ public class WarehouseConfigController {
         });
         
         managerColumn.setCellValueFactory(cellData -> {
-            Warehouse warehouse = cellData.getValue();
-            User manager = warehouse.getManager();
+            Long managerId = cellData.getValue().getManagerId();
+            String manager = managerId != null ? userNames.get(managerId) : null;
             return new javafx.beans.property.SimpleStringProperty(
-                manager != null ? manager.getUsername() : "Sin asignar"
+                manager != null ? manager : "Sin asignar"
             );
         });
         
@@ -134,6 +140,8 @@ public class WarehouseConfigController {
 
     private void loadWarehouses() {
         try {
+            userNames = userRepository.findAllActive().stream()
+                    .collect(Collectors.toMap(User::getId, User::getUsername, (a, b) -> a));
             List<Warehouse> warehouses = warehouseRepository.findAllActiveAndInactive();
             warehouseList.setAll(warehouses);
             log.info("Cargados {} almacenes", warehouses.size());
@@ -295,7 +303,7 @@ public class WarehouseConfigController {
         if (result.isPresent() && result.get() == ButtonType.OK) {
             try {
                 // Verificar si tiene movimientos
-                // Esto debería validarse en el servicio
+                // The service should validate this
                 warehouseRepository.deleteById(selected.getId());
                 
                 auditService.logWithValues(
@@ -327,7 +335,7 @@ public class WarehouseConfigController {
         ButtonType saveButtonType = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        // Crear formulario
+        // Build the form
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
@@ -349,8 +357,8 @@ public class WarehouseConfigController {
         ComboBox<User> managerCombo = new ComboBox<>();
         managerCombo.getItems().addAll(userRepository.findAllActive());
         managerCombo.setPromptText("Responsable del almacén");
-        if (existing != null && existing.getManager() != null) {
-            managerCombo.setValue(existing.getManager());
+        if (existing != null && existing.getManagerId() != null) {
+            userRepository.findById(existing.getManagerId()).ifPresent(managerCombo::setValue);
         }
 
         grid.add(new Label("Código:"), 0, 0);
@@ -368,7 +376,7 @@ public class WarehouseConfigController {
 
         dialog.getDialogPane().setContent(grid);
 
-        // Validación
+        // Validation
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == saveButtonType) {
                 if (codeField.getText().trim().isEmpty()) {
@@ -386,7 +394,8 @@ public class WarehouseConfigController {
                 warehouse.setDescription(descField.getText().trim());
                 warehouse.setLocation(locationField.getText().trim());
                 warehouse.setValuationMethod(valuationCombo.getValue());
-                warehouse.setManager(managerCombo.getValue());
+                User manager = managerCombo.getValue();
+                warehouse.setManagerId(manager != null ? manager.getId() : null);
                 warehouse.setActive(existing != null ? existing.isActive() : true);
                 
                 return warehouse;
@@ -404,7 +413,7 @@ public class WarehouseConfigController {
         clone.setName(original.getName());
         clone.setDescription(original.getDescription());
         clone.setLocation(original.getLocation());
-        clone.setManager(original.getManager());
+        clone.setManagerId(original.getManagerId());
         clone.setValuationMethod(original.getValuationMethod());
         clone.setActive(original.isActive());
         clone.setCreatedAt(original.getCreatedAt());

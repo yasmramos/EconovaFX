@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Repositorio para gestión de almacenes.
+ * Repository for warehouses.
  */
 @Component
 public class WarehouseRepository {
@@ -20,35 +20,35 @@ public class WarehouseRepository {
     }
 
     /**
-     * Guarda un almacén en la base de datos.
+     * Stores a warehouse.
      */
     public void save(Warehouse warehouse) {
         database.save(warehouse);
     }
 
     /**
-     * Actualiza un almacén existente.
+     * Updates an existing warehouse.
      */
     public void update(Warehouse warehouse) {
         database.update(warehouse);
     }
 
     /**
-     * Elimina un almacén por su ID.
+     * Deletes a warehouse by id.
      */
     public void deleteById(Long id) {
         database.delete(Warehouse.class, id);
     }
 
     /**
-     * Busca un almacén por su ID.
+     * Finds a warehouse by id.
      */
     public Optional<Warehouse> findById(Long id) {
         return Optional.ofNullable(database.find(Warehouse.class, id));
     }
 
     /**
-     * Busca un almacén por su código.
+     * Finds a warehouse by code.
      */
     public Optional<Warehouse> findByCode(String code) {
         return database.find(Warehouse.class)
@@ -58,7 +58,7 @@ public class WarehouseRepository {
     }
 
     /**
-     * Obtiene todos los almacenes activos.
+     * Returns every active warehouse.
      */
     public List<Warehouse> findAllActive() {
         return database.find(Warehouse.class)
@@ -69,7 +69,7 @@ public class WarehouseRepository {
     }
 
     /**
-     * Obtiene todos los almacenes (activos e inactivos).
+     * Returns every warehouse, active or not.
      */
     public List<Warehouse> findAll() {
         return database.find(Warehouse.class)
@@ -78,14 +78,14 @@ public class WarehouseRepository {
     }
 
     /**
-     * Obtiene todos los almacenes (activos e inactivos) - alias para compatibilidad.
+     * Returns every warehouse, active or not. Alias kept for compatibility.
      */
     public List<Warehouse> findAllActiveAndInactive() {
         return findAll();
     }
 
     /**
-     * Busca almacenes por nombre (búsqueda parcial).
+     * Finds warehouses whose name contains the text.
      */
     public List<Warehouse> findByNameContaining(String name) {
         return database.find(Warehouse.class)
@@ -107,7 +107,7 @@ public class WarehouseRepository {
     }
 
     /**
-     * Verifica si existe un almacén con el código dado (excluyendo el actual).
+     * Checks whether the code is taken by another warehouse.
      */
     public boolean existsByCodeExclude(String code, Long excludeId) {
         var query = database.find(Warehouse.class)
@@ -122,13 +122,12 @@ public class WarehouseRepository {
     }
 
     /**
-     * Obtiene almacenes gestionados por un usuario específico.
+     * Returns the warehouses managed by a user.
      */
     public List<Warehouse> findByManager(Long userId) {
         return database.find(Warehouse.class)
-                .fetch("manager")
                 .where()
-                .eq("manager.id", userId)
+                .eq("managerId", userId)
                 .eq("active", true)
                 .orderBy("name")
                 .findList();

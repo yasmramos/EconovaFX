@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.repository;
 
+import com.econovafx.modules.core.config.MasterDatabase;
 import com.econovafx.modules.core.model.User;
 import io.avaje.inject.Component;
 import io.ebean.Database;
@@ -21,6 +22,10 @@ public class UserRepository {
     private final Database database;
     
     @Inject
+    public UserRepository(MasterDatabase master) {
+        this(master.get());
+    }
+
     public UserRepository(Database database) {
         this.database = database;
     }

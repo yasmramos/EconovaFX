@@ -1,6 +1,7 @@
 package com.econovafx.modules.core.service;
 
 import com.econovafx.modules.core.config.DatabaseConfig;
+import com.econovafx.modules.core.config.DatabaseSeeder;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.repository.CompanyRepository;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Servicio para la gestión de empresas en el sistema multi-tenant.
+ * Service for managing companies in the multi-tenant system.
  */
 @Singleton
 public class CompanyService {
@@ -22,51 +23,63 @@ public class CompanyService {
     private static final Logger logger = LoggerFactory.getLogger(CompanyService.class);
 
     private final CompanyRepository companyRepository;
+    private final DatabaseSeeder databaseSeeder;
 
     // Constructor for dependency injection
     @Inject
-    public CompanyService(CompanyRepository companyRepository) {
+    public CompanyService(CompanyRepository companyRepository, DatabaseSeeder databaseSeeder) {
         this.companyRepository = companyRepository;
+        this.databaseSeeder = databaseSeeder;
+    }
+
+    // Constructor for testing, without reference-data seeding
+    public CompanyService(CompanyRepository companyRepository) {
+        this(companyRepository, null);
     }
 
     // Default constructor for testing (will be overridden by reflection or mocks)
     protected CompanyService() {
         this.companyRepository = null;
+        this.databaseSeeder = null;
     }
 
     /**
-     * Obtiene todas las empresas activas.
+     * Returns every active company.
      */
     public List<Company> findAllActive() {
         return companyRepository.findAllActive();
     }
 
     /**
-     * Obtiene todas las empresas (activas e inactivas).
+     * Returns every company, active or not.
      */
     public List<Company> findAll() {
         return companyRepository.findAll();
     }
 
     /**
-     * Busca una empresa por su ID.
+     * Finds a company by id.
      */
     public Optional<Company> findById(Long id) {
         return companyRepository.findById(id);
     }
 
     /**
-     * Busca una empresa por su código.
+     * Finds a company by code.
      */
     public Optional<Company> findByCode(String code) {
         return companyRepository.findByCode(code);
     }
 
     /**
-     * Crea o actualiza una empresa.
-     * Si es nueva, genera automáticamente la URL de la base de datos.
+     * Creates or updates a company. A new company gets its own database URL and
+     * its reference data.
+     *
+     * <p>Deliberately not {@code @Transactional}: the row is written to the master
+     * database and the reference data to the company's own one, and a single
+     * transaction cannot span both servers. It would cover the master write and
+     * leave the seeding - the part that has to be atomic - outside it.
      */
-    @Transactional
     public Company save(Company company) {
         // Generar URL de BD si no existe
         if (company.getDatabaseUrl() == null || company.getDatabaseUrl().isEmpty()) {
@@ -74,73 +87,83 @@ public class CompanyService {
             company.setDatabaseUrl(dbUrl);
         }
 
+        boolean isNew = company.getId() == null;
         Company saved = companyRepository.save(company);
-        logger.info("Empresa guardada: {} ({})", saved.getName(), saved.getCode());
+        logger.info("Company saved: {} ({})", saved.getName(), saved.getCode());
+
+        // A new company gets its own database, so its reference data has to be
+        // created with it; otherwise the first screen of the new company is empty.
+        if (isNew && databaseSeeder != null) {
+            databaseSeeder.seedTenantData(saved);
+        }
         return saved;
     }
 
     /**
-     * Elimina una empresa y cierra su conexión a la base de datos.
+     * Deletes a company and closes its database pool.
+     *
+     * <p>Not {@code @Transactional} for the same reason as {@link #save}: the
+     * pool is closed before the row is deleted, and a transaction cannot roll a
+     * closed pool back.
      */
-    @Transactional
     public void delete(Long companyId) {
-        // Cerrar conexión a la BD del tenant
+        // Close the tenant pool before the row disappears
         DatabaseConfig.closeTenantDataSource(companyId);
         
-        // Eliminar registro
+        // Remove the row from the master database
         companyRepository.deleteById(companyId);
-        logger.info("Empresa eliminada: ID {}", companyId);
+        logger.info("Company deleted: ID {}", companyId);
     }
 
     /**
-     * Cambia el estado de una empresa.
+     * Changes the status of a company.
      */
     @Transactional
     public void updateStatus(Long companyId, String status) {
         companyRepository.updateStatus(companyId, status);
-        logger.info("Estado de empresa actualizado: ID {} -> {}", companyId, status);
+        logger.info("Company status changed: ID {} -> {}", companyId, status);
     }
 
     /**
-     * Selecciona una empresa como tenant activo en el contexto actual.
-     * Esto configura la conexión a la base de datos específica de esa empresa.
+     * Selects the company the application works for, which points every query at
+     * that company's database.
      */
     public void selectTenant(Company company) {
         if (company == null) {
-            TenantContext.clear();
+            TenantContext.clearSelectedTenant();
             logger.info("Tenant context cleared");
             return;
         }
 
-        // Verificar que la empresa esté activa
+        // An inactive company cannot be worked on
         if (!"ACTIVE".equals(company.getStatus())) {
             throw new IllegalStateException("La empresa '" + company.getName() + "' no está activa");
         }
 
-        // Establecer en el contexto - Ebean automáticamente usará el DataSource correcto
-        // vía TenantDataSourceProvider cuando se realicen operaciones de base de datos
-        TenantContext.setCurrentTenant(company);
+        // Ebean resolves the DataSource through the TenantDataSourceProvider from
+        // this context on every operation
+        TenantContext.selectTenant(company);
         
-        logger.info("Tenant seleccionado: {} ({})", company.getName(), company.getCode());
+        logger.info("Tenant selected: {} ({})", company.getName(), company.getCode());
     }
 
     /**
-     * Obtiene la empresa actualmente seleccionada como tenant.
+     * Returns the company currently selected.
      */
     public Optional<Company> getCurrentTenant() {
         return Optional.ofNullable(TenantContext.getCurrentTenant());
     }
 
     /**
-     * Genera una URL de base de datos para una nueva empresa.
+     * Builds the database URL of a new company.
      */
     private String generateDatabaseUrl(String companyCode) {
-        // Para H2: jdbc:h2:./db/tenants/econova_{code}
+        // H2: jdbc:h2:./db/tenants/econova_{code}
         return "jdbc:h2:./db/tenants/econova_" + companyCode.toLowerCase();
     }
 
     /**
-     * Inicializa la empresa por defecto si no existe ninguna.
+     * Creates a default company when there is none.
      */
     @Transactional
     public void initializeDefaultCompany() {
