@@ -1,5 +1,9 @@
 package com.econovafx.modules.core.ui.util;
 
+import com.econovafx.modules.core.model.SystemConfiguration;
+import com.econovafx.modules.core.service.SystemConfigService;
+import com.econovafx.modules.core.service.backup.TenantBackupService;
+import jakarta.inject.Inject;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
@@ -18,12 +22,13 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
-import com.econovafx.modules.core.service.backup.TenantBackupService;
 import org.mockito.Mockito;
 
 import java.lang.reflect.Constructor;
-import java.nio.file.Path;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Modifier;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -74,6 +79,9 @@ final class LayoutProbe {
             Mockito.when(backup.defaultDirectory())
                     .thenReturn(Path.of(System.getProperty("java.io.tmpdir"), "econovafx-backups"));
         }
+        if (mock instanceof SystemConfigService config) {
+            Mockito.when(config.getCurrentConfig()).thenReturn(new SystemConfiguration());
+        }
         return mock;
     }
 
@@ -94,7 +102,7 @@ final class LayoutProbe {
             Object[] arguments = Arrays.stream(constructor.getParameterTypes())
                     .map(collaborators)
                     .toArray();
-            return constructor.newInstance(arguments);
+            return injectFields(constructor.newInstance(arguments));
         } catch (InvocationTargetException e) {
             throw new IllegalStateException("controller " + type.getSimpleName()
                     + " threw while being built", e.getCause());
@@ -204,6 +212,37 @@ final class LayoutProbe {
         } else if (node instanceof ScrollPane scrollPane && scrollPane.getContent() != null) {
             forEachNode(scrollPane.getContent(), action);
         }
+    }
+
+    /**
+     * Fills the {@code @Inject} fields the constructor leaves null.
+     *
+     * <p>Most controllers take their collaborators as constructor arguments, but a
+     * few of the FXML-mounted ones (the system settings screen) declare them as
+     * injected fields and are built with the implicit no-arg constructor. The
+     * loader has nothing to inject there, so a bare load leaves them null and the
+     * controller fails inside {@code initialize}, before any layout exists to
+     * measure.
+     */
+    private static Object injectFields(Object controller) {
+        for (Class<?> type = controller.getClass(); type != null && type != Object.class;
+                type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Inject.class) || Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                try {
+                    field.setAccessible(true);
+                    if (field.get(controller) == null) {
+                        field.set(controller, collaborator(field.getType()));
+                    }
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("cannot inject " + field.getName()
+                            + " into " + controller.getClass().getSimpleName(), e);
+                }
+            }
+        }
+        return controller;
     }
 
     /**
