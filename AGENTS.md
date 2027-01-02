@@ -327,6 +327,25 @@ from taking the design system over:
   and its palette is fixed, so reaching for them would bypass
   `TypeScaleDisciplineTest`, `RadiusDisciplineTest` and dark mode at once.
 
+Flexbox and CSS grid are **not** generated utilities - the scanner ignores `flex` and
+`grid` - but the library does implement them as layout panes:
+`io.github.yasmramos.tailwindfx.layout.TwFlexPane` (`row()`, `col()`, `justify`,
+`align`, `gap`, `setGrow`/`setShrink`/`setBasis` per child) and `TwGridPane`
+(`create()`, `cols`, `rows`, `gap`, `areas`, `add(node, col, row)`). Use them from
+code, not from FXML:
+
+- `gap`, `padding`, `setGrow` and the rest are builder methods with no matching
+  setter, so FXML cannot express them; only `direction`, `wrap`, `justify`, `align`
+  and `alignContent` are settable attributes.
+- A pane instantiated by `FXMLLoader` also needs a `<reflectionList>` entry in the
+  native profile, and a windowed Windows build has no console to explain the
+  `NoSuchMethodException` when it is missing.
+
+`TwFlexPane` replaces the hand-rolled spacer idiom (`new HBox` + empty `Region` with
+`HBox.setHgrow(ALWAYS)`), which is `justify(END)` spelled the long way.
+`TwFlexPaneLayoutTest` pins the layout on the JavaFX version the app ships - the
+library is built against 17, the app runs 27.
+
 Build wiring: `tailwindfx-maven-plugin:generate` runs in `generate-resources`, scans
 `src/main` (`.java` and `.fxml`) and writes
 `target/generated-resources/tailwindfx/css/tailwindfx-generated.css`, which the build

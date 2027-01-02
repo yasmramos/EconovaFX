@@ -5,17 +5,14 @@ import com.econovafx.modules.core.security.SecurityUtil;
 import com.econovafx.modules.core.service.UserService;
 import com.econovafx.modules.core.ui.util.ModernDialog;
 import com.econovafx.modules.core.ui.util.ToastNotifier;
+import io.github.yasmramos.tailwindfx.layout.TwFlexPane;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -139,7 +136,7 @@ public class ProfileController implements Initializable {
         TextField emailField = new TextField(current.getEmail());
         Label errorLabel = errorLabel();
 
-        HBox actions = actionRow();
+        TwFlexPane actions = actionRow();
         Button cancel = secondaryButton("Cancelar");
         Button save = primaryButton("Guardar");
         actions.getChildren().addAll(cancel, save);
@@ -208,7 +205,7 @@ public class ProfileController implements Initializable {
         PasswordField confirmPasswordField = new PasswordField();
         Label errorLabel = errorLabel();
 
-        HBox actions = actionRow();
+        TwFlexPane actions = actionRow();
         Button cancel = secondaryButton("Cancelar");
         Button save = primaryButton("Cambiar contraseña");
         actions.getChildren().addAll(cancel, save);
@@ -265,13 +262,11 @@ public class ProfileController implements Initializable {
         return form;
     }
 
-    private HBox actionRow() {
-        HBox row = new HBox(10);
-        row.setAlignment(Pos.CENTER_RIGHT);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        row.getChildren().add(spacer);
-        return row;
+    /** Dialog action bar: the buttons sit at the end of the row, 10px apart. */
+    private TwFlexPane actionRow() {
+        return TwFlexPane.row()
+                .justify(TwFlexPane.Justify.END)
+                .gap(10);
     }
 
     private Label fieldLabel(String text) {

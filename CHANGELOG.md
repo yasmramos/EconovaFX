@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Flexbox comes from `TwFlexPane` (TailwindFX implements flex and grid as layout
+  **panes**; the CSS scanner generates neither). The profile dialogs' action bar was
+  the last hand-rolled `justify-content: flex-end` in the app - an empty `Region` with
+  `HBox.setHgrow(ALWAYS)` - and is now `TwFlexPane.row().justify(END).gap(10)`.
+  `TwFlexPaneLayoutTest` pins the layout on JavaFX 27, since the library targets 17.
 - **TailwindFX** (`io.github.yasmramos:tailwindfx-base:0.1.3`) is wired into the build
   and the runtime as the second, weaker style layer. The Maven plugin scans the sources
   in `generate-resources` and writes `css/tailwindfx-generated.css`; `TailwindFx.install`
