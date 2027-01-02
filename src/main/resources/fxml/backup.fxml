@@ -11,8 +11,8 @@
     <!-- Header -->
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-header">
         <FontIcon iconLiteral="mdi2b-backup-restore" iconSize="22" styleClass="icon-brand-ink"/>
-        <Label text="Copias de Seguridad" styleClass="page-title"/>
-        <Label text="Cree y restaure copias de la base de datos de la empresa activa" styleClass="page-subtitle"/>
+        <Label text="Copias de Seguridad" minWidth="-Infinity" styleClass="page-title"/>
+        <Label text="Cree y restaure copias de la base de datos de la empresa activa" wrapText="true" styleClass="page-subtitle"/>
         <Region HBox.hgrow="ALWAYS"/>
     </HBox>
 
