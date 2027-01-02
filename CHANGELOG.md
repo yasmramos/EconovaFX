@@ -73,6 +73,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL production database support
 
 ### Changed
+- First run is a **wizard in the main window** instead of two modal dialogs. The
+  application used to open `database-setup.fxml` in an undecorated
+  `APPLICATION_MODAL` stage, close it, show the splash, and then open
+  `first-run-setup.fxml` in a second modal stage - three windows before the user
+  could type a password, and the window they configured was not the window they
+  then used. Now one wizard owns the window from the start (database -> company ->
+  administrator -> summary, with a step rail, back/next and a summary) and
+  `App.loadMainApp()` swaps that same stage to the shell, so nothing is opened
+  twice. `FirstRunSetupController` and `first-run-setup.fxml` are gone; the
+  database step of the wizard and the Settings dialog share `DatabaseChoice` /
+  `DatabaseSetupSupport`, so the two screens cannot write different
+  configurations. `SetupWizardFxmlSmokeTest` (visual profile) pins the wizard's
+  opening state and `DatabaseChoiceTest` the properties it writes.
 - System settings are persisted: the screen reads the stored
   `system_configuration` row and "Guardar Cambios" writes it back through
   `SystemConfigService`. It used to show hardcoded demo values (entity name,

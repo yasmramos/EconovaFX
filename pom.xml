@@ -406,6 +406,7 @@
                         <exclude>**/PageFitTest.java</exclude>
                         <exclude>**/DialogFitTest.java</exclude>
                         <exclude>**/SystemSettingsFxmlSmokeTest.java</exclude>
+                        <exclude>**/SetupWizardFxmlSmokeTest.java</exclude>
                         <exclude>**/SystemSettingsDialogTest.java</exclude>
                         <exclude>**/SystemSettingsPersistenceTest.java</exclude>
                         <exclude>**/AuditLogsViewSmokeTest.java</exclude>
@@ -896,7 +897,7 @@
                                 built reflectively: leaving it out killed the app
                                 before the first window. -->
                                 <list>com.econovafx.modules.core.ui.controller.DatabaseSetupController</list>
-                                <list>com.econovafx.modules.core.ui.controller.FirstRunSetupController</list>
+                                <list>com.econovafx.modules.core.ui.controller.SetupWizardController</list>
                                 <!-- FXML Controllers - Security -->
                                 <list>com.econovafx.modules.security.ui.controller.LoginController</list>
                                 <!-- FXML Controllers - Accounting -->

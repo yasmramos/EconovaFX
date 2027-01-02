@@ -3,6 +3,7 @@ package com.econovafx;
 import com.econovafx.core.i18n.I18nManager;
 import com.econovafx.modules.core.config.AppContext;
 import com.econovafx.modules.core.config.DatabaseConfig;
+import com.econovafx.modules.core.config.DatabaseSeeder;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.service.BusinessUnitService;
@@ -14,9 +15,9 @@ import com.econovafx.modules.core.ui.controller.MainViewController;
 import com.econovafx.modules.core.ui.controller.CompanySelectionController;
 import com.econovafx.modules.core.ui.controller.UnitSelectionController;
 import com.econovafx.modules.core.ui.controller.DashboardController;
-import com.econovafx.modules.core.ui.controller.DatabaseSetupController;
-import com.econovafx.modules.core.ui.controller.FirstRunSetupController;
+import com.econovafx.modules.core.ui.controller.SetupWizardController;
 import com.econovafx.modules.core.config.ConfigFileUtil;
+import com.econovafx.modules.core.config.DatabaseSetupSupport;
 import com.econovafx.modules.core.ui.util.ModernDialog;
 import com.econovafx.modules.core.ui.util.StyleSheets;
 import com.econovafx.modules.core.ui.view.SplashController;
@@ -33,6 +34,7 @@ import javafx.util.Duration;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.paint.Color;
+import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -85,19 +87,21 @@ public class App extends Application {
         this.primaryStage = stage;
 
         try {
-            // If this is the first run (no external config file present), show the
-            // database setup assistant before doing anything that may trigger
-            // AppConfig (Avaje Config) to load. The assistant will persist an
-            // external properties file in the user's home directory and set the
-            // system property so Avaje Config picks it up prior to class loading.
-            if (!showDatabaseSetupIfNeeded()) {
-                // User cancelled the setup assistant - exit application
-                logger.info("Database setup cancelled by user. Exiting.");
-                System.exit(0);
+            java.nio.file.Path configFile = ConfigFileUtil.getDefaultConfigFile();
+            if (java.nio.file.Files.exists(configFile)) {
+                // Point Avaje Config at the external file before AppConfig is
+                // touched: its values are read in a static initialiser.
+                DatabaseSetupSupport.activate(configFile);
+                logger.info("External config found: {}", configFile);
+                showSplashScreen();
+                return;
             }
 
-            // Now it's safe to show the splash screen which will begin DB init
-            showSplashScreen();
+            // Fresh installation: the wizard owns the window from the start. Its
+            // first step writes the external file and only then creates the
+            // database, for the same class-loading reason.
+            logger.info("No external configuration found: showing the setup wizard");
+            showSetupWizard(SetupWizardController.Step.DATABASE, null, null);
 
         } catch (Exception e) {
             logger.error("Failed to start application", e);
@@ -120,111 +124,79 @@ public class App extends Application {
         } catch (Exception e) {
             logger.warn("Demo data cleanup skipped: {}", e.getMessage(), e);
         }
-        if (!showFirstRunSetupIfNeeded()) {
-            logger.info("First-run setup cancelled by user. Exiting.");
-            System.exit(0);
+        FirstRunService firstRunService = context.getBeanScope().get(FirstRunService.class);
+        if (firstRunService.needsSetup()) {
+            logger.info("First-run setup required: creating the first company and administrator");
+            showSetupWizard(SetupWizardController.Step.COMPANY,
+                    com.econovafx.modules.core.config.AppConfig.DB_TYPE,
+                    com.econovafx.modules.core.config.AppConfig.MASTER_DB_URL);
             return;
         }
         showLoginScreen();
     }
 
     /**
-     * Shows the company + administrator assistant when the database has no
-     * users or no companies. Without an administrator there is nothing to log
-     * in with, so cancelling exits the application.
+     * Shows the configuration assistant in the main window.
+     *
+     * <p>It replaces the two modal dialogs that used to open before the shell: the
+     * window is created once, here, and stays the window the application runs in -
+     * {@link #loadMainApp()} swaps its scene instead of opening another stage.
+     *
+     * @param step     the step to open on: the database on a fresh installation, the
+     *                 company when only the company/administrator are missing
+     * @param type     the configured database type, for the summary
+     * @param location the configured database location, without the password
      */
-    private boolean showFirstRunSetupIfNeeded() {
+    private void showSetupWizard(SetupWizardController.Step step, String type, String location) {
         try {
-            FirstRunService firstRunService = context.getBeanScope().get(FirstRunService.class);
-            if (!firstRunService.needsSetup()) {
-                return true;
-            }
-
-            logger.info("First-run setup required: creating the first company and administrator");
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/first-run-setup.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/setup-wizard.fxml"));
             loader.setResources(I18nManager.getBundle());
-            VBox root = loader.load();
-            Scene scene = new Scene(root);
-            scene.setFill(Color.TRANSPARENT);
-            StyleSheets.apply(scene, "/css/dialog-styles.css");
+            Parent root = loader.load();
+            SetupWizardController controller = loader.getController();
+            controller.setDatabaseBootstrap(this::bootstrapDatabase);
+            controller.setFirstRunService(this::firstRunServiceOrNull);
+            controller.setOnFinished(admin -> {
+                logger.info("Initial setup finished for user {}", admin.getUsername());
+                showLoginScreen();
+            });
 
-            Stage dialog = new Stage();
-            dialog.initOwner(primaryStage);
-            dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.initStyle(StageStyle.UNDECORATED);
-            dialog.setScene(scene);
-            dialog.centerOnScreen();
+            Scene scene = new Scene(root, 1200, 800);
+            StyleSheets.apply(scene, "/css/main-styles.css", "/css/setup-wizard.css");
 
-            FirstRunSetupController controller = loader.getController();
-            controller.setDialogStage(dialog);
-            controller.setFirstRunService(firstRunService);
-            dialog.showAndWait();
+            primaryStage.setTitle("EconovaFX - Configuración inicial");
+            primaryStage.setScene(scene);
+            primaryStage.setMinWidth(1024);
+            primaryStage.setMinHeight(768);
+            primaryStage.centerOnScreen();
+            primaryStage.show();
 
-            return controller.isSaved();
+            controller.startFrom(step, type, location);
+            logger.info("Setup wizard displayed at step {}", step);
+
         } catch (IOException e) {
-            logger.error("Failed to show first-run setup assistant", e);
-            throw new IllegalStateException("First-run setup assistant could not be shown", e);
+            logger.error("Failed to show the setup wizard", e);
+            throw new IllegalStateException("Setup wizard could not be shown", e);
         }
     }
 
     /**
-     * Shows the database setup assistant if the external config file does not
-     * exist. Returns true when the app should continue, false if the user
-     * cancelled and the app must exit.
+     * Creates the database and the injection context after the wizard has written
+     * the external configuration. Runs off the FX thread.
      */
-    private boolean showDatabaseSetupIfNeeded() {
-        try {
-            java.nio.file.Path configFile = ConfigFileUtil.getDefaultConfigFile();
+    private void bootstrapDatabase() {
+        logger.info("Creating the database from the setup wizard...");
+        DatabaseConfig.initialize();
+        io.ebean.DB.getDefault();
+        new DatabaseSeeder().seed();
+        context = AppContext.getInstance();
+        logger.info("Database and application context ready");
+    }
 
-            if (java.nio.file.Files.exists(configFile)) {
-                // If external config exists, instruct Avaje Config to load it
-                System.setProperty("config.file", configFile.toAbsolutePath().toString());
-                logger.info("External config found: {}", configFile);
-                return true;
-            }
+    /** Null until the context exists: the wizard asks again after step 1. */
+    private FirstRunService firstRunServiceOrNull() {
+        return context == null ? null : context.getBeanScope().get(FirstRunService.class);
+    }
 
-            // Show assistant as a modal dialog on primaryStage
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/database-setup.fxml"));
-            loader.setResources(I18nManager.getBundle());
-            VBox root = loader.load();
-            Scene scene = new Scene(root);
-            StyleSheets.apply(scene, "/css/dialog-styles.css", "/css/database-setup.css");
-
-            Stage dialog = new Stage();
-            dialog.initOwner(primaryStage);
-            dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.initStyle(StageStyle.UNDECORATED);
-            dialog.setScene(scene);
-            dialog.centerOnScreen();
-
-            DatabaseSetupController controller = loader.getController();
-            controller.setDialogStage(dialog);
-
-            dialog.showAndWait();
-
-            if (!controller.isSaved()) {
-                return false;
-            }
-
-            // After successful save, set system property so Avaje Config will
-            // load the external file before AppConfig is referenced.
-            java.nio.file.Path saved = controller.getSavedConfigPath();
-            if (saved != null) {
-                System.setProperty("config.file", saved.toAbsolutePath().toString());
-                logger.info("External configuration written to {}", saved);
-            }
-
-            return true;
-
-        } catch (IOException e) {
-            // A load failure is not a cancellation. Returning false here used to
-            // make start() call System.exit(0), so a broken FXML or a missing
-            // reflection entry closed the app with no error on screen. Rethrow so
-            // start()'s handler logs it and Launcher writes the crash log.
-            logger.error("Failed to show database setup assistant", e);
-            throw new IllegalStateException("Database setup assistant could not be shown", e);
-        }
-    }    
     private void showSplashScreen() {
         try {
             splashStage = new Stage();
@@ -279,6 +251,12 @@ public class App extends Application {
             loginStage.initStyle(StageStyle.UNDECORATED);
             loginStage.show();
             loginStage.centerOnScreen();
+
+            // The wizard already occupies the window; leave it hidden behind the
+            // login card and show it again when the shell takes it over.
+            if (primaryStage != null && primaryStage.isShowing()) {
+                primaryStage.hide();
+            }
             
             // Set callback for successful login
             loginController.setOnLoginSuccess(this::loadMainAppAndShowCompanySelection);

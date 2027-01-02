@@ -60,16 +60,20 @@ class ManagementUiFxmlTest {
     }
 
     @Test
-    void firstRunSetupExposesTheCompanyAndAdministratorControls() throws IOException {
-        assertContains("first-run-setup.fxml",
-                "fx:controller=\"com.econovafx.modules.core.ui.controller.FirstRunSetupController\"",
+    void setupWizardExposesTheDatabaseCompanyAndAdministratorControls() throws IOException {
+        assertContains("setup-wizard.fxml",
+                "fx:controller=\"com.econovafx.modules.core.ui.controller.SetupWizardController\"",
+                "fx:id=\"dbTypeCombo\"", "fx:id=\"pgHostField\"", "fx:id=\"pgPortField\"",
+                "fx:id=\"pgDatabaseField\"", "fx:id=\"pgUserField\"",
+                "fx:id=\"pgPasswordField\"", "fx:id=\"pgSslModeCombo\"",
+                "fx:id=\"testConnectionButton\"",
                 "fx:id=\"companyNameField\"", "fx:id=\"companyCodeField\"",
                 "fx:id=\"nifField\"", "fx:id=\"addressField\"", "fx:id=\"phoneField\"",
                 "fx:id=\"companyEmailField\"", "fx:id=\"existingCompanyCombo\"",
                 "fx:id=\"usernameField\"", "fx:id=\"fullNameField\"",
                 "fx:id=\"adminEmailField\"", "fx:id=\"passwordField\"",
                 "fx:id=\"confirmPasswordField\"", "fx:id=\"errorLabel\"",
-                "onAction=\"#save\"", "onAction=\"#cancel\"");
+                "onAction=\"#next\"", "onAction=\"#back\"");
     }
 
     @Test

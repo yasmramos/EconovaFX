@@ -501,6 +501,44 @@ dialect, the wrong DDL, and every company still stored as a local H2 file.
   `app.database.path`.
 - `DatabaseConfigurationTest` pins the type normalisation, the URL of each
   platform, the stale-URL rule and the merge in `ConfigFileUtil`.
+- The platform spellings live in `DatabaseTypes` alone (`isPostgres`, `normalize`).
+  `AppConfig` and `DatabaseChoice` both delegate to it. `DatabaseTypes` deliberately
+  depends on nothing: the setup wizard has to name a platform *before* `AppConfig`
+  may be loaded, and touching that class freezes the values it read at class-load
+  time for the rest of the run.
+
+## First run: the setup wizard
+
+First run is one **wizard that owns the main window**, not a chain of dialogs.
+`App.showSetupWizard(...)` creates the stage once (`setup-wizard.fxml`,
+1200x800, min 1024x768) and `loadMainApp()` swaps that same stage to the shell, so
+the window the user configures is the window the application runs in.
+
+- Steps are `DATABASE -> COMPANY -> ADMIN -> SUMMARY`, driven by
+  `SetupWizardController.Step`. A step is a `VBox` pane plus a rail row plus a
+  `showStep` case; the panes are siblings in one `StackPane` and only one is
+  visible/managed at a time.
+- The order is a class-loading constraint, not a preference. Step 1 writes the
+  external file and calls `DatabaseSetupSupport.activate(file)` **before** the
+  `databaseBootstrap` runnable (which calls `DatabaseConfig.initialize()`,
+  `DatabaseSeeder` and `AppContext.getInstance()`). Reading `AppConfig` earlier
+  freezes the default H2 configuration and the saved file is then ignored.
+- Nothing in the wizard may load `AppConfig` while the database step is still
+  unsaved: the defaults come from `DatabaseChoice`, not from `AppConfig`.
+- `App` opens the wizard on `DATABASE` when no external config file exists, and on
+  `COMPANY` (via `startFrom`) when the splash path finds `FirstRunService.needsSetup()`.
+  `startFrom` marks the database step done so `Atrás` cannot walk into it.
+- `DatabaseChoice` builds the properties and validates them; `DatabaseSetupSupport`
+  tests the connection, writes the file and activates it. The Settings dialog
+  (`DatabaseSetupController`) uses the same two, so the wizard and Settings cannot
+  produce different files.
+- The wizard is not a page: it is not in `ViewFactory`, so it is not in
+  `PageChromeDisciplineTest`'s list and must not carry `contentArea` chrome. Its
+  own sheet is `setup-wizard.css` (tokens only, like every other sheet).
+- `SetupWizardFxmlSmokeTest` loads the FXML, so it belongs in the surefire
+  `<excludes>` and runs with `-Pvisual-tests`, mirroring `SystemSettingsFxmlSmokeTest`.
+  `SetupWizardController` is in the pom's `<reflectionList>` (`NativeImageConfigTest`
+  fails the build without it).
 
 ## Authorization
 
