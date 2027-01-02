@@ -266,7 +266,7 @@ public class DatabaseConfig {
      * @return The appropriate DatabasePlatform instance
      */
     private static DatabasePlatform selectDatabasePlatform(String dbType) {
-        if ("postgres".equalsIgnoreCase(dbType)) {
+        if (AppConfig.isPostgresType(dbType)) {
             logger.info("Using PostgreSQL database platform");
             return new PostgresPlatform();
         } else {
@@ -415,6 +415,63 @@ public class DatabaseConfig {
         }
     }
 
+    /**
+     * Builds the database URL of a company for the configured platform.
+     *
+     * <p>One method, used both when the company row is written and when its pool is
+     * opened, because the two used to disagree: the row always got an H2 URL and
+     * the pool then trusted it, so a PostgreSQL installation stored all of its
+     * accounting data in local H2 files.
+     *
+     * @param companyCode the company code
+     * @return the JDBC URL of that company's database
+     */
+    public static String tenantUrl(String companyCode) {
+        return tenantUrl(AppConfig.DB_TYPE, companyCode);
+    }
+
+    static String tenantUrl(String dbType, String companyCode) {
+        String code = companyCode == null ? "" : companyCode;
+        if (AppConfig.isPostgresType(dbType)) {
+            return String.format("jdbc:postgresql://%s:%d/%s_%s?sslmode=%s",
+                    AppConfig.POSTGRES_HOST,
+                    AppConfig.POSTGRES_PORT,
+                    AppConfig.POSTGRES_DATABASE,
+                    code.toLowerCase(java.util.Locale.ROOT),
+                    AppConfig.POSTGRES_SSLMODE);
+        }
+        return "jdbc:h2:./db/tenants/econova_" + code.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * A stored URL that names H2 on a PostgreSQL installation is stale: it was
+     * written by the code that derived every company URL as H2 regardless of the
+     * configured platform. Trusting it would keep a company's data in a local file
+     * while the rest of the system runs on PostgreSQL.
+     */
+    /**
+     * The URL a company will actually be opened with: the stored one unless it
+     * contradicts the configured platform, in which case the derived one.
+     *
+     * <p>The companies screen shows this, so it cannot display an H2 path for a
+     * company whose data the application keeps in PostgreSQL.
+     *
+     * @param storedUrl the URL stored in the company row
+     * @param companyCode the company code
+     * @return the URL in use
+     */
+    public static String effectiveTenantUrl(String storedUrl, String companyCode) {
+        if (storedUrl == null || storedUrl.isEmpty()
+                || contradictsPlatform(storedUrl, AppConfig.DB_TYPE)) {
+            return tenantUrl(companyCode);
+        }
+        return storedUrl;
+    }
+
+    static boolean contradictsPlatform(String url, String dbType) {
+        return url != null && url.startsWith("jdbc:h2:") && AppConfig.isPostgresType(dbType);
+    }
+
     private static DataSource openTenantDataSource(Company company) {
         if (tenantDataSourceFactory != null) {
             return tenantDataSourceFactory.apply(company);
@@ -425,8 +482,15 @@ public class DatabaseConfig {
         String driver;
         String url;
 
+        if (contradictsPlatform(company.getDatabaseUrl(), dbType)) {
+            logger.warn("Company {} stores the H2 URL {} but this installation runs on {}; "
+                            + "using the platform URL instead",
+                    company.getCode(), company.getDatabaseUrl(), AppConfig.DB_TYPE);
+        }
+
         // If company has explicit database URL, use it; otherwise build from config
-        if (company.getDatabaseUrl() != null && !company.getDatabaseUrl().isEmpty()) {
+        if (company.getDatabaseUrl() != null && !company.getDatabaseUrl().isEmpty()
+                && !contradictsPlatform(company.getDatabaseUrl(), dbType)) {
             url = company.getDatabaseUrl();
             // Infer driver from URL if not explicitly set
             if (url.startsWith("jdbc:postgresql:")) {
@@ -438,17 +502,11 @@ public class DatabaseConfig {
                         ? company.getDatabaseDriver()
                         : (dbType.equals("postgres") ? "org.postgresql.Driver" : "org.h2.Driver");
             }
-        } else if ("postgres".equalsIgnoreCase(dbType)) {
+        } else if (AppConfig.isPostgresType(dbType)) {
             driver = "org.postgresql.Driver";
-            // Derive a per-tenant database name so each company gets its own
-            // PostgreSQL database (required by TenantMode.DB, which has no
-            // tenant_id discriminator column).
-            String tenantDatabaseName = String.format("%s_%s", AppConfig.POSTGRES_DATABASE, company.getCode());
-            url = String.format("jdbc:postgresql://%s:%d/%s?sslmode=%s",
-                    AppConfig.POSTGRES_HOST,
-                    AppConfig.POSTGRES_PORT,
-                    tenantDatabaseName,
-                    AppConfig.POSTGRES_SSLMODE);
+            // One PostgreSQL database per company: TenantMode.DB has no tenant_id
+            // discriminator column.
+            url = tenantUrl(dbType, company.getCode());
         } else {
             driver = "org.h2.Driver";
             // AUTO_SERVER stays off: it makes the single-process desktop app hang.

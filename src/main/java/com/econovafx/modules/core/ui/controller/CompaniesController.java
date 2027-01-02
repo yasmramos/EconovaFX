@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.ui.controller;
 
+import com.econovafx.modules.core.config.DatabaseConfig;
 import com.econovafx.modules.core.config.TenantContext;
 import com.econovafx.modules.core.model.Company;
 import com.econovafx.modules.core.security.SecurityUtil;
@@ -7,6 +8,7 @@ import com.econovafx.modules.core.service.CompanyService;
 import com.econovafx.modules.core.ui.util.ToastNotifier;
 import com.econovafx.modules.core.ui.view.ViewFactory;
 import com.econovafx.modules.core.security.Permissions;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -75,7 +77,9 @@ public class CompaniesController implements Initializable {
         colName.setCellValueFactory(new PropertyValueFactory<>("name"));
         colNif.setCellValueFactory(new PropertyValueFactory<>("nif"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
-        colDatabaseUrl.setCellValueFactory(new PropertyValueFactory<>("databaseUrl"));
+        colDatabaseUrl.setCellValueFactory(data -> new SimpleStringProperty(
+                DatabaseConfig.effectiveTenantUrl(data.getValue().getDatabaseUrl(),
+                        data.getValue().getCode())));
 
         newButton.setDisable(!SecurityUtil.hasPermission(Permissions.COMPANY_CREATE.getCode()));
         editButton.setDisable(!SecurityUtil.hasPermission(Permissions.COMPANY_EDIT.getCode()));

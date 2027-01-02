@@ -1,5 +1,6 @@
 package com.econovafx.modules.core.ui.controller;
 
+import com.econovafx.modules.core.config.AppConfig;
 import com.econovafx.modules.core.config.ConfigFileUtil;
 import com.econovafx.modules.core.ui.util.ErrorState;
 import javafx.fxml.FXML;
@@ -61,13 +62,20 @@ public class DatabaseSetupController {
     @FXML
     public void initialize() {
         dbTypeCombo.getItems().addAll("h2", "postgresql");
-        dbTypeCombo.setValue("h2");
-
-        pgPortField.setText("5432");
-        pgDatabaseField.setText("econovafx_master");
-        pgUserField.setText("postgres");
         pgSslModeCombo.getItems().addAll("disable", "allow", "prefer", "require", "verify-ca", "verify-full");
-        pgSslModeCombo.setValue("prefer");
+
+        // Show what the application is running on, not a hard-coded default: the
+        // assistant used to open on "h2" and the H2 fields even on an installation
+        // already connected to PostgreSQL, so saving it again silently moved the
+        // data back to a local file.
+        dbTypeCombo.setValue(AppConfig.isPostgres() ? "postgresql" : "h2");
+        pgHostField.setText(AppConfig.POSTGRES_HOST);
+        pgPortField.setText(String.valueOf(AppConfig.POSTGRES_PORT));
+        pgDatabaseField.setText(AppConfig.POSTGRES_DATABASE);
+        pgUserField.setText(AppConfig.POSTGRES_USERNAME);
+        pgSslModeCombo.setValue(AppConfig.POSTGRES_SSLMODE);
+        pgPasswordField.setPromptText("sin cambios");
+        statusLabel.setText("En uso: " + AppConfig.DB_TYPE + " · " + AppConfig.MASTER_DB_URL);
 
         // Toggle visibility based on DB type
         dbTypeCombo.setOnAction(e -> updateFieldsVisibility());
@@ -160,7 +168,11 @@ public class DatabaseSetupController {
                 String port = required(pgPortField.getText(), "puerto");
                 String db = required(pgDatabaseField.getText(), "base de datos");
                 String user = required(pgUserField.getText(), "usuario");
-                String pass = pgPasswordField.getText();
+                // An empty field keeps the password already configured; the dialog
+                // never shows it, so saving without retyping it must not erase it.
+                String pass = pgPasswordField.getText() == null || pgPasswordField.getText().isBlank()
+                        ? AppConfig.POSTGRES_PASSWORD
+                        : pgPasswordField.getText();
                 String ssl = pgSslModeCombo.getValue();
                 try {
                     int portNumber = Integer.parseInt(port);
@@ -178,7 +190,7 @@ public class DatabaseSetupController {
                     // OK
                 }
 
-                props.setProperty("database.type", "postgresql");
+                props.setProperty("database.type", "postgres");
                 props.setProperty("database.url", url);
                 props.setProperty("database.username", user);
                 props.setProperty("database.password", pass);

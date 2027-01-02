@@ -115,7 +115,11 @@ public class AppConfig {
             APP_VERSION = Config.get("app.version", "1.0.0");
             
             // Database Type and Configuration
-            DB_TYPE = Config.get("database.type", "h2");
+            String configuredType = Config.get("database.type", "h2");
+            DB_TYPE = normalizeDatabaseType(configuredType);
+            if (!DB_TYPE.equalsIgnoreCase(configuredType.trim())) {
+                logger.info("Database type '{}' normalized to '{}'", configuredType, DB_TYPE);
+            }
             DB_DRIVER = Config.get("database.driver", "org.h2.Driver");
             DB_URL = Config.get("database.url", "jdbc:h2:./db/master;DB_CLOSE_DELAY=-1");
             DB_USERNAME = Config.get("database.username", "sa");
@@ -173,6 +177,42 @@ public class AppConfig {
         }
     }
     
+    /**
+     * Canonical name of the configured database platform: {@code postgres} or
+     * {@code h2}.
+     *
+     * <p>Everything that compares the type goes through this, because the setup
+     * assistant used to write {@code postgresql} while the platform selection
+     * compared against {@code postgres} and quietly fell back to H2 - the app
+     * connected to PostgreSQL and then ran the H2 dialect against it.
+     *
+     * @param type the configured value, in any of its accepted spellings
+     * @return {@code postgres} or {@code h2}, never {@code null}
+     */
+    public static String normalizeDatabaseType(String type) {
+        return isPostgresType(type) ? "postgres" : "h2";
+    }
+
+    /**
+     * @param type a configured database type, possibly {@code null}
+     * @return true when the type names PostgreSQL
+     */
+    public static boolean isPostgresType(String type) {
+        if (type == null) {
+            return false;
+        }
+        String value = type.trim().toLowerCase(java.util.Locale.ROOT);
+        return value.equals("postgres") || value.equals("postgresql")
+                || value.equals("pgsql") || value.equals("pg");
+    }
+
+    /**
+     * @return true when the application runs on PostgreSQL
+     */
+    public static boolean isPostgres() {
+        return "postgres".equals(DB_TYPE);
+    }
+
     /**
      * Constructor for bean injection - loads configuration into instance fields
      */

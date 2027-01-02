@@ -471,6 +471,37 @@ a company's data into the master database, where the next company reads it.
   `@Transactional` call. `DatabaseConfig.useDataSourcesForTesting` therefore builds
   it with `defaultDatabase(false)`; production is the only place that claims it.
 
+## Database configuration
+
+The type is read once, by `AppConfig`, and normalised to **`h2`** or **`postgres`**
+(`AppConfig.normalizeDatabaseType`, which accepts `postgresql`/`pgsql`/`pg` too).
+Compare it through `AppConfig.isPostgresType(...)` / `AppConfig.isPostgres()`, never
+against a literal: the setup assistant wrote `database.type=postgresql` while the
+platform selection compared with `"postgres"`, so a PostgreSQL installation
+connected to PostgreSQL and then built Ebean with the **H2 platform** - the wrong
+dialect, the wrong DDL, and every company still stored as a local H2 file.
+
+- The external file `~/.econovafx/econovafx.properties` wins over the classpath
+  `application.properties` for the keys it sets (`App` passes it as
+  `-Dconfig.file`). `ConfigFileUtil.saveProperties` merges into it; it used to
+  replace it, so saving the assistant dropped every other key.
+- `DatabaseConfig.tenantUrl(code)` is the only place that derives a company
+  database URL: PostgreSQL gets one database per company
+  (`<database>_<code>` on `database.postgres.*`), H2 keeps
+  `./db/tenants/econova_<code>`. `CompanyService.save` writes it and
+  `openTenantDataSource` opens it, so the two cannot disagree again.
+- A company row that stores an H2 URL on a PostgreSQL installation is stale (the
+  old code derived every URL as H2). `DatabaseConfig.effectiveTenantUrl(...)` is
+  what the companies screen shows and what the pool uses; saving the company
+  rewrites the row.
+- The setup assistant opens on the configuration in use (`AppConfig`), not on a
+  hard-coded `h2`, keeps the stored password when the field is left blank, and
+  writes the canonical `postgres`. The help screen shows the master URL on
+  PostgreSQL and the data directory on H2, instead of always showing
+  `app.database.path`.
+- `DatabaseConfigurationTest` pins the type normalisation, the URL of each
+  platform, the stale-URL rule and the merge in `ConfigFileUtil`.
+
 ## Authorization
 
 The rule is a **permission**, not a role name, and it lives on the service method
