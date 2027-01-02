@@ -346,6 +346,25 @@ code, not from FXML:
 `TwFlexPaneLayoutTest` pins the layout on the JavaFX version the app ships - the
 library is built against 17, the app runs 27.
 
+**Layout tokens are not a `TwStyle` call.** `TwStyle.apply(node, "flex")` does not
+turn the node into a flex container: it logs "Layout classes requiring container
+migration (flex) should be applied using TwLayout.apply() instead" and only adds the
+class name, which styles nothing. The declarative entry point is `TwLayout`
+(`TwLayout.apply(node, tokens...)`, `flexRow()`, `flexCol()`, `grid()`,
+`hgrow`/`vgrow`, `spacer()`), and what it does is **container migration**: it builds
+a `TwFlexPane`, moves the children into it and replaces the node inside its parent.
+Measured on 0.1.3:
+
+| Behaviour | Consequence |
+| --- | --- |
+| the node is swapped for a new `TwFlexPane` | a `@FXML` field keeps pointing at the detached node |
+| the new pane starts with **no style classes** | `styleClass="page-header"` on the original is silently lost |
+| on a node with no parent the children end up in a detached pane | the row renders empty - and that is exactly the state of a row built in a controller before it is added to the form |
+
+So declare `TwFlexPane` yourself instead of migrating at runtime. Reach for
+`TwLayout.apply` only on a parented container whose classes you are willing to set
+again afterwards, and never on a node a controller holds a reference to.
+
 Build wiring: `tailwindfx-maven-plugin:generate` runs in `generate-resources`, scans
 `src/main` (`.java` and `.fxml`) and writes
 `target/generated-resources/tailwindfx/css/tailwindfx-generated.css`, which the build
