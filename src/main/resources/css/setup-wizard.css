@@ -1,0 +1,259 @@
+/* =============================================================================
+ * SETUP WIZARD - EconovaFX
+ * The configuration assistant that owns the window before the shell exists:
+ * dark step rail on the left, the step content on the right, one footer.
+ *
+ * Colours come from tokens only. The rail is -zinc-950 in both themes, so its
+ * text uses the raw zinc scale, never a semantic token (which is tuned for the
+ * page and drops under 4.5:1 on the rail).
+ * ========================================================================== */
+
+.setup-wizard {
+    -fx-background-color: -page;
+}
+
+/* -----------------------------------------------------------------------------
+ * STEP RAIL
+ * --------------------------------------------------------------------------- */
+.setup-rail {
+    -fx-background-color: -zinc-950;
+    -fx-padding: 24 16;
+}
+
+.setup-brand {
+    -fx-padding: 4 8 12 8;
+}
+
+.setup-brand-title {
+    -fx-text-fill: -zinc-50;
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+}
+
+.setup-brand-subtitle {
+    -fx-text-fill: -zinc-400;
+    -fx-font-size: 12px;
+}
+
+.setup-rail-section {
+    -fx-text-fill: -zinc-400;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-padding: 12 8 6 8;
+}
+
+.setup-step {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-padding: 10 10;
+}
+
+.setup-step-number {
+    -fx-background-color: -zinc-800;
+    -fx-background-radius: 9999;
+    -fx-border-radius: 9999;
+    -fx-text-fill: -zinc-300;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-min-width: 24;
+    -fx-pref-width: 24;
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-alignment: center;
+}
+
+.setup-step-title {
+    -fx-text-fill: -zinc-300;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.setup-step-hint {
+    -fx-text-fill: -zinc-500;
+    -fx-font-size: 11px;
+}
+
+.setup-step-active {
+    -fx-background-color: -zinc-900;
+    -fx-border-color: -zinc-800;
+}
+
+.setup-step-active .setup-step-number {
+    -fx-background-color: -brand;
+    -fx-text-fill: -brand-fg;
+}
+
+.setup-step-active .setup-step-title {
+    -fx-text-fill: -zinc-50;
+}
+
+.setup-step-active .setup-step-hint {
+    -fx-text-fill: -zinc-400;
+}
+
+.setup-step-done .setup-step-number {
+    -fx-background-color: -zinc-700;
+    -fx-text-fill: -zinc-100;
+}
+
+.setup-step-done .setup-step-title {
+    -fx-text-fill: -zinc-200;
+}
+
+.setup-rail-note {
+    -fx-text-fill: -zinc-500;
+    -fx-font-size: 11px;
+    -fx-padding: 12 8 0 8;
+}
+
+/* -----------------------------------------------------------------------------
+ * CONTENT
+ * --------------------------------------------------------------------------- */
+.setup-content {
+    -fx-background-color: -page;
+    -fx-padding: 0;
+}
+
+.setup-header {
+    -fx-padding: 28 32 12 32;
+}
+
+.setup-title {
+    -fx-text-fill: -foreground;
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+}
+
+.setup-subtitle {
+    -fx-text-fill: -muted-foreground;
+    -fx-font-size: 13px;
+}
+
+.setup-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.setup-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.setup-body {
+    -fx-padding: 4 32 20 32;
+}
+
+.setup-step-body {
+    -fx-background-color: transparent;
+}
+
+.setup-card {
+    -fx-background-color: -card;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-padding: 18 20;
+}
+
+.setup-label {
+    -fx-text-fill: -fg-body;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.setup-value {
+    -fx-text-fill: -foreground;
+    -fx-font-size: 13px;
+}
+
+.setup-mono {
+    -fx-text-fill: -fg-subtle;
+    -fx-font-size: 12px;
+}
+
+.setup-help {
+    -fx-text-fill: -fg-subtle;
+    -fx-font-size: 12px;
+}
+
+.setup-status {
+    -fx-text-fill: -muted-foreground;
+    -fx-font-size: 12px;
+}
+
+/* Fields: same 30px density as the rest of the desktop UI. */
+.setup-field {
+    -fx-background-color: -background;
+    -fx-border-color: -input;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 5 9;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-font-size: 13px;
+    -fx-text-fill: -foreground;
+    -fx-prompt-text-fill: -muted-foreground;
+}
+
+.setup-field:hover {
+    -fx-border-color: -input-hover;
+}
+
+.setup-field:focused {
+    -fx-border-color: -ring;
+    -fx-background-color: -ring-wash;
+}
+
+/* The button cell of a 30px combo sits in the middle: vertical padding here
+   clips its text. Only the popup cells need it. */
+.setup-field > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -foreground;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -popover;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: -popover;
+    -fx-text-fill: -foreground;
+    -fx-font-size: 13px;
+    -fx-padding: 6 8;
+}
+
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: -muted;
+}
+
+.setup-field .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-padding: 0 6 0 2;
+}
+
+.setup-field .arrow-button .arrow {
+    -fx-background-color: -muted-foreground;
+    -fx-pref-width: 9;
+    -fx-pref-height: 9;
+}
+
+/* -----------------------------------------------------------------------------
+ * FOOTER
+ * --------------------------------------------------------------------------- */
+.setup-footer {
+    -fx-background-color: -card;
+    -fx-border-color: -border;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 14 24;
+}

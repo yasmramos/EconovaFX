@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  The configuration assistant, as the first screen of the main window.
+
+  Not a page inside contentArea: it runs before the injection context exists, so the
+  shell cannot be built yet. It owns the window instead - the same 1200x800 the
+  application runs in - and App swaps the scene for main-view.fxml when it is done.
+-->
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.econovafx.modules.core.ui.controller.SetupWizardController"
+      fx:id="root"
+      styleClass="setup-wizard"
+      prefWidth="1200" prefHeight="800">
+
+    <!-- ============================ Step rail ============================ -->
+    <VBox styleClass="setup-rail" prefWidth="300" minWidth="300" maxWidth="300" spacing="2">
+
+        <VBox spacing="2" styleClass="setup-brand">
+            <Label text="EconovaFX" styleClass="setup-brand-title"/>
+            <Label text="Configuración inicial" styleClass="setup-brand-subtitle"/>
+        </VBox>
+
+        <Label text="PASOS" styleClass="setup-rail-section"/>
+
+        <HBox fx:id="stepDatabaseRow" styleClass="setup-step" alignment="CENTER_LEFT" spacing="12">
+            <Label text="1" styleClass="setup-step-number"/>
+            <VBox spacing="1">
+                <Label text="Base de datos" styleClass="setup-step-title"/>
+                <Label fx:id="stepDatabaseHint" text="H2 o PostgreSQL" styleClass="setup-step-hint"/>
+            </VBox>
+        </HBox>
+
+        <HBox fx:id="stepCompanyRow" styleClass="setup-step" alignment="CENTER_LEFT" spacing="12">
+            <Label text="2" styleClass="setup-step-number"/>
+            <VBox spacing="1">
+                <Label text="Empresa" styleClass="setup-step-title"/>
+                <Label fx:id="stepCompanyHint" text="Empresa y datos fiscales" styleClass="setup-step-hint"/>
+            </VBox>
+        </HBox>
+
+        <HBox fx:id="stepAdminRow" styleClass="setup-step" alignment="CENTER_LEFT" spacing="12">
+            <Label text="3" styleClass="setup-step-number"/>
+            <VBox spacing="1">
+                <Label text="Administrador" styleClass="setup-step-title"/>
+                <Label fx:id="stepAdminHint" text="Usuario inicial" styleClass="setup-step-hint"/>
+            </VBox>
+        </HBox>
+
+        <HBox fx:id="stepSummaryRow" styleClass="setup-step" alignment="CENTER_LEFT" spacing="12">
+            <Label text="4" styleClass="setup-step-number"/>
+            <VBox spacing="1">
+                <Label text="Resumen" styleClass="setup-step-title"/>
+                <Label text="Revisar y finalizar" styleClass="setup-step-hint"/>
+            </VBox>
+        </HBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label wrapText="true" styleClass="setup-rail-note"
+               text="Sin administrador no se puede entrar. Al terminar, esta ventana se convierte en la aplicación."/>
+    </VBox>
+
+    <!-- ============================ Content ============================ -->
+    <VBox styleClass="setup-content" HBox.hgrow="ALWAYS">
+
+        <VBox styleClass="setup-header" spacing="4">
+            <Label fx:id="stepTitle" text="Base de datos" styleClass="setup-title"/>
+            <Label fx:id="stepSubtitle" wrapText="true" styleClass="setup-subtitle"/>
+        </VBox>
+
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
+                    styleClass="setup-scroll">
+            <StackPane styleClass="setup-body">
+
+                <!-- Step 1: database -->
+                <VBox fx:id="databasePane" styleClass="setup-step-body" spacing="14">
+                    <VBox styleClass="setup-card" spacing="12">
+                        <Label text="Tipo de base de datos" styleClass="setup-label"/>
+                        <ComboBox fx:id="dbTypeCombo" maxWidth="Infinity" styleClass="setup-field"/>
+
+                        <VBox fx:id="h2Box" spacing="6">
+                            <Label text="Base de datos local" styleClass="setup-label"/>
+                            <Label fx:id="h2UrlLabel" styleClass="setup-mono" wrapText="true"/>
+                            <Label wrapText="true" styleClass="setup-help"
+                                   text="Un único fichero en la carpeta de la aplicación. No hay que instalar nada."/>
+                        </VBox>
+
+                        <VBox fx:id="postgresBox" spacing="10">
+                            <Label text="Servidor PostgreSQL" styleClass="setup-label"/>
+                            <GridPane hgap="12" vgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="32"/>
+                                    <ColumnConstraints percentWidth="68"/>
+                                </columnConstraints>
+
+                                <Label text="Host:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <TextField fx:id="pgHostField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                           promptText="localhost" styleClass="setup-field"/>
+
+                                <Label text="Puerto:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <TextField fx:id="pgPortField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                           promptText="5432" styleClass="setup-field"/>
+
+                                <Label text="Base de datos:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <TextField fx:id="pgDatabaseField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                           promptText="econovafx_master" styleClass="setup-field"/>
+
+                                <Label text="Usuario:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <TextField fx:id="pgUserField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                           promptText="postgres" styleClass="setup-field"/>
+
+                                <Label text="Contraseña:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <PasswordField fx:id="pgPasswordField" GridPane.rowIndex="4"
+                                               GridPane.columnIndex="1" styleClass="setup-field"/>
+
+                                <Label text="SSL:" GridPane.rowIndex="5" GridPane.columnIndex="0"
+                                       styleClass="setup-label"/>
+                                <ComboBox fx:id="pgSslModeCombo" GridPane.rowIndex="5"
+                                          GridPane.columnIndex="1" maxWidth="Infinity"
+                                          styleClass="setup-field"/>
+                            </GridPane>
+                            <Label wrapText="true" styleClass="setup-help"
+                                   text="Cada empresa usará su propia base de datos, creada en este servidor."/>
+                        </VBox>
+                    </VBox>
+
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <Button fx:id="testConnectionButton" text="Probar conexión"
+                                onAction="#testConnection" styleClass="btn, btn-secondary"/>
+                        <Label fx:id="dbStatusLabel" wrapText="true" styleClass="setup-status"
+                               HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Step 2: company -->
+                <VBox fx:id="companyPane" styleClass="setup-step-body" spacing="14"
+                      visible="false" managed="false">
+                    <VBox fx:id="existingCompanyBox" styleClass="setup-card" spacing="8"
+                          visible="false" managed="false">
+                        <Label text="Empresa existente" styleClass="setup-label"/>
+                        <ComboBox fx:id="existingCompanyCombo" maxWidth="Infinity"
+                                  styleClass="setup-field"/>
+                    </VBox>
+
+                    <VBox fx:id="companyFields" styleClass="setup-card" spacing="12">
+                        <Label text="Datos de la empresa" styleClass="setup-label"/>
+                        <GridPane hgap="12" vgap="10">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="32"/>
+                                <ColumnConstraints percentWidth="68"/>
+                            </columnConstraints>
+
+                            <Label text="Nombre:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="companyNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                       promptText="Nombre de la empresa" styleClass="setup-field"/>
+
+                            <Label text="Código:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="companyCodeField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       promptText="Ej. MIEMPRESA" styleClass="setup-field"/>
+
+                            <Label text="NIF:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="nifField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                       promptText="Identificación fiscal" styleClass="setup-field"/>
+
+                            <Label text="Dirección:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="addressField" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                       promptText="Dirección fiscal" styleClass="setup-field"/>
+
+                            <Label text="Teléfono:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="phoneField" GridPane.rowIndex="4" GridPane.columnIndex="1"
+                                       promptText="Teléfono de contacto" styleClass="setup-field"/>
+
+                            <Label text="Email:" GridPane.rowIndex="5" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="companyEmailField" GridPane.rowIndex="5"
+                                       GridPane.columnIndex="1" promptText="correo@empresa.com"
+                                       styleClass="setup-field"/>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+
+                <!-- Step 3: administrator -->
+                <VBox fx:id="adminPane" styleClass="setup-step-body" spacing="14"
+                      visible="false" managed="false">
+                    <VBox styleClass="setup-card" spacing="12">
+                        <Label text="Cuenta de administrador" styleClass="setup-label"/>
+                        <GridPane hgap="12" vgap="10">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="32"/>
+                                <ColumnConstraints percentWidth="68"/>
+                            </columnConstraints>
+
+                            <Label text="Usuario:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="usernameField" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                       promptText="Nombre de usuario" styleClass="setup-field"/>
+
+                            <Label text="Nombre completo:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="fullNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       promptText="Nombre y apellidos" styleClass="setup-field"/>
+
+                            <Label text="Email:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <TextField fx:id="adminEmailField" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                       promptText="admin@empresa.com" styleClass="setup-field"/>
+
+                            <Label text="Contraseña:" GridPane.rowIndex="3" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <PasswordField fx:id="passwordField" GridPane.rowIndex="3"
+                                           GridPane.columnIndex="1" promptText="Mínimo 6 caracteres"
+                                           styleClass="setup-field"/>
+
+                            <Label text="Confirmar:" GridPane.rowIndex="4" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <PasswordField fx:id="confirmPasswordField" GridPane.rowIndex="4"
+                                           GridPane.columnIndex="1" promptText="Repita la contraseña"
+                                           styleClass="setup-field"/>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+
+                <!-- Step 4: summary -->
+                <VBox fx:id="summaryPane" styleClass="setup-step-body" spacing="14"
+                      visible="false" managed="false">
+                    <VBox styleClass="setup-card" spacing="12">
+                        <GridPane hgap="12" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="28"/>
+                                <ColumnConstraints percentWidth="72"/>
+                            </columnConstraints>
+
+                            <Label text="Base de datos:" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <Label fx:id="summaryDatabase" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                   wrapText="true" styleClass="setup-mono"/>
+
+                            <Label text="Empresa:" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <Label fx:id="summaryCompany" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                   wrapText="true" styleClass="setup-value"/>
+
+                            <Label text="Administrador:" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                                   styleClass="setup-label"/>
+                            <Label fx:id="summaryAdmin" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                   wrapText="true" styleClass="setup-value"/>
+                        </GridPane>
+                    </VBox>
+                    <Label wrapText="true" styleClass="setup-help"
+                           text="Al finalizar se crean la empresa, sus datos de referencia y el administrador. Después entrará con esas credenciales."/>
+                </VBox>
+            </StackPane>
+        </ScrollPane>
+
+        <HBox styleClass="setup-footer" alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="errorLabel" wrapText="true" styleClass="error-label"
+                   HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Label fx:id="statusLabel" styleClass="setup-status"/>
+            <Button fx:id="backButton" text="Atrás" onAction="#back" styleClass="btn, btn-secondary"/>
+            <Button fx:id="nextButton" text="Siguiente" onAction="#next"
+                    styleClass="btn, btn-primary" defaultButton="true"/>
+        </HBox>
+    </VBox>
+</HBox>

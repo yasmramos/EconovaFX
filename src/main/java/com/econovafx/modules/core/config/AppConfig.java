@@ -190,7 +190,7 @@ public class AppConfig {
      * @return {@code postgres} or {@code h2}, never {@code null}
      */
     public static String normalizeDatabaseType(String type) {
-        return isPostgresType(type) ? "postgres" : "h2";
+        return DatabaseTypes.normalize(type);
     }
 
     /**
@@ -198,12 +198,7 @@ public class AppConfig {
      * @return true when the type names PostgreSQL
      */
     public static boolean isPostgresType(String type) {
-        if (type == null) {
-            return false;
-        }
-        String value = type.trim().toLowerCase(java.util.Locale.ROOT);
-        return value.equals("postgres") || value.equals("postgresql")
-                || value.equals("pgsql") || value.equals("pg");
+        return DatabaseTypes.isPostgres(type);
     }
 
     /**

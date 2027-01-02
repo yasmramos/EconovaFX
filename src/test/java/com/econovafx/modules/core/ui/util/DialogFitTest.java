@@ -69,7 +69,6 @@ class DialogFitTest extends ApplicationTest {
             new Dialog("/fxml/company-form.fxml", "company-form", Host.OWN_STAGE),
             new Dialog("/fxml/user-form.fxml", "user-form", Host.OWN_STAGE),
             new Dialog("/fxml/database-setup.fxml", "database-setup", Host.OWN_STAGE),
-            new Dialog("/fxml/first-run-setup.fxml", "first-run-setup", Host.OWN_STAGE),
             new Dialog("/fxml/login-view.fxml", "login-view", Host.OWN_STAGE),
             new Dialog("/fxml/comprobante-form.fxml", "comprobante-form", Host.MODERN_DIALOG),
             new Dialog("/fxml/third-party-form.fxml", "third-party-form", Host.MODERN_DIALOG),
